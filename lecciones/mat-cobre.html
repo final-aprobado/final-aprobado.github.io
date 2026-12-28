@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cobre y sus aleaciones</title>
+<link rel="stylesheet" href="../assets/pro.css">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaeef3; --panel:#ffffff; --fg:#1b2330; --muted:#5a6575; --line:#cdd5df; --soft:#e3e8ef;
+  --cur:#a61e22; --a1:#2c7a4b; --ms:#b4505c; --grid:#d9dfe7; --axis:#2a3442;
+  --fe:#f4ead0; --ce:#6b3fa0; --aus:#cfe5f6; --bai:#8a6532; --mar:#4b5563;
+  --pfe:#d9822b; --pce:#7b3fb0; --p1:#1f6fd1; --p2:#d6336c; --p3:#139a7c; --p4:#e8890c;
+  --def:#eef4ff; --defb:#3b6fd8; --ej:#fff6e5; --ejb:#e2a03f; --par:#f1fbf3; --parb:#2f9e5b;
+  --chip:#f3f5f9;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}}
+:root[data-theme="dark"]{
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55;
+  padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:880px){ .grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)} .izq{position:sticky;top:12px} }
+@media (max-width:879px){ .izq{display:contents} .fig{order:1} .card{order:2} .pz{order:3;margin-top:0} }
+.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Archivo,system-ui,sans-serif;fill:var(--fg)}
+.play{position:absolute;right:12px;bottom:12px;font:600 13px Archivo,system-ui,sans-serif;background:var(--fg);color:var(--panel);
+  border:0;border-radius:20px;padding:6px 12px;cursor:pointer;opacity:.88}
+.play:hover{opacity:1}
+.pz{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.pz h3{font:700 13px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13.5px Archivo,system-ui,sans-serif;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.chip.nuevo{border-color:var(--defb);box-shadow:0 0 0 2px color-mix(in srgb,var(--defb) 25%,transparent)}
+.vacio{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px}
+#barra{display:flex;gap:3px;margin-bottom:10px}
+#barra button{flex:1;height:7px;border:0;border-radius:4px;background:var(--soft);cursor:pointer;padding:0}
+#barra button.hecho{background:color-mix(in srgb,var(--defb) 45%,var(--soft))}
+#barra button.act{background:var(--defb)}
+#cont{font:600 13px Archivo,system-ui,sans-serif;color:var(--muted);letter-spacing:.03em}
+h2#titulo{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,2.4vw,25px);line-height:1.2;margin:4px 0 10px;text-wrap:pretty}
+#texto p{margin:0 0 10px}
+#texto ul,#texto ol{margin:0 0 10px;padding-left:22px}
+#texto li{margin-bottom:4px}
+.eq{margin:10px 0 12px;overflow-x:auto;text-align:center;animation:aparece .5s ease both}
+.eq + .eq{animation-delay:.25s}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:16px}
+.box .t{display:block;font:700 12.5px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.def{background:var(--def);border-left:4px solid var(--defb)} .def .t{color:var(--defb)}
+.ej{background:var(--ej);border-left:4px solid var(--ejb)} .ej .t{color:var(--ejb)}
+.par{background:var(--par);border-left:4px solid var(--parb)} .par .t{color:var(--parb)}
+.tb{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 10px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.tb th{font:700 13px Archivo,system-ui,sans-serif;color:var(--muted)}
+dl.glo{margin:0} dl.glo dt{font:700 15px Archivo,system-ui,sans-serif;margin-top:9px} dl.glo dd{margin:2px 0 0 0;font-size:15.5px}
+nav.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+nav.nav button{font:700 15px Archivo,system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+nav.nav button#sig{background:var(--defb);border-color:var(--defb);color:#fff}
+nav.nav button:disabled{opacity:.4;cursor:default}
+.tecla{font:500 12.5px Archivo,system-ui,sans-serif;color:var(--muted);text-align:center;margin-top:8px}
+#exp{margin:6px 0 4px;display:grid;gap:10px}
+#exp label{font:600 14px Archivo,system-ui,sans-serif;display:block}
+#exp .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#exp select,#exp input[type=range]{width:100%}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#exp select{font:500 15px Archivo,system-ui,sans-serif;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:600 14px Archivo,system-ui,sans-serif;border:0;padding:7px 12px;background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button.on{background:var(--defb);color:#fff}
+.lect{font:500 14.5px Archivo,system-ui,sans-serif;color:var(--muted)}
+.lect b{color:var(--fg)}
+.hl{animation:pulso 1.4s ease-in-out 2}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.18}}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<script>(function(){function f(){for(const s of document.styleSheets){try{if(s.href&&/assets\/estilo\.css/.test(s.href))s.disabled=true}catch(e){}}}f();try{var t=document.querySelector("title:not(:first-of-type)")||[...document.querySelectorAll("title")].pop();if(t&&t.textContent)document.title=t.textContent}catch(e){}document.addEventListener("DOMContentLoaded",f);addEventListener("load",f)})();</script><a href="../materia-ciencia-de-los-materiales.html" style="position:sticky;top:0;z-index:60;display:block;padding:9px 16px;font:600 14px Archivo,Helvetica,Arial,sans-serif;background:#1C2427;color:#fff;text-decoration:none">← Ciencia de los Materiales</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsG"></defs></svg>
+<div class="wrap">
+<header><h1>Cobre y sus aleaciones</h1><p>Ciencia de los Materiales · conductividad y resistividad (IACS, regla de Matthiessen), cobre-berilio, latones, bronces, cuproníqueles y alpaca, con las definiciones para el parcial</p></header>
+<div class="grid">
+  <div class="izq">
+    <div class="fig" id="figbox">
+      <svg id="svg" viewBox="0 0 540 400" role="img" aria-label="Figura del paso"><g id="base"></g><g id="dyn"></g></svg>
+      <button class="play" id="play" hidden>⏸ Pausar</button>
+    </div>
+    <div class="pz"><h3>Lo que tenemos hasta ahora</h3><div id="chips"></div></div>
+  </div>
+  <section class="card">
+    <div id="barra"></div>
+    <div id="cont"></div>
+    <h2 id="titulo"></h2>
+    <div id="texto"></div>
+    <div id="exp" hidden>
+      <div class="fila2">
+        <div><label for="selAc">Aleante</label><select id="selAc"></select></div>
+        <div><label for="sC">Contenido: <b id="tC"></b></label><input type="range" id="sC" min="0" max="1" step="0.01" value="0.2"></div>
+        <div><label for="sD">Deformación en frío: <b id="tD"></b></label><input type="range" id="sD" min="0" max="90" step="1" value="0"></div>
+        <div><label for="sG">Tamaño de grano: <b id="tG"></b></label><input type="range" id="sG" min="0" max="2.5" step="0.05" value="1.5"></div>
+      </div>
+      <div><label for="sT">Temperatura: <b id="tT"></b></label><input type="range" id="sT" min="-200" max="300" step="5" value="20"></div>
+      <div class="lect" id="lect"></div>
+    </div>
+    <div id="boxes"></div>
+    <nav class="nav"><button id="ant">← Anterior</button><button id="sig">Siguiente →</button></nav>
+    <div class="tecla">También podés usar las flechas ← → del teclado</div>
+  </section>
+</div>
+</div>
+<script>
+const PASOS=[{"fig":"intro","explora":false,"titulo":"¿Por qué los cables son de cobre?","html":"<p>La plata conduce un poco mejor, pero es carísima. El aluminio es más liviano, pero conduce el 65 % de lo que conduce el cobre. El acero conduce menos del 15 %. El cobre es el equilibrio justo: <b>el segundo mejor conductor</b>, abundante y fácil de trabajar.</p>\n<p>En esta unidad vemos qué cosas bajan la conductividad (aleantes, deformación, temperatura, tamaño de grano, precipitados) y las familias de aleaciones de cobre: <b>cobre-berilio, latones, bronces, cuproníqueles y alpaca</b>.</p>","def":"","ej":"Pensá la corriente como gente cruzando una plaza: en el cobre la plaza está despejada; en el acero está llena de obstáculos.","ejT":"Para imaginarlo","parcial":"","pz":null},{"fig":"gen","explora":false,"titulo":"El cobre puro","html":"<ul><li><b>Red FCC</b>: elevada ductilidad y maleabilidad en frío.</li><li><b>Densidad 8,9 g/cm³</b>: pesado comparado con el aluminio (2,7).</li><li>Funde a <b>1083 °C</b>.</li>\n<li><b>Conductividad eléctrica y térmica elevadísima</b>: el segundo mejor conductor después de la plata. El cobre comercial refinado tiene entre 98 y 103 % IACS.</li>\n<li><b>Resistencia a la corrosión</b>: a la intemperie forma una capa superficial verdosa (pátina) que lo protege.</li><li><b>Antibacteriano</b>.</li></ul>","def":"","ej":"","ejT":null,"parcial":"","pz":"Cu: FCC, 8,9 g/cm³, 1083 °C"},{"fig":"antibac","explora":false,"titulo":"El cobre es antibacteriano","html":"<p>Los iones de cobre matan a las bacterias que se apoyan sobre su superficie. Según la cátedra:</p>\n<ol><li><b>rompen la membrana celular</b>, y se pierden nutrientes como el potasio;</li><li>se unen a proteínas que no necesitan cobre y las <b>degradan</b>;</li><li>causan <b>estrés oxidativo</b>;</li><li>«roban» electrones de los lípidos de la membrana (<b>degradación oxidativa</b>).</li></ol>","def":"","ej":"Por eso se usa en picaportes, barandas de clínicas y hospitales, grifería, instrumental y adornos de mate.","ejT":null,"parcial":"","pz":"Antibacteriano: rompe la membrana"},{"fig":"iacs","explora":false,"titulo":"Conductividad eléctrica y el % IACS","html":"<p>La <b>conductividad</b> (σ) es la inversa de la <b>resistividad</b> (ρ):</p><div class=\"eq\"><svg style=\"vertical-align: -2.041ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"20.84ex\" height=\"5.077ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -1342 9211.1 2244\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mi\"><path data-c=\"1D70E\" d=\"M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(848.8,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(1904.6,0)\"><g data-mml-node=\"mfrac\"><g data-mml-node=\"mn\" transform=\"translate(228.5,676)\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(220,-686)\"><path data-c=\"1D70C\" d=\"M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z\"></path></g><rect width=\"717\" height=\"60\" x=\"120\" y=\"220\"></rect></g></g><g data-mml-node=\"mstyle\" transform=\"translate(2861.6,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mo\" transform=\"translate(4861.6,0)\"><path data-c=\"5B\" d=\"M118 -250V750H255V710H158V-210H255V-250H118Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(5139.6,0)\"><path data-c=\"1D70E\" d=\"M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(5710.6,0)\"><path data-c=\"5D\" d=\"M22 710V750H159V-250H22V-210H119V710H22Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(6266.3,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(7322.1,0)\"><path data-c=\"53\" d=\"M55 507Q55 590 112 647T243 704H257Q342 704 405 641L426 672Q431 679 436 687T446 700L449 704Q450 704 453 704T459 705H463Q466 705 472 699V462L466 456H448Q437 456 435 459T430 479Q413 605 329 646Q292 662 254 662Q201 662 168 626T135 542Q135 508 152 480T200 435Q210 431 286 412T370 389Q427 367 463 314T500 191Q500 110 448 45T301 -21Q245 -21 201 -4T140 27L122 41Q118 36 107 21T87 -7T78 -21Q76 -22 68 -22H64Q61 -22 55 -16V101Q55 220 56 222Q58 227 76 227H89Q95 221 95 214Q95 182 105 151T139 90T205 42T305 24Q352 24 386 62T420 155Q420 198 398 233T340 281Q284 295 266 300Q261 301 239 306T206 314T174 325T141 343T112 367T85 402Q55 451 55 507Z\"></path><path data-c=\"2F\" d=\"M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z\" transform=\"translate(556,0)\"></path><path data-c=\"6D\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(1056,0)\"></path></g></g></g></svg></div><p>En la industria se usa una escala relativa: el <b>% IACS</b> (International Annealed Copper Standard, 1913). El 100 % corresponde al cobre comercialmente puro recocido a 20 °C: 5,80·10<sup>7</sup> S/m, o sea ρ ≈ 1,72·10<sup>−8</sup> Ω·m. Todo material se compara con ese valor.</p>","def":"<b>% IACS:</b> conductividad eléctrica expresada en porcentaje respecto de la del cobre comercialmente puro recocido a 20 °C (5,80·10<sup>7</sup> S/m = 100 % IACS).","ej":"El cobre ultra puro llega a 103 % IACS: más que el patrón, porque el patrón es el cobre <i>comercial</i>, con algo de impurezas.","ejT":null,"parcial":"","pz":"σ = 1/ρ · 100 % IACS = 5,80·10<sup>7</sup> S/m"},{"fig":"red","explora":false,"titulo":"Cómo conduce un metal","html":"<p>En un metal, los electrones de valencia no pertenecen a ningún átomo: forman una «nube» de <b>electrones libres</b> que se mueve entre los iones. Al aplicar un voltaje, la nube avanza: eso es la corriente.</p>\n<p>Si la red es perfecta y quieta, los electrones avanzan casi sin chocar. <b>Todo lo que rompe la periodicidad de la red</b> (átomos que vibran, átomos distintos, dislocaciones, bordes de grano, precipitados) los dispersa: sube la resistividad y baja la conductividad.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"Lo que desordena la red → ↑ ρ"},{"fig":"matt","explora":false,"titulo":"Regla de Matthiessen: las resistividades se suman","html":"<p>Cada causa de dispersión aporta su propia resistividad, y el total es la suma:</p><div class=\"eq\"><svg style=\"vertical-align: -0.489ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"19.229ex\" height=\"1.808ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -583 8499.2 799\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"msub\"><g data-mml-node=\"mi\"><path data-c=\"1D70C\" d=\"M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z\"></path></g><g data-mml-node=\"TeXAtom\" transform=\"translate(550,-150) scale(0.707)\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mtext\"><path data-c=\"74\" d=\"M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z\"></path><path data-c=\"6F\" d=\"M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z\" transform=\"translate(389,0)\"></path><path data-c=\"74\" d=\"M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z\" transform=\"translate(889,0)\"></path><path data-c=\"61\" d=\"M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z\" transform=\"translate(1278,0)\"></path><path data-c=\"6C\" d=\"M42 46H56Q95 46 103 60V68Q103 77 103 91T103 124T104 167T104 217T104 272T104 329Q104 366 104 407T104 482T104 542T103 586T103 603Q100 622 89 628T44 637H26V660Q26 683 28 683L38 684Q48 685 67 686T104 688Q121 689 141 690T171 693T182 694H185V379Q185 62 186 60Q190 52 198 49Q219 46 247 46H263V0H255L232 1Q209 2 183 2T145 3T107 3T57 1L34 0H26V46H42Z\" transform=\"translate(1778,0)\"></path></g></g></g><g data-mml-node=\"mo\" transform=\"translate(2331.6,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"msub\" transform=\"translate(3387.4,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D70C\" d=\"M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(550,-150) scale(0.707)\"><path data-c=\"1D461\" d=\"M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z\"></path></g></g><g data-mml-node=\"mo\" transform=\"translate(4464.9,0)\"><path data-c=\"2B\" d=\"M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z\"></path></g><g data-mml-node=\"msub\" transform=\"translate(5465.1,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D70C\" d=\"M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(550,-150) scale(0.707)\"><path data-c=\"1D456\" d=\"M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z\"></path></g></g><g data-mml-node=\"mo\" transform=\"translate(6531.3,0)\"><path data-c=\"2B\" d=\"M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z\"></path></g><g data-mml-node=\"msub\" transform=\"translate(7531.5,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D70C\" d=\"M58 -216Q25 -216 23 -186Q23 -176 73 26T127 234Q143 289 182 341Q252 427 341 441Q343 441 349 441T359 442Q432 442 471 394T510 276Q510 219 486 165T425 74T345 13T266 -10H255H248Q197 -10 165 35L160 41L133 -71Q108 -168 104 -181T92 -202Q76 -216 58 -216ZM424 322Q424 359 407 382T357 405Q322 405 287 376T231 300Q217 269 193 170L176 102Q193 26 260 26Q298 26 334 62Q367 92 389 158T418 266T424 322Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(550,-150) scale(0.707)\"><path data-c=\"1D451\" d=\"M366 683Q367 683 438 688T511 694Q523 694 523 686Q523 679 450 384T375 83T374 68Q374 26 402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487H491Q506 153 506 145Q506 140 503 129Q490 79 473 48T445 8T417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157Q33 205 53 255T101 341Q148 398 195 420T280 442Q336 442 364 400Q369 394 369 396Q370 400 396 505T424 616Q424 629 417 632T378 637H357Q351 643 351 645T353 664Q358 683 366 683ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z\"></path></g></g></g></g></svg></div><ul><li><b>ρ<sub>t</sub></b>: térmica (vibración de la red); crece con la temperatura.</li><li><b>ρ<sub>i</sub></b>: impurezas y aleantes; crece con su contenido.</li><li><b>ρ<sub>d</sub></b>: deformación plástica (dislocaciones).</li></ul>\n<p>En la figura de la cátedra se ve: cada % de Ni sube toda la recta, y la deformación suma un escalón más. El resumen agrega dos términos: <b>precipitados coherentes</b> y <b>tamaño de grano</b>.</p>","def":"<b>Regla de Matthiessen:</b> la resistividad total de un metal es la suma de las contribuciones térmica, de impurezas y aleantes, y de deformación (ρ<sub>total</sub> = ρ<sub>t</sub> + ρ<sub>i</sub> + ρ<sub>d</sub>); el resumen agrega precipitados coherentes y tamaño de grano.","ej":"","ejT":null,"parcial":"","pz":"ρ<sub>total</sub> = ρ<sub>t</sub> + ρ<sub>i</sub> + ρ<sub>d</sub> (+ precip. + grano)"},{"fig":"temp","explora":false,"titulo":"Temperatura: la red vibra","html":"<p>Al calentar, los átomos vibran con más amplitud y frecuencia alrededor de su posición. Esa agitación rompe la periodicidad de la red y los electrones chocan constantemente: <b>sube la resistividad y baja la conductividad</b>.</p>\n<p>Por eso la resistividad del cobre crece casi linealmente con la temperatura (la recta de Matthiessen).</p>","def":"","ej":"Por eso un cable que se calienta conduce peor, y se calienta más: hay que dimensionarlo para que eso no se dispare.","ejT":null,"parcial":"","pz":"↑ T → ↑ vibración → ↓ σ"},{"fig":"aleantes","explora":false,"titulo":"Aleantes e impurezas","html":"<p>Un átomo distinto en la red la <b>distorsiona</b>: es un obstáculo para los electrones. A más aleante, menos conductividad.</p>\n<p>No todos pesan igual: según la figura de la cátedra, con apenas 0,2 % de <b>P, Si o Fe</b> la conductividad cae a la mitad, mientras que Zn, Ag y Cd casi no la afectan. Por eso el cobre para conductores se refina hasta altísima pureza.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"P, Si, Fe: los peores para σ"},{"fig":"deform","explora":false,"titulo":"Deformación plástica en frío","html":"<p>Al deformar en frío aparece la <b>acritud</b>: se generan y multiplican millones de <b>dislocaciones</b> y tensiones internas. La red deja de ser ordenada y esas dislocaciones dispersan a los electrones: <b>sube la resistividad y baja la conductividad</b>.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial 2026, turno mañana, 2b: «¿Qué influencia tiene la deformación plástica en frío respecto a la conductividad eléctrica volumétrica de una aleación de cobre? Justifique.»</i><br>La <b>disminuye</b>. La deformación en frío genera acritud: aumenta muchísimo la densidad de dislocaciones y las tensiones internas, la red cristalina deja de ser ordenada y esos defectos dispersan a los electrones libres. Aumenta la resistividad (término ρ<sub>d</sub> de Matthiessen) y cae la conductividad. Se recupera con un recocido de recristalización.<br><br><i>Opción múltiple vieja: «dos muestras, una sin deformar y otra con 50 % de deformación, ¿cómo es el % IACS?»</i> → <b>Es menor en el material deformado</b>: a mayor deformación, más defectos y menor conductividad.","pz":"Deformación en frío → ↓ σ"},{"fig":"recoc","explora":false,"titulo":"El recocido recupera la conductividad","html":"<p>Si a la pieza deformada se le hace un <b>recocido de recristalización</b>, las dislocaciones se aniquilan, nacen granos nuevos libres de deformación y la red se ordena: el término ρ<sub>d</sub> desaparece y <b>se recupera la conductividad</b>.</p>\n<p>Por eso los conductores se venden recocidos cuando se necesita la máxima conductividad.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"Recocido → ρ<sub>d</sub> → 0"},{"fig":"grano","explora":false,"titulo":"Tamaño de grano","html":"<p>En el <b>límite de grano</b> los átomos no están alineados: es una zona de desorden. Cada vez que el electrón cruza un borde, lo frena.</p>\n<p><b>Grano chico = más límites de grano por unidad de volumen</b> = más barreras: aumenta la resistividad y baja la conductividad.</p>","def":"","ej":"En la práctica el efecto del grano es más chico que el de los aleantes o la deformación, pero existe y es lo que preguntan.","ejT":null,"parcial":"<i>Parcial modelo, 2c: «¿Cómo influye el tamaño de grano en la conductividad eléctrica de una aleación de cobre?»</i><br>A <b>menor tamaño de grano, menor conductividad</b>. Los límites de grano son zonas de desorden atómico que dispersan a los electrones; con grano chico hay más límites por unidad de volumen, más choques, mayor resistividad y menor conductividad.<br><br><i>Opción múltiple vieja: «20 µm vs. 50 µm, ¿cuál tiene menor conductividad?»</i> → <b>la de grano chico (20 µm)</b>, porque tiene más límites de grano.","pz":"Grano chico → ↓ σ"},{"fig":"precip","explora":false,"titulo":"Precipitados coherentes e incoherentes","html":"<p>En las aleaciones endurecibles por precipitación (como Cu-Be, Cu-Cr, Cu-Zr), la conductividad depende del estado de los precipitados:</p>\n<ul><li><b>Coherente</b> (pico de envejecido): distorsiona la red → traba las dislocaciones (dureza máxima) y <b>frena a los electrones</b> (conductividad mínima).</li>\n<li><b>Incoherente</b> (sobreenvejecido): la red no está distorsionada → las dislocaciones avanzan (menos dureza) y los electrones fluyen (<b>se recupera la conductividad</b>).</li></ul>","def":"","ej":"Por eso hay un compromiso: la condición más dura no es la más conductora.","ejT":null,"parcial":"","pz":"Coherente: máx. dureza, mín. σ"},{"fig":"factores","explora":false,"titulo":"Resumen: qué modifica la resistividad y cómo contrarrestarlo","html":"<p>Todas las causas tienen algo en común: <b>rompen la periodicidad de la red</b>. Para cada una hay una forma de minimizarla.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial modelo, 2b: «Indique los principales fenómenos que modifican la resistividad eléctrica de los materiales metálicos. Explique el efecto de cada uno y proponga un método para minimizarlos.»</i><br>Por la regla de Matthiessen, ρ<sub>total</sub> es la suma de:<br>• <b>Temperatura</b>: la red vibra y dispersa a los electrones → trabajar a menor temperatura o refrigerar.<br>• <b>Aleantes e impurezas</b>: distorsionan la red → usar cobre de alta pureza (refinado electrolítico) o aleantes que afecten poco (Ag, Cd, Zn).<br>• <b>Deformación plástica en frío</b>: dislocaciones → recocido de recristalización.<br>• <b>Tamaño de grano chico</b>: más límites de grano → recocido que agrande el grano.<br>• <b>Precipitados coherentes</b>: distorsionan la red → sobreenvejecer (precipitados incoherentes), sacrificando algo de dureza.","pz":"5 factores → 5 remedios"},{"fig":"termica","explora":false,"titulo":"Conductividad térmica","html":"<p>En los metales, el calor lo transportan sobre todo los <b>electrones libres</b> (y en menor medida las vibraciones de la red, los fonones). Por eso los mejores conductores eléctricos son también los mejores conductores térmicos: a una temperatura dada, ambas son proporcionales.</p><div class=\"eq\"><svg style=\"vertical-align: -1.577ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"31.103ex\" height=\"4.652ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -1359 13747.6 2056\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mstyle\"><g data-mml-node=\"mfrac\"><g data-mml-node=\"mi\" transform=\"translate(496.5,676)\"><path data-c=\"1D43E\" d=\"M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z\"></path></g><g data-mml-node=\"mrow\" transform=\"translate(220,-686)\"><g data-mml-node=\"mi\"><path data-c=\"1D70E\" d=\"M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(571,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(738,0)\"><path data-c=\"1D447\" d=\"M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z\"></path></g></g><rect width=\"1642\" height=\"60\" x=\"120\" y=\"220\"></rect></g></g><g data-mml-node=\"mo\" transform=\"translate(2159.8,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(3215.6,0)\"><path data-c=\"1D43F\" d=\"M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(3896.6,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mo\" transform=\"translate(4896.6,0)\"><path data-c=\"28\" d=\"M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(5285.6,0)\"><path data-c=\"57\" d=\"M792 683Q810 680 914 680Q991 680 1003 683H1009V637H996Q931 633 915 598Q912 591 863 438T766 135T716 -17Q711 -22 694 -22Q676 -22 673 -15Q671 -13 593 231L514 477L435 234Q416 174 391 92T358 -6T341 -22H331Q314 -21 310 -15Q309 -14 208 302T104 622Q98 632 87 633Q73 637 35 637H18V683H27Q69 681 154 681Q164 681 181 681T216 681T249 682T276 683H287H298V637H285Q213 637 213 620Q213 616 289 381L364 144L427 339Q490 535 492 546Q487 560 482 578T475 602T468 618T461 628T449 633T433 636T408 637H380V683H388Q397 680 508 680Q629 680 650 683H660V637H647Q576 637 576 619L727 146Q869 580 869 600Q869 605 863 612T839 627T794 637H783V683H792Z\"></path><path data-c=\"69\" d=\"M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z\" transform=\"translate(1028,0)\"></path><path data-c=\"65\" d=\"M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z\" transform=\"translate(1306,0)\"></path><path data-c=\"64\" d=\"M376 495Q376 511 376 535T377 568Q377 613 367 624T316 637H298V660Q298 683 300 683L310 684Q320 685 339 686T376 688Q393 689 413 690T443 693T454 694H457V390Q457 84 458 81Q461 61 472 55T517 46H535V0Q533 0 459 -5T380 -11H373V44L365 37Q307 -11 235 -11Q158 -11 96 50T34 215Q34 315 97 378T244 442Q319 442 376 393V495ZM373 342Q328 405 260 405Q211 405 173 369Q146 341 139 305T131 211Q131 155 138 120T173 59Q203 26 251 26Q322 26 373 103V342Z\" transform=\"translate(1750,0)\"></path><path data-c=\"65\" d=\"M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z\" transform=\"translate(2306,0)\"></path><path data-c=\"6D\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(2750,0)\"></path><path data-c=\"61\" d=\"M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z\" transform=\"translate(3583,0)\"></path><path data-c=\"6E\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(4083,0)\"></path><path data-c=\"6E\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(4639,0)\"></path><path data-c=\"2D\" d=\"M11 179V252H277V179H11Z\" transform=\"translate(5195,0)\"></path><path data-c=\"46\" d=\"M128 619Q121 626 117 628T101 631T58 634H25V680H582V676Q584 670 596 560T610 444V440H570V444Q563 493 561 501Q555 538 543 563T516 601T477 622T431 631T374 633H334H286Q252 633 244 631T233 621Q232 619 232 490V363H284Q287 363 303 363T327 364T349 367T372 373T389 385Q407 403 410 459V480H450V200H410V221Q407 276 389 296Q381 303 371 307T348 313T327 316T303 317T284 317H232V189L233 61Q240 54 245 52T270 48T333 46H360V0H348Q324 3 182 3Q51 3 36 0H25V46H58Q100 47 109 49T128 61V619Z\" transform=\"translate(5528,0)\"></path><path data-c=\"72\" d=\"M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z\" transform=\"translate(6181,0)\"></path><path data-c=\"61\" d=\"M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z\" transform=\"translate(6573,0)\"></path><path data-c=\"6E\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(7073,0)\"></path><path data-c=\"7A\" d=\"M42 263Q44 270 48 345T53 423V431H393Q399 425 399 415Q399 403 398 402L381 378Q364 355 331 309T265 220L134 41L182 40H206Q254 40 283 46T331 77Q352 105 359 185L361 201Q361 202 381 202H401V196Q401 195 393 103T384 6V0H209L34 1L31 3Q28 8 28 17Q28 30 29 31T160 210T294 394H236Q169 393 152 388Q127 382 113 367Q89 344 82 264V255H42V263Z\" transform=\"translate(7629,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(13358.6,0)\"><path data-c=\"29\" d=\"M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z\"></path></g></g></g></svg></div><p>Al subir la temperatura, la conductividad eléctrica baja pero la térmica (relación con T) se mantiene en esa proporción. Usos: intercambiadores de calor, toberas de cohetes, disipadores.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"K/(σT) = L"},{"fig":"uns","explora":false,"titulo":"Designación UNS y estados de entrega","html":"<p>Las aleaciones de cobre se designan con el sistema <b>UNS</b>: la letra <b>C</b> y cinco dígitos. El rango indica la familia (cobres, latones, bronces, cuproníqueles, alpacas).</p>\n<p>Estados de entrega (ANSI-ASTM B601 e IRAM 816): <b>H</b> trabajado en frío, <b>M</b> de manufactura (como se fabricó), <b>O</b> recocido, <b>T</b> tratado térmicamente (endurecibles por precipitación).</p>","def":"","ej":"C12500: cobre. C26000: latón de cartuchería. C36000: latón de tornería.","ejT":null,"parcial":"","pz":"UNS: C + 5 dígitos · estados H, M, O, T"},{"fig":"baja","explora":false,"titulo":"Cobres de baja aleación","html":"<p>Llevan hasta ≈ 6 % de aleantes (Be, Cd, Cr, Ag, Zr). Buscan <b>subir la resistencia mecánica sin perder demasiada conductividad</b>.</p>\n<ul><li><b>Cobre refinado a fuego</b>: ≈ 98 % IACS, alto límite elástico y buena conductividad térmica.</li>\n<li><b>Cu-Cr y Cu-Zr</b>: endurecen por precipitación y conservan alta conductividad → electrodos de soldadura por puntos, pistones de máquinas inyectoras.</li></ul>","def":"","ej":"","ejT":null,"parcial":"","pz":"Cu-Cr, Cu-Zr: resistencia + σ"},{"fig":"cube","explora":false,"titulo":"Cobre-berilio (Cu-Be)","html":"<p>Contiene <b>0,2 a 2,75 % de Be</b>. Es el cobre más resistente: después del endurecimiento por precipitación llega a <b>38–43 HRC</b>, como un acero de medio carbono templado.</p>\n<p>Además es <b>antichispa y no magnético</b>: indispensable para herramientas de seguridad en industrias petroleras, de explosivos o ambientes inflamables. También se usa en moldes, resortes y contactos eléctricos.</p>","def":"<b>Cobre-berilio:</b> aleación de cobre con 0,2–2,75 % de Be, endurecible por solubilizado y envejecido hasta 38–43 HRC; es un material de seguridad antichispa y no magnético.","ej":"","ejT":null,"parcial":"","pz":"Cu-Be: 38–43 HRC, antichispa"},{"fig":"cubeT","explora":false,"titulo":"Cómo se endurece el Cu-Be","html":"<ol><li><b>Solubilizado</b> (≈ 790 °C en el C17200): todo el Be se disuelve en α.</li><li><b>Temple</b> en agua: solución sólida sobresaturada.</li><li>(Opcional) <b>deformación en frío</b>: suma acritud.</li><li><b>Envejecido</b> (≈ 315 °C): precipitan partículas finas y coherentes.</li></ol>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial modelo, 2a: «Indique los principales mecanismos mediante los cuales pueden endurecerse las aleaciones de cobre-berilio. Justifique por qué son consideradas endurecibles por precipitación.»</i><br>Se endurecen por: (1) <b>solución sólida</b> (el Be disuelto distorsiona la red), (2) <b>deformación plástica en frío</b> (acritud: más dislocaciones) y, sobre todo, (3) <b>precipitación</b> (solubilizado, temple y envejecido), que puede combinarse con la deformación en frío previa al envejecido. Son endurecibles por precipitación porque la solubilidad del Be en el cobre <b>disminuye fuertemente al bajar la temperatura</b> (pérdida de solubilidad, de ≈ 2,7 % a 866 °C a muy poco a temperatura ambiente), lo que permite obtener una solución sobresaturada y luego precipitados finos <b>coherentes</b> que traban las dislocaciones.","pz":"Cu-Be: sol. sólida + acritud + precipitación"},{"fig":"cuzn","explora":false,"titulo":"Latones: aleaciones Cu-Zn","html":"<p>Un <b>latón</b> es una aleación de cobre y cinc (hasta ≈ 45 % Zn).</p>\n<ul><li>Hasta ≈ 35–39 % Zn son <b>monofásicos α</b> (FCC): muy dúctiles en frío.</li><li>Con más Zn aparece la fase <b>β</b> (bifásicos α+β): más resistentes, menos dúctiles en frío, buenos para trabajar en caliente y mecanizar.</li></ul>","def":"<b>Latón:</b> aleación de cobre y cinc. Los monofásicos (α, hasta ≈ 35 % Zn) son muy dúctiles en frío; los bifásicos (α+β) son más resistentes y aptos para el trabajo en caliente y el mecanizado.","ej":"","ejT":null,"parcial":"<i>Parcial 2026, turno mañana, 2c: «¿Qué es un latón? ¿Qué características tienen los que conoce?»</i><br>Es una aleación Cu-Zn. <b>Latón de cartuchería</b> (70 Cu – 30 Zn, C26000): monofásico α (FCC), de máxima ductilidad en frío, ideal para embutido profundo (vainas de cartuchos). <b>Latón de tornería</b> (61,5 Cu – 35,5 Zn – 3 Pb, C36000): el Pb, insoluble, queda en glóbulos que actúan como lubricante interno y rompeviruta, dando 100 % de maquinabilidad.","pz":"Latón = Cu-Zn"},{"fig":"propzn","explora":false,"titulo":"Propiedades de los latones según el % de Zn","html":"<p>Mientras el latón sigue siendo α, al agregar Zn <b>sube la resistencia y también la ductilidad</b>, que es máxima cerca del <b>30 % de Zn</b>. Cuando aparece la β, la ductilidad en frío cae.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parciales viejos (opción múltiple): «Le ofrecen dos aleaciones Cu-Zn, una con 15 % y otra con 35 % de Zn. Si debe someter el material a un proceso de trabajado mecánico, ¿cuál selecciona y por qué?»</i><br>Las dos son monofásicas (α), así que se descartan las opciones que dicen «bifásica». Elijo la de <b>35 % de Zn porque es monofásica</b>: en los latones α la ductilidad aumenta con el Zn hasta ≈ 30–35 % (como el 70/30 de cartuchería), así que es la que mejor tolera el trabajado.","pz":"Máx. ductilidad ≈ 30 % Zn"},{"fig":"cart","explora":false,"titulo":"Latón de cartuchería (70/30)","html":"<p><b>70 % Cu – 30 % Zn</b> (UNS C26000). Estructura <b>totalmente monofásica α</b> (FCC): la máxima ductilidad en frío de los latones.</p>\n<p>Ideal para el <b>embutido profundo</b>: de un disco plano se llega, en varias etapas con recocidos intermedios, a una vaina de bala, sin que se rompa.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"Cartuchería: α, embutido profundo"},{"fig":"torn","explora":false,"titulo":"Latón de tornería","html":"<p><b>61,5 % Cu – 35,5 % Zn – 3 % Pb</b> (UNS C36000, «free cutting brass»). El plomo es <b>insoluble</b>: queda distribuido en <b>glóbulos</b>.</p>\n<p>Al mecanizar, el Pb actúa como <b>lubricante interno y rompeviruta</b>: la viruta sale corta, la herramienta no se empasta y se logra <b>100 % de maquinabilidad</b> (es la referencia de la escala).</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial 2026, turno noche, 2c: «¿En qué se diferencia el latón de tornería del latón de cartuchería?»</i><br>El de <b>cartuchería</b> (70 Cu – 30 Zn) es monofásico α, sin plomo, con la máxima ductilidad en frío: se usa para conformar por <b>embutido profundo</b>. El de <b>tornería</b> (61,5 Cu – 35,5 Zn – 3 Pb) tiene más Zn y ≈ 3 % de <b>plomo insoluble</b> en glóbulos, que actúa como lubricante interno y rompeviruta: está pensado para el <b>mecanizado por arranque de viruta</b> (100 % de maquinabilidad), no para deformarse.","pz":"Tornería: 3 % Pb → mecanizado"},{"fig":"bronce","explora":false,"titulo":"Bronces al estaño","html":"<p>Aleaciones <b>Cu-Sn</b> (hasta ≈ 20 % Sn). Buena resistencia mecánica y a la corrosión, bajo coeficiente de fricción, y se pueden mecanizar.</p>\n<ul><li><b>Bronce fosforoso</b>: 1–11 % Sn con 0,01–0,5 % P (desoxidante). Resortes, diafragmas, fuelles, bujes, discos de embrague.</li>\n<li>Se agrega <b>plomo</b> para mejorar maquinabilidad y resistencia al desgaste (cojinetes 86 Cu – 10 Sn – 4 Pb), y a veces <b>zinc</b> para reemplazar parte del estaño.</li></ul>","def":"","ej":"La Edad de Bronce: una espada hallada en Alemania en 2023 se estima de fines del siglo XIV a. C.","ejT":null,"parcial":"","pz":"Bronce = Cu-Sn"},{"fig":"bronceAl","explora":false,"titulo":"Bronces al aluminio","html":"<p>Aleaciones <b>Cu-Al</b> (4–11 % Al) con muy buenas propiedades mecánicas y resistencia a la corrosión.</p>\n<ul><li><b>Monofásicos</b>: dúctiles, aptos para trabajado mecánico.</li><li><b>Bifásicos</b>: precipita una segunda fase frágil; aptos sólo para moldeo.</li></ul>\n<p>El límite entre ambos: la PPT dice ≈ 7,5 % Al; el resumen, ≈ 9 %. Se agregan Fe y Ni (resistencia, afinan el grano), Si (maquinabilidad) y Mn (piezas fundidas sanas).</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"Bronce al Al: mono → trabajado; bi → moldeo"},{"fig":"cuni","explora":false,"titulo":"Cuproníqueles","html":"<p>Aleaciones <b>Cu-Ni</b>. Cobre y níquel son <b>completamente solubles</b> en estado sólido (diagrama <b>isomorfo</b>): en cualquier proporción, una sola fase α.</p>\n<p>Al ser monofásicos <b>no forman micropilas galvánicas</b> entre fases distintas: tienen la <b>máxima resistencia a la corrosión en agua de mar</b>. Los típicos tienen ≈ 30 % Ni; son caros.</p>","def":"<b>Cuproníqueles:</b> aleaciones Cu-Ni (≈ 30 % Ni) de estructura monofásica isomorfa; al no formar micropilas galvánicas, ofrecen la máxima resistencia a la corrosión en agua de mar.","ej":"","ejT":null,"parcial":"","pz":"Cu-Ni: isomorfo → agua de mar"},{"fig":"alpaca","explora":false,"titulo":"Alpaca o «plata alemana»","html":"<p>Aleación ternaria <b>monofásica Cu-Zn-Ni</b> (hasta 27 % Zn y hasta 18 % Ni). No tiene plata: el níquel le da un <b>aspecto plateado</b>.</p>\n<p>Alta resistencia a la corrosión y gran capacidad de deformación plástica. Usos: objetos ornamentales, vajilla, cubiertos, llaves, instrumentos de viento, aparatos ópticos y <b>virolas de mates</b>.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"Alpaca: Cu-Zn-Ni plateada"},{"fig":"familias","explora":false,"titulo":"Las familias, en una hoja","html":"<p>Repaso rápido: cada familia se define por su aleante principal y eso decide para qué se usa.</p>","def":"","ej":"","ejT":null,"parcial":"","pz":"6 familias"},{"fig":"factores","explora":false,"titulo":"Todas las definiciones juntas","html":"<dl class=\"glo\">\n<dt>Conductividad / resistividad</dt><dd>σ = 1/ρ; S/m y Ω·m.</dd>\n<dt>% IACS</dt><dd>Conductividad relativa a la del cobre comercialmente puro recocido a 20 °C (5,80·10<sup>7</sup> S/m = 100 %).</dd>\n<dt>Regla de Matthiessen</dt><dd>ρ<sub>total</sub> = ρ<sub>t</sub> + ρ<sub>i</sub> + ρ<sub>d</sub> (+ precipitados coherentes + tamaño de grano).</dd>\n<dt>Efectos sobre σ</dt><dd>Bajan la conductividad: ↑ temperatura, aleantes e impurezas, deformación en frío, grano chico, precipitados coherentes.</dd>\n<dt>Wiedemann-Franz</dt><dd>K/(σT) = L: buenos conductores eléctricos son buenos conductores térmicos.</dd>\n<dt>Estados de entrega</dt><dd>H trabajado en frío, M de manufactura, O recocido, T tratado térmicamente.</dd>\n<dt>Cobre-berilio</dt><dd>0,2–2,75 % Be; endurece por precipitación hasta 38–43 HRC; antichispa y no magnético.</dd>\n<dt>Latón</dt><dd>Cu-Zn. Cartuchería 70/30: α, embutido profundo. Tornería 61,5/35,5/3 Pb: 100 % maquinabilidad.</dd>\n<dt>Bronce</dt><dd>Cu-Sn (hasta 20 %); fosforoso para resortes y bujes.</dd>\n<dt>Bronce al aluminio</dt><dd>Cu-Al 4–11 %: monofásicos para trabajado, bifásicos para moldeo.</dd>\n<dt>Cuproníquel</dt><dd>Cu-Ni isomorfo (≈ 30 % Ni): sin micropilas, agua de mar.</dd>\n<dt>Alpaca</dt><dd>Cu-Zn-Ni monofásica, aspecto plateado.</dd>\n</dl>","def":"","ej":"","ejT":null,"parcial":"","pz":null},{"fig":"explora","explora":true,"titulo":"Probalo vos","html":"<p>Armá tu cobre: elegí un aleante y su contenido, deformalo en frío, cambiá el tamaño de grano y la temperatura. Mirá cómo se suman las resistividades y cuánto queda de % IACS.</p>","def":"","ej":"Compará 0,2 % de P con 0,2 % de Zn. Después dejá el aleante en 0 y llevá la deformación al 90 %: ¿cuánto pesa frente al aleante?","ejT":null,"parcial":"","pz":null}];
+// ================= utilidades de dibujo =================
+const $=id=>document.getElementById(id);
+const X=l=>58+(l+1)*48.667, Y=T=>356-T*0.3495;
+const f1=v=>Math.round(v*10)/10;
+const sub=t=>`<tspan baseline-shift="sub" font-size="72%">${t}</tspan>`;
+const sup=t=>`<tspan baseline-shift="super" font-size="70%">${t}</tspan>`;
+const coma=v=>String(v).replace('.',',');
+function tx(x,y,s,o={}){ const a=o.a||'start', fs=o.fs||12, w=o.w||400, c=o.c?`fill:${o.c};`:'', it=o.it?'font-style:italic;':'';
+  const hal=o.h?'paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;':'';
+  const rot=o.rot?` transform="rotate(${o.rot} ${f1(x)} ${f1(y)})"`:''; const cls=o.cls?` class="${o.cls}"`:'';
+  return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${w};${c}${it}${hal}"${rot}${cls}>${s}</text>`; }
+function ln(x1,y1,x2,y2,c,w=1,da=''){ return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; }
+function fmtT(l){ const t=Math.pow(10,l);
+  if (t<10) return coma(t.toFixed(1))+' s';
+  if (t<120) return Math.round(t)+' s';
+  if (t<7200) return coma((t/60).toFixed(1))+' min';
+  return coma((t/3600).toFixed(1))+' h'; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const FIGS={};
+const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const fx=(v,d=1)=>coma(v.toFixed(d));
+const C={Fe:'#9aa3ad',Cr:'#d63b3b',C:'#2a5bd7',O:'#47a6e6',Cl:'#2fa84f',Ni:'#2f9e7a',Mo:'#7b4fc4',N:'#e8890c',Cu:'#c56a2c',Ti:'#e0b100',ox:'#3f9e8f',
+  fer:'#f1e6c8',aus:'#cfe5f6',mar:'#6b7785',sig:'#8f2d3a',rust:'#b5571e'};
+function arr(x1,y1,x2,y2,c,w=2,hd=8){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-Math.cos(a)*hd, by=y2-Math.sin(a)*hd, nx=-Math.sin(a)*hd*0.5, ny=Math.cos(a)*hd*0.5;
+  return ln(x1,y1,bx,by,c,w)+`<polygon points="${f1(x2)},${f1(y2)} ${f1(bx+nx)},${f1(by+ny)} ${f1(bx-nx)},${f1(by-ny)}" fill="${c}"/>`; }
+function at(x,y,r,c,lab,o={}){ return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}" stroke="${o.st||'rgba(0,0,0,.35)'}" stroke-width="${o.sw||0.8}"${o.op!=null?` opacity="${f1(o.op)}"`:''}/>`+(lab?tx(x,y+r*0.38,lab,{a:'middle',fs:o.fs||r*1.0,w:700,c:o.tc||'#fff'}):''); }
+function chip(x,y,t,c,o={}){ const w=o.w||(t.replace(/<[^>]+>/g,'').length*7.6+14); return `<rect x="${f1(x)}" y="${f1(y-13)}" width="${f1(w)}" height="19" rx="9" fill="${c}"/>`+tx(x+w/2,y+1,t,{a:'middle',fs:o.fs||12,w:700,c:'#fff'}); }
+function mkChart(o){ const L=o.L,R=o.R,T=o.T,B=o.B;
+  const px=v=>L+(v-o.xa)/(o.xb-o.xa)*(R-L);
+  const py=o.logY? v=>B-(Math.log10(v)-Math.log10(o.ya))/(Math.log10(o.yb)-Math.log10(o.ya))*(B-T) : v=>B-(v-o.ya)/(o.yb-o.ya)*(B-T);
+  const ejes=(xt,yt,xl,yl,fx_=v=>coma(v),fy_=v=>coma(v))=>{ let s='';
+    for (const v of yt) s+=ln(L,py(v),R,py(v),'var(--grid)',0.7)+tx(L-5,py(v)+4,fy_(v),{a:'end',fs:11});
+    for (const v of xt) s+=ln(px(v),T,px(v),B,'var(--grid)',0.7)+tx(px(v),B+15,fx_(v),{a:'middle',fs:11});
+    s+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+    if (xl) s+=tx((L+R)/2,B+33,xl,{a:'middle',fs:12,w:600});
+    if (yl) s+=tx(L-40,(T+B)/2,yl,{a:'middle',fs:12,w:600,rot:-90});
+    return s; };
+  return {px,py,ejes,L,R,T,B}; }
+// Catmull-Rom muestreado
+function suave(P,n=12){ const out=[]; for (let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for (let k=0;k<n;k++){ const t=k/n, t2=t*t, t3=t2*t; out.push([0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); } }
+  out.push(P[P.length-1]); return out; }
+const pl=(P,f)=>P.map(([a,b])=>`${f1(f?f[0](a):a)},${f1(f?f[1](b):b)}`).join(' ');
+function voronoiN(N,seed,R,sx=1,sy=1){ const r=rng(seed); let seeds=[]; while (seeds.length<N){ const x=(r()*2-1)*R, y=(r()*2-1)*R; if (x*x+y*y<R*R*0.95) seeds.push([x,y]); }
+  const circ=[]; for (let k=0;k<60;k++){ const a=k/60*2*Math.PI; circ.push([R*1.15*Math.cos(a)/sx,R*1.15*Math.sin(a)/sy]); }
+  const pts=seeds.map(([x,y])=>[x/sx,y/sy]);
+  const clipP=(poly,a,b,c)=>{ const out=[]; for (let k=0;k<poly.length;k++){ const P=poly[k],Q=poly[(k+1)%poly.length]; const fp=a*P[0]+b*P[1]-c, fq=a*Q[0]+b*Q[1]-c; if (fp<=0) out.push(P); if ((fp<0&&fq>0)||(fp>0&&fq<0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); } } return out; };
+  return pts.map((s0,k)=>{ let p=circ; pts.forEach((t,j)=>{ if (k===j) return; p=clipP(p,t[0]-s0[0],t[1]-s0[1],(t[0]*t[0]+t[1]*t[1]-s0[0]*s0[0]-s0[1]*s0[1])/2); }); return {p:p.map(([x,y])=>[x*sx,y*sy]), s:[s0[0]*sx,s0[1]*sy]}; }); }
+const polyS=(p,cx,cy)=>p.map(v=>`${f1(cx+v[0])},${f1(cy+v[1])}`).join(' ');
+// aristas únicas de una red de Voronoi (para bordes de grano)
+function aristas(G){ const out=[], seen=new Set(); G.forEach(q=>{ const P=q.p; for (let i=0;i<P.length;i++){ const A=P[i],B=P[(i+1)%P.length]; const k=[A,B].map(v=>Math.round(v[0])+','+Math.round(v[1])).sort().join('|'); if (seen.has(k)) continue; seen.add(k); out.push([A,B]); } }); return out; }
+// círculo de microscopio con granos
+function microC(id,cx,cy,R,G,fill,extra=''){ let s=`<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#eee"/>`;
+  G.forEach((q,k)=>{ s+=`<polygon points="${polyS(q.p,cx,cy)}" fill="${typeof fill==='function'?fill(q,k):fill}" stroke="#6b7785" stroke-width="1.1"/>`; });
+  return s+extra+`</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--axis)" stroke-width="2.4"/>`; }
+function iman(x,y,s=1){ // imán en U, polos abajo
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-26,0 L-26,-30 A26,26 0 0 1 26,-30 L26,0 L12,0 L12,-30 A12,12 0 0 0 -12,-30 L-12,0 Z" fill="#c8323b" stroke="#7a1d22" stroke-width="1.2"/>`+
+    `<rect x="-26" y="-2" width="14" height="10" fill="#cfd5dc" stroke="#7d8793"/><rect x="12" y="-2" width="14" height="10" fill="#cfd5dc" stroke="#7d8793"/></g>`; }
+function reloj(x,y,t){ return tx(x,y,t,{a:'middle',fs:13,w:700,h:true}); }
+function titulo(t,sub_){ return tx(270,24,t,{a:'middle',fs:14,w:700})+(sub_?tx(270,42,sub_,{a:'middle',fs:12,c:'var(--muted)'}):''); }
+
+
+function tarjetas(x,y,items){ let s=''; items.forEach(([t,ok],k)=>{ const yy=y+k*27; s+=`<circle cx="${x+8}" cy="${yy-4}" r="${ok==='·'?4:8}" fill="${ok===true?'var(--a1)':ok===false?'#c0392b':ok==='·'?'var(--muted)':'var(--p4)'}"/>`+tx(x+8,yy,ok===true?'✓':ok===false?'✕':ok==='·'?'':'!',{a:'middle',fs:11,w:800,c:'#fff'})+tx(x+22,yy,t,{fs:12.5}); }); return s; }
+function agujas(cx,cy,R,seed,n=60){ const r=rng(seed); let s=''; for (let k=0;k<n;k++){ const x=cx+(r()*2-1)*R, y=cy+(r()*2-1)*R, L=6+r()*18, a=r()*Math.PI; s+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#3d4652" stroke-width="${f1(1.2+L/14)}" stroke-linecap="round"/>`; } return s; }
+
+function cubo(cx,cy,a,tipo,col){ // celda unidad en perspectiva caballera
+  const o=a*0.45, P=(x,y,z)=>[cx+x*a+z*o-a/2-o/2, cy-y*a-z*o+a/2+o/2];
+  const E=[[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1],[1,1,1,0,1,1],[1,1,1,1,0,1],[1,1,1,1,1,0],[1,0,0,1,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[0,1,0,0,1,1],[0,0,1,1,0,1],[0,0,1,0,1,1]];
+  let s=''; for (const e of E){ const A=P(e[0],e[1],e[2]), B=P(e[3],e[4],e[5]); s+=ln(A[0],A[1],B[0],B[1],'var(--muted)',1); }
+  const pts=[]; for (const x of [0,1]) for (const y of [0,1]) for (const z of [0,1]) pts.push([x,y,z,0.13]);
+  if (tipo==='BCC') pts.push([0.5,0.5,0.5,0.15]);
+  if (tipo==='FCC') pts.push([0.5,0.5,0,0.13],[0.5,0.5,1,0.13],[0.5,0,0.5,0.13],[0.5,1,0.5,0.13],[0,0.5,0.5,0.13],[1,0.5,0.5,0.13]);
+  pts.sort((p,q)=>(p[2]-q[2])).reverse().forEach(([x,y,z,r])=>{ const Q=P(x,y,z); s+=at(Q[0],Q[1],a*r,col); }); return s; }
+
+
+// ================= figuras: COBRE =================
+const CUc='#c56a2c', ELE='#f2c200';
+// red cristalina con electrones que la atraviesan
+function conduce(x0,y0,w,h,a,o={}){ const d=o.d||22, nc=Math.floor(w/d), nr=Math.floor(h/d); let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="var(--soft)" stroke="var(--line)"/>`;
+  const vib=o.vib||0, r=rng(o.seed||3), sol=new Set(); if (o.sol){ for (let k=0;k<o.sol;k++) sol.add(Math.floor(r()*nc*nr)); }
+  for (let j=0;j<nr;j++) for (let i=0;i<nc;i++){ const k=j*nc+i; let x=x0+d/2+i*d+(w-nc*d)/2, y=y0+d/2+j*d+(h-nr*d)/2;
+    if (o.coh){ const vx=x-o.coh[0], vy=y-o.coh[1], rr=Math.hypot(vx,vy)||1; const m=11*Math.exp(-Math.max(0,rr-14)/22)*(rr<14?rr/14:1); x+=vx/rr*m; y+=vy/rr*m; }
+    if (o.inc && Math.hypot(x-o.inc[0],y-o.inc[1])<o.inc[2]+4) continue;
+    if (vib){ x+=Math.sin(a*11+k*1.7)*vib; y+=Math.cos(a*13+k*2.3)*vib; }
+    const so=sol.has(k); s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${so?5:3.6}" fill="${so?'#7b4fc4':CUc}" opacity="0.85"/>`; }
+  if (o.gb) o.gb.forEach(([ax,ay,bx,by])=>{ s+=ln(x0+ax*w,y0+ay*h,x0+bx*w,y0+by*h,'#55606d',2.2); });
+  if (o.disl) { const r2=rng(7); for (let k=0;k<o.disl;k++){ const x=x0+15+r2()*(w-30), y=y0+15+r2()*(h-30); s+=`<g stroke="#c0392b" stroke-width="2.4"><line x1="${f1(x-7)}" y1="${f1(y)}" x2="${f1(x+7)}" y2="${f1(y)}"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-11)}"/></g>`; } }
+  if (o.inc){ const [cx,cy,R]=o.inc; s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#e9c9a8" stroke="#7a3d12" stroke-width="2"/>`; }
+  if (o.coh) s+=`<circle cx="${o.coh[0]}" cy="${o.coh[1]}" r="12" fill="#7b4fc4" opacity="0.35"/>`;
+  const sc=o.scat||0, re=rng(30+(o.seed||0)), NE=o.ne||9; for (let e=0;e<NE;e++){ const yb=y0+h*(e+0.5)/NE, sp=(o.vel||55)/(1+sc*1.4), ph=re(); const xx=x0+6+((a*sp+ph*w)%(w-12)); const yy=yb+(sc?Math.sin(xx*0.21+e*2)*sc*7+Math.sin(xx*0.53+e)*sc*3:0);
+    s+=`<circle cx="${f1(xx)}" cy="${f1(cl(yy,y0+5,y0+h-5))}" r="4.4" fill="${ELE}" stroke="#9a7a00"/>`; }
+  return s; }
+
+// ===== 1. intro: ranking de conductividad =====
+const IACS=[['Plata pura',108,'#9aa3ad'],['Cobre ultra puro (99,999 %)',103,CUc],['Cobre comercialmente puro',100,CUc],['Aluminio puro',65,'#8fa8c4'],['Acero AISI 1010',14.5,'#5b6675'],['Acero inoxidable 316',2.5,'#2f7fd1']];
+FIGS.intro={ fin:6,
+  base:()=>titulo('¿Por qué los cables son de cobre?','conductividad eléctrica relativa, % IACS (tabla de la cátedra)'),
+  dyn:(a)=>{ let s=''; IACS.forEach(([n,v,c],k)=>{ const y=72+k*44, g=ease((a-k*0.4)/1.6), w=g*v/110*255; s+=tx(20,y+18,n,{fs:12.5,w:700})+`<rect x="215" y="${y+2}" width="${f1(w)}" height="24" rx="4" fill="${c}"/>`+(g>=1?tx(221+w,y+19,coma(v)+' %',{fs:12.5,w:800}):''); });
+    if (a>=5) s+=tx(270,350,'el cobre es el segundo mejor conductor, después de la plata (mucho más cara)',{a:'middle',fs:12,w:700});
+    return s; } };
+
+// ===== 2. generalidades =====
+FIGS.gen={ base:()=>{ let s=titulo('El cobre puro');
+  s+=cubo(110,140,80,'FCC','#d9925a')+tx(110,232,'red FCC',{a:'middle',fs:13,w:800})+tx(110,249,'muy dúctil y maleable en frío',{a:'middle',fs:11,c:'var(--muted)'});
+  const D=[['Al',2.7,'#8fa8c4'],['Fe',7.87,'#7d8793'],['Cu',8.9,CUc]];
+  s+=tx(250,72,'Densidad (g/cm³)',{fs:12.5,w:800}); D.forEach(([n,v,c],k)=>{ const y=86+k*34; s+=tx(270,y+17,n,{a:'end',fs:13,w:800})+`<rect x="278" y="${y}" width="${f1(v*24)}" height="24" rx="4" fill="${c}"/>`+tx(284+v*24,y+17,coma(v),{fs:12,w:700}); });
+  s+=tarjetas(250,212,[['funde a 1083 °C','·'],['2.º mejor conductor eléctrico y térmico',true],['pátina verde protectora a la intemperie',true],['antibacteriano',true],['pesado: casi 3,3 veces el aluminio',false]]);
+  return s; } };
+
+// ===== 3. antibacteriano =====
+FIGS.antibac={ fin:8,
+  base:()=>titulo('Cobre antibacteriano')+`<rect x="30" y="270" width="290" height="40" fill="${CUc}"/>`+tx(175,295,'superficie de cobre',{a:'middle',fs:12,w:700,c:'#fff'}),
+  dyn:(a)=>{ const u=ease(a/6); let s=''; const r=rng(5);
+    for (let k=0;k<7;k++){ const x=55+k*38, y=246-((k%2)*12); const dead=u>(k/7)*0.8+0.15; const g=cl((u-((k/7)*0.8+0.15))*4,0,1);
+      s+=`<ellipse cx="${x}" cy="${y}" rx="16" ry="9" fill="${dead?'#b9c2cc':'#7bc47f'}" stroke="${dead?'#7d8793':'#2f7d3a'}" stroke-width="2" ${dead?'stroke-dasharray="4 3"':''}/>`;
+      if (dead) for (let j=0;j<3;j++) s+=`<circle cx="${f1(x+(r()-0.5)*30*g)}" cy="${f1(y-10-g*16*r())}" r="2" fill="#7bc47f" opacity="${f1(1-g*0.5)}"/>`; }
+    for (let k=0;k<14;k++){ const t=((a*0.5+r())%1); s+=`<circle cx="${f1(40+r()*270)}" cy="${f1(268-t*40)}" r="3" fill="${CUc}" opacity="${f1(1-t)}"/>`; }
+    s+=tx(175,92,'iones de cobre (naranja) dañan a las bacterias',{a:'middle',fs:12,w:700});
+    const M=[['rompen la membrana:','se pierden nutrientes (K)'],['se unen a proteínas','y las degradan'],['causan estrés oxidativo',''],['«roban» electrones a los','lípidos de la membrana']];
+    M.forEach((m,k)=>{ if (a>1+k*1.2){ const y=126+k*36; s+=`<circle cx="345" cy="${y-4}" r="9" fill="${CUc}"/>`+tx(345,y,String(k+1),{a:'middle',fs:11,w:800,c:'#fff'})+tx(360,y,m[0],{fs:11.5})+(m[1]?tx(360,y+14,m[1],{fs:11.5}):''); } });
+    s+=tx(175,340,'usos: picaportes, barandas de hospitales, grifería',{a:'middle',fs:11.5,c:'var(--muted)'});
+    return s; } };
+
+// ===== 4. conductividad e IACS =====
+FIGS.iacs={ base:()=>{ let s=titulo('Conductividad eléctrica y % IACS');
+  s+=`<rect x="60" y="62" width="420" height="80" rx="12" fill="var(--panel)" stroke="var(--line)"/>`+tx(270,98,'σ = 1 / ρ',{a:'middle',fs:26,w:800})+tx(270,124,'conductividad [S/m] = 1 / resistividad [Ω·m]',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=`<rect x="60" y="160" width="420" height="96" rx="12" fill="color-mix(in srgb, ${CUc} 14%, var(--panel))" stroke="${CUc}" stroke-width="2"/>`;
+  s+=tx(270,186,'100 % IACS (1913)',{a:'middle',fs:16,w:800,c:CUc})+tx(270,208,'= cobre comercialmente puro, recocido, a 20 °C',{a:'middle',fs:12.5})+tx(270,232,'σ = 5,80·10'+sup('7')+' S/m   ↔   ρ ≈ 1,72·10'+sup('−8')+' Ω·m',{a:'middle',fs:13,w:700});
+  s+=tx(270,290,'Ejemplo: el aluminio tiene 65 % IACS →',{a:'middle',fs:12.5})+tx(270,310,'σ = 0,65 · 5,80·10'+sup('7')+' ≈ 3,8·10'+sup('7')+' S/m',{a:'middle',fs:12.5,w:700});
+  return s; } };
+
+// ===== 5. cómo conduce =====
+FIGS.red={ fin:20, base:()=>titulo('Cómo conduce un metal','iones de Cu (naranja) y electrones libres (amarillo), esquema'),
+  dyn:(a)=>conduce(60,70,420,230,a,{d:24,vel:70})+tx(270,330,'red perfecta y quieta: los electrones pasan sin chocar',{a:'middle',fs:12.5,w:700}) };
+
+// ===== 6. Matthiessen =====
+const softp=(T)=>0.0068*25*Math.log(1+Math.exp((T+228)/25));
+const MK=mkChart({L:80,R:500,T:58,B:318,xa:-260,xb:50,ya:0,yb:6});
+FIGS.matt={ base:()=>{ let s=titulo('Regla de Matthiessen','figura de la cátedra: aleaciones Cu-Ni (% atómico)')+MK.ejes([-250,-200,-150,-100,-50,0,50],[0,1,2,3,4,5,6],'Temperatura (°C)','Resistividad (10'+sup('−8')+' Ω·m)');
+  const L=[['Cobre «puro»',0,'#c56a2c',-30],['Cu + 1,12 % Ni',1.38,'#2f7fd1',-250],['Deformado',1.68,'#8a55c9',-30],['Cu + 2,16 % Ni',2.55,'#2f9e5b',-250],['Cu + 3,32 % Ni',3.9,'#d62828',-250]];
+  L.forEach(([n,sh,c,Tl],k)=>{ const P=[]; for (let T=-260;T<=50;T+=4) P.push([MK.px(T),MK.py(sh+softp(T))]); s+=`<polyline points="${pl(P)}" fill="none" stroke="${c}" stroke-width="2.4" ${k===2?'stroke-dasharray="6 4"':''}/>`+tx(MK.px(Tl),MK.py(sh+softp(Tl))-(k===0?-16:7),n,{fs:11.5,w:800,c,h:true}); });
+  const X=MK.px(-100); s+=`<g class="hl">`+arr(X,MK.py(0),X,MK.py(softp(-100)),'var(--fg)',1.6,7)+tx(X+6,MK.py(softp(-100)/2),'ρ'+sub('t'),{fs:13,w:800,h:true})+arr(X,MK.py(softp(-100)),X,MK.py(softp(-100)+1.38),'var(--fg)',1.6,7)+tx(X+6,MK.py(softp(-100)+0.7),'ρ'+sub('i'),{fs:13,w:800,h:true})+arr(X,MK.py(softp(-100)+1.38),X,MK.py(softp(-100)+1.68),'var(--fg)',1.6,7)+tx(X+6,MK.py(softp(-100)+1.55)+4,'ρ'+sub('d'),{fs:13,w:800,h:true})+'</g>';
+  return s; } };
+
+// ===== 7. temperatura =====
+FIGS.temp={ fin:9,
+  base:()=>titulo('Efecto de la temperatura','los iones vibran más cuanto más caliente está la red'),
+  dyn:(a)=>{ const u=ease(a/7); const T=Math.round(-200+u*500); let s=conduce(40,70,330,230,a,{d:24,vib:0.5+u*4.5,scat:0.2+u*1.6,vel:70});
+    const rho=softp(Math.min(T,50))+(T>50?0.0068*(T-50):0); s+=`<rect x="390" y="80" width="130" height="110" rx="10" fill="var(--panel)" stroke="var(--line)"/>`+tx(455,104,`T = ${T} °C`,{a:'middle',fs:14,w:800,c:T>100?'#c0392b':'var(--p1)'});
+    s+=tx(455,130,'resistividad',{a:'middle',fs:11.5})+tx(455,150,`≈ ${fx(rho,2)}·10`+sup('−8')+' Ω·m',{a:'middle',fs:12.5,w:800})+tx(455,176,`≈ ${Math.round(172.4/Math.max(rho,0.05))} % IACS`.replace(/(\d{4,}) %/,'> 1000 %'),{a:'middle',fs:11.5,c:'var(--muted)'});
+    s+=tx(205,330,'más vibración → más choques → ↑ ρ, ↓ conductividad',{a:'middle',fs:12.5,w:700});
+    return s; } };
+
+// ===== 8. aleantes: conductividad vs % =====
+const ALE=[['Cd',[[0,100],[0.5,98.5],[1,97]]],['Zn',[[0,100],[0.5,97],[1,95]]],['Ag',[[0,100],[0.5,95],[1,90]]],['Ni',[[0,100],[0.1,88],[0.2,83],[0.4,77],[0.6,70],[0.8,65],[1,60]]],['Sn',[[0,100],[0.1,95],[0.2,86],[0.4,76],[0.6,67],[0.8,61],[1,55]]],
+  ['Al',[[0,100],[0.1,87],[0.2,77],[0.4,64],[0.6,56],[0.8,50],[1,48]]],['Be',[[0,100],[0.1,80],[0.2,67],[0.4,53],[0.6,44],[0.8,36],[1,30]]],['Fe',[[0,100],[0.05,85],[0.1,72],[0.2,55],[0.3,45],[0.4,38],[0.55,30]]],['Si',[[0,100],[0.05,88],[0.1,78],[0.2,60],[0.3,48],[0.4,38],[0.48,30]]],['P',[[0,100],[0.05,80],[0.1,62],[0.15,48],[0.2,38],[0.25,30]]]];
+const ACOL={Cd:'#9aa3ad',Zn:'#5b6675',Ag:'#7d8793',Ni:'#2f9e5b',Sn:'#8a55c9',Al:'#2f7fd1',Be:'#e8890c',Fe:'#a33',Si:'#6b4f2a',P:'#d62828'};
+function iacsDe(el,c){ const P=ALE.find(q=>q[0]===el)[1]; if (c>=P[P.length-1][0]){ const [x1,y1]=P[P.length-2],[x2,y2]=P[P.length-1]; return Math.max(5,y2+(y2-y1)/(x2-x1)*(c-x2)); } for (let i=0;i<P.length-1;i++) if (c<=P[i+1][0]) return lerp(P[i][1],P[i+1][1],(c-P[i][0])/(P[i+1][0]-P[i][0])); }
+const QK=mkChart({L:80,R:500,T:58,B:318,xa:0,xb:1,ya:30,yb:100});
+FIGS.aleantes={ fin:7,
+  base:()=>titulo('Conductividad del cobre con pequeños agregados','figura de la cátedra (% en peso)')+QK.ejes([0,0.2,0.4,0.6,0.8,1],[30,40,50,60,70,80,90,100],'Contenido del aleante (% en peso)','Conductividad (% IACS)',v=>coma(v.toFixed(1))),
+  dyn:(a)=>{ const u=ease(a/5); let s=''; ALE.forEach(([el,P])=>{ const S=suave(P,8); const m=Math.max(2,Math.round(u*S.length)); s+=`<polyline points="${pl(S.slice(0,m),[QK.px,QK.py])}" fill="none" stroke="${ACOL[el]}" stroke-width="2.2"/>`;
+      if (u>=1){ const e=P[P.length-1]; s+=tx(QK.px(e[0])+(e[0]>=1?-4:4),QK.py(e[1])-(e[0]>=1?5:0),el,{a:e[0]>=1?'end':'start',fs:12,w:800,c:ACOL[el],h:true}); } });
+    if (a>=6) s+=tx(QK.px(0.55),QK.py(88),'P, Si y Fe la hunden con muy poco; Zn, Ag y Cd casi no la afectan',{a:'middle',fs:11.5,w:700,h:true});
+    return s; } };
+
+// ===== 9. deformación =====
+FIGS.deform={ fin:20,
+  base:()=>titulo('Deformación plástica en frío y conductividad','misma aleación: recocida vs deformada en frío'),
+  dyn:(a)=>{ let s=''; [[30,'Sin deformar (recocida)',0],[280,'Deformada 50 % en frío',1]].forEach(([x0,t,d])=>{ s+=tx(x0+115,72,t,{a:'middle',fs:12.5,w:800})+conduce(x0,82,230,200,a,{d:23,disl:d?11:0,scat:d?1.1:0.15,seed:d+3,vel:60});
+      s+=tx(x0+115,306,d?'dislocaciones (⊥): más dispersión':'red ordenada: poca dispersión',{a:'middle',fs:11.5,c:'var(--muted)'})+tx(x0+115,326,d?'↑ ρ → menor % IACS':'mayor % IACS',{a:'middle',fs:13,w:800,c:d?'#c0392b':'var(--a1)'}); });
+    return s; } };
+
+// ===== 10. recocido =====
+FIGS.recoc={ fin:9,
+  base:()=>titulo('El recocido de recristalización recupera la conductividad'),
+  dyn:(a)=>{ const u=ease((a-1)/5); const nd=Math.round(12*(1-u)); let s=conduce(30,80,300,220,a,{d:24,disl:nd,scat:0.15+1.0*(1-u),seed:4,vel:60});
+    s+=tx(180,70,u<1?`recociendo… dislocaciones: ${nd}`:'granos nuevos, sin dislocaciones',{a:'middle',fs:12.5,w:800});
+    const bar=(y,t,v,c)=>`<rect x="356" y="${y}" width="${f1(v*60)}" height="22" fill="${c}"/>`+tx(352,y+16,t,{a:'end',fs:12,w:800});
+    s+=tx(440,92,'ρ = ρ'+sub('t')+' + ρ'+sub('i')+' + ρ'+sub('d'),{a:'middle',fs:13,w:800});
+    s+=bar(110,'ρ'+sub('t'),1.72,'#c56a2c')+bar(140,'ρ'+sub('i'),0.3,'#2f7fd1')+bar(170,'ρ'+sub('d'),0.6*(1-u),'#8a55c9');
+    s+=tx(440,226,'ρ'+sub('d')+' → 0',{a:'middle',fs:14,w:800,c:'var(--a1)'})+tx(440,248,'la conductividad sube',{a:'middle',fs:12.5,w:700,c:'var(--a1)'});
+    return s; } };
+
+// ===== 11. tamaño de grano =====
+FIGS.grano={ fin:20,
+  base:()=>titulo('Tamaño de grano y conductividad','cada límite de grano es una zona de desorden que frena a los electrones'),
+  dyn:(a)=>{ let s=''; const gbC=[[0.33,0,0.28,1],[0.66,0,0.72,1],[0,0.5,0.33,0.45],[0.28,0.6,0.72,0.55],[0.72,0.4,1,0.5],[0.5,0,0.5,0.25],[0.15,1,0.2,0.5]], gbG=[[0.55,0,0.5,1],[0.5,0.45,1,0.55]];
+    [[30,'Grano chico (20 µm)',gbC,1.0],[280,'Grano grande (50 µm)',gbG,0.35]].forEach(([x0,t,gb,sc],k)=>{ s+=tx(x0+115,72,t,{a:'middle',fs:12.5,w:800})+conduce(x0,82,230,200,a,{d:23,gb,scat:sc,seed:k+8,vel:60});
+      s+=tx(x0+115,306,k?'menos límites de grano':'más límites de grano por volumen',{a:'middle',fs:11.5,c:'var(--muted)'})+tx(x0+115,326,k?'mayor conductividad':'menor conductividad',{a:'middle',fs:13,w:800,c:k?'var(--a1)':'#c0392b'}); });
+    return s; } };
+
+// ===== 12. precipitados =====
+FIGS.precip={ fin:20,
+  base:()=>titulo('Precipitados coherentes e incoherentes'),
+  dyn:(a)=>{ let s=''; s+=tx(145,66,'Coherente (pico de envejecido)',{a:'middle',fs:12.5,w:800})+conduce(30,76,230,170,a,{d:23,coh:[145,161],scat:1,seed:2,vel:60});
+    s+=tx(395,66,'Incoherente (sobreenvejecido)',{a:'middle',fs:12.5,w:800})+conduce(280,76,230,170,a,{d:23,inc:[395,161,22],scat:0.35,seed:5,vel:60});
+    const ch=(x,L,c)=>L.forEach((t,k)=>{ s+=tx(x,268+k*17,(k?'→ ':'')+t,{a:'middle',fs:11.5,w:k===L.length-1?800:400,c:k===L.length-1?c:'var(--fg)'}); });
+    ch(145,['red distorsionada','traba dislocaciones: dureza máxima','frena electrones','conductividad mínima'],'#c0392b');
+    ch(395,['sin distorsión de la red','dislocaciones avanzan: ↓ dureza','los electrones fluyen','conductividad se recupera'],'var(--a1)');
+    return s; } };
+
+// ===== 13. tabla de factores =====
+FIGS.factores={ base:()=>{ let s=titulo('Qué aumenta la resistividad y cómo contrarrestarlo');
+  const F=[['Temperatura','vibración de la red','trabajar más frío / refrigerar'],['Aleantes e impurezas','distorsionan la red','alta pureza (refinado)'],['Deformación en frío','dislocaciones','recocido de recristalización'],['Grano chico','más límites de grano','recocido (grano más grande)'],['Precipitado coherente','distorsión de la red','sobreenvejecer']];
+  s+=tx(30,58,'Factor',{fs:11.5,w:700,c:'var(--muted)'})+tx(200,58,'Por qué dispersa',{fs:11.5,w:700,c:'var(--muted)'})+tx(345,58,'Cómo minimizarlo',{fs:11.5,w:700,c:'var(--muted)'});
+  F.forEach(([f,p,m],k)=>{ const y=68+k*56; s+=`<rect x="20" y="${y}" width="500" height="48" rx="8" fill="${k%2?'transparent':'var(--soft)'}"/>`+tx(30,y+29,f,{fs:12.5,w:800})+tx(200,y+29,p,{fs:12})+tx(345,y+29,m,{fs:12,w:700,c:'var(--a1)'}); });
+  s+=tx(270,370,'todos rompen la periodicidad de la red: ρ'+sub('total')+' = suma de contribuciones',{a:'middle',fs:11.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== 14. conductividad térmica =====
+FIGS.termica={ base:()=>{ const K=mkChart({L:80,R:470,T:70,B:310,xa:0,xb:120,ya:0,yb:500}); let s=titulo('Conductividad térmica: va de la mano de la eléctrica','ley de Wiedemann-Franz: K / (σ·T) = L (constante)');
+  s+=K.ejes([0,20,40,60,80,100,120],[0,100,200,300,400,500],'Conductividad eléctrica (% IACS)','K (W/m·K)');
+  s+=ln(K.px(0),K.py(0),K.px(120),K.py(481),'var(--muted)',1.2,'5 4');
+  [['Ag',108,429],['Cu',100,401],['Al',65,237],['acero 1010',14.5,65],['inox 316',2.5,16]].forEach(([n,x,y])=>{ s+=at(K.px(x),K.py(y),6,n==='Cu'?CUc:'#5b6675')+tx(K.px(x)+(x>90?-10:10),K.py(y)+(x>90?-8:4),n,{a:x>90?'end':'start',fs:12,w:800,h:true}); });
+  s+=tx(275,372,'valores típicos de K a temperatura ambiente',{a:'middle',fs:11,c:'var(--muted)'});
+  return s; } };
+
+// ===== 15. UNS y estados =====
+FIGS.uns={ base:()=>{ let s=titulo('Designación UNS y estados de entrega');
+  const U=[['Cobres (> 99 % Cu)','C10100 – C15815',CUc],['Latones (Cu-Zn)','C20100 – C28000','#d4a017'],['Bronces (Cu-Sn)','C50100 – C54400','#8a5a2b'],['Cuproníqueles (Cu-Ni)','C70100 – C72950','#7d8793'],['Alpaca (Cu-Zn-Ni)','C73500 – C79830','#b8c0c9']];
+  U.forEach(([n,c,col],k)=>{ const y=56+k*36; s+=`<rect x="24" y="${y}" width="300" height="30" rx="7" fill="${k%2?'transparent':'var(--soft)'}"/><rect x="24" y="${y}" width="8" height="30" rx="3" fill="${col}"/>`+tx(40,y+20,n,{fs:12.5,w:700})+tx(316,y+20,c,{a:'end',fs:12,w:800,c:'var(--p1)'}); });
+  s+=tx(24,250,'Letra C + 5 dígitos. Ej.: C12500 cobre, C26000 cartuchería, C36000 tornería.',{fs:11.5,c:'var(--muted)'});
+  s+=tx(350,70,'Estados (IRAM 816)',{fs:12.5,w:800});
+  [['H','trabajado en frío'],['M','de manufactura'],['O','recocido'],['T','tratado térmicamente']].forEach(([l,d],k)=>{ const y=84+k*38; s+=`<rect x="350" y="${y}" width="32" height="30" rx="6" fill="var(--p1)"/>`+tx(366,y+21,l,{a:'middle',fs:16,w:800,c:'#fff'})+tx(390,y+20,d,{fs:12}); });
+  return s; } };
+
+// ===== 16. baja aleación =====
+FIGS.baja={ fin:8,
+  base:()=>titulo('Cobres de baja aleación (hasta ≈ 6 % de aleantes)','Be, Cd, Cr, Ag, Zr'),
+  dyn:(a)=>{ let s=''; // electrodos de soldadura por puntos
+    s+=`<rect x="70" y="80" width="34" height="90" rx="4" fill="${CUc}"/><rect x="70" y="200" width="34" height="90" rx="4" fill="${CUc}"/><polygon points="70,170 104,170 94,182 80,182" fill="${CUc}"/><polygon points="70,200 104,200 94,188 80,188" fill="${CUc}"/>`;
+    s+=`<rect x="30" y="182" width="114" height="6" fill="#9aa3ad"/>`; const on=(a%1.6)<0.5; if (on) s+=`<circle cx="87" cy="185" r="9" fill="${glowc(1)}" opacity="0.9"/>`;
+    s+=tx(87,310,'electrodos de soldadura',{a:'middle',fs:11.5,w:700})+tx(87,325,'por puntos (Cu-Cr, Cu-Zr)',{a:'middle',fs:11.5,c:'var(--muted)'});
+    s+=tarjetas(190,90,[['Cobre refinado a fuego: ≈ 98 % IACS','·'],['buena conductividad térmica y propiedades mecánicas',true],['Cu-Cr y Cu-Zr: endurecen por precipitación',true],['y conservan alta conductividad',true],['→ electrodos de soldadura, pistones de inyectoras','·'],['Cu-Be: el más resistente (siguiente paso)','·']]);
+    return s; } };
+function glowc(u){ return u>0.5?'#ffd43b':'#e8590c'; }
+
+// ===== 17. Cu-Be diagrama =====
+const BK=mkChart({L:70,R:320,T:58,B:320,xa:0,xb:3,ya:200,yb:1100});
+const BSOL=[[2.7,866],[2.2,800],[1.55,700],[1.0,600],[0.65,500],[0.4,400],[0.25,300],[0.18,200]];
+function cube(o={}){ const K=BK; let s=`<rect x="${K.L}" y="${K.T}" width="${K.R-K.L}" height="${K.B-K.T}" fill="color-mix(in srgb, #e8c9a0 35%, var(--panel))"/>`;
+  const SV=suave(BSOL.slice().reverse(),8).reverse();
+  s+=`<polygon points="${K.px(0)},${K.py(200)} ${pl(SV.slice().reverse(),[K.px,K.py])} ${K.px(2.7)},${K.py(866)} ${K.px(0)},${K.py(1083)}" fill="color-mix(in srgb, #f4c6a6 70%, var(--panel))"/>`;
+  s+=`<polygon points="${K.px(0)},${K.py(1083)} ${K.px(3)},${K.py(960)} ${K.px(3)},${K.py(1100)} ${K.px(0)},${K.py(1100)}" fill="color-mix(in srgb, #f4b5a0 55%, var(--panel))"/>`;
+  s+=`<g${o.hl?' class="hl"':''}><polyline points="${pl(SV,[K.px,K.py])}" fill="none" stroke="#7a3d12" stroke-width="2.6"/></g>`+ln(K.px(2.7),K.py(866),K.px(3),K.py(866),'#55606d',1.5);
+  s+=K.ejes([0,1,2,3],[200,400,600,800,1000],'% Be','T (°C)')+tx(K.px(0.6),K.py(780),'α',{a:'middle',fs:17,w:800,c:'#7a3d12'})+tx(K.px(2.2),K.py(450),'α + γ',{a:'middle',fs:14,w:800})+tx(K.px(0.4),K.py(1060),'L',{a:'middle',fs:13,w:800})+tx(K.px(2.7)-4,K.py(866)-6,'866 °C · 2,7 %',{a:'end',fs:11,w:700,h:true});
+  if (o.v) s+=ln(K.px(1.9),K.T,K.px(1.9),K.B,'var(--p2)',1.3,'4 3')+tx(K.px(1.9)+4,K.py(1020),'C17200 (1,9 % Be)',{fs:11,w:800,c:'var(--p2)',h:true});
+  return s; }
+FIGS.cube={ base:()=>titulo('Cobre-berilio (0,2–2,75 % Be)')+cube({hl:true,v:true})+tarjetas(334,96,[['solubilidad del Be:','·'],['cae al enfriar',true],['precipitados coherentes',true],['→ endurece por precipitación',true],['38–43 HRC',true],['antichispa, no magnético',true]]) };
+FIGS.cubeT={ fin:11,
+  base:()=>titulo('Cómo se endurece el Cu-Be','solubilizado + temple (+ deformación en frío) + envejecido'),
+  dyn:(a)=>{ const XT=t=>60+t*300, YT=T=>300-T/900*220; let s=ln(60,300,360,300,'var(--axis)',1.2)+ln(60,70,60,300,'var(--axis)',1.2); for (const T of [0,300,600,900]) s+=tx(56,YT(T)+4,String(T),{a:'end',fs:10.5});
+    const P=[[0,25],[0.12,790],[0.3,790],[0.33,25],[0.45,25],[0.55,315],[0.85,315],[0.92,25],[1,25]]; const u=Math.min(1,a/9);
+    const Q=[]; for (let k=0;k<P.length;k++){ if (P[k][0]<=u) Q.push([XT(P[k][0]),YT(P[k][1])]); else { const p0=P[k-1],p1=P[k],f=(u-p0[0])/(p1[0]-p0[0]); Q.push([XT(lerp(p0[0],p1[0],f)),YT(lerp(p0[1],p1[1],f))]); break; } }
+    s+=`<polyline points="${pl(Q)}" fill="none" stroke="var(--p1)" stroke-width="3"/>`;
+    if (u>0.12) s+=tx(XT(0.21),YT(790)-8,'solubilizado ≈ 790 °C',{a:'middle',fs:11,w:800,h:true}); if (u>0.33) s+=tx(XT(0.34)+4,YT(400),'temple',{fs:11,w:800,h:true}); if (u>0.4) s+=tx(XT(0.39),YT(25)-10,'(deformar en frío)',{a:'middle',fs:10.5,c:'var(--muted)',h:true}); if (u>0.55) s+=tx(XT(0.7),YT(315)-8,'envejecido ≈ 315 °C',{a:'middle',fs:11,w:800,h:true});
+    const H=u<0.33?10:u<0.45?lerp(10,22,(u-0.33)/0.12):u<0.55?22:u<0.85?lerp(22,41,ease((u-0.55)/0.3)):41;
+    s+=tx(400,90,'Dureza',{fs:12.5,w:800})+`<rect x="400" y="100" width="24" height="200" rx="5" fill="var(--soft)" stroke="var(--line)"/><rect x="400" y="${f1(300-H/45*200)}" width="24" height="${f1(H/45*200)}" rx="5" fill="${CUc}"/>`+tx(432,f1(306-H/45*200),`≈ ${Math.round(H)} HRC`,{fs:12.5,w:800});
+    return s; } };
+
+// ===== 19. latones: diagrama Cu-Zn =====
+const ZK=mkChart({L:70,R:330,T:58,B:320,xa:0,xb:60,ya:200,yb:1100});
+function cuzn(o={}){ const K=ZK; let s=`<rect x="${K.L}" y="${K.T}" width="${K.R-K.L}" height="${K.B-K.T}" fill="color-mix(in srgb, #f3e3a8 45%, var(--panel))"/>`;
+  const A=[[32.5,902],[36,700],[39,454],[37,300],[35,200]], Bl=[[37.5,902],[41,700],[45.5,454],[46,200]], Br=[[56,870],[54,700],[50.5,454],[50,200]];
+  const liq=[[0,1083],[20,1000],[37.5,902],[50,870],[60,840]], sol=[[0,1083],[20,1030],[32.5,902]];
+  s+=`<polygon points="${K.px(0)},${K.py(200)} ${pl(A.slice().reverse(),[K.px,K.py])} ${pl(sol.slice().reverse(),[K.px,K.py])}" fill="color-mix(in srgb, #f2c46d 55%, var(--panel))"/>`;
+  s+=`<polygon points="${pl(Bl,[K.px,K.py])} ${pl(Br.slice().reverse(),[K.px,K.py])}" fill="color-mix(in srgb, #e9a85a 50%, var(--panel))"/>`;
+  s+=`<polygon points="${pl(liq,[K.px,K.py])} ${K.px(60)},${K.py(1100)} ${K.px(0)},${K.py(1100)}" fill="color-mix(in srgb, #f4b5a0 55%, var(--panel))"/>`;
+  [A,Bl,Br,liq,sol].forEach(P=>{ s+=`<polyline points="${pl(suave(P,6),[K.px,K.py])}" fill="none" stroke="#7a5a10" stroke-width="1.8"/>`; });
+  s+=ln(K.px(39),K.py(454),K.px(50.5),K.py(454),'#7a5a10',1.4,'5 3');
+  s+=K.ejes([0,10,20,30,40,50,60],[200,400,600,800,1000],'% Zn (en peso)','T (°C)');
+  s+=tx(K.px(14),K.py(600),'α',{a:'middle',fs:18,w:800,c:'#7a5a10'})+tx(K.px(41),K.py(650),'α+β',{a:'middle',fs:11,w:800})+tx(K.px(48),K.py(700),'β',{a:'middle',fs:15,w:800})+tx(K.px(48),K.py(320),'β′',{a:'middle',fs:14,w:800})+tx(K.px(56),K.py(520),'β+γ',{a:'middle',fs:10.5,w:700})+tx(K.px(10),K.py(1070),'L',{a:'middle',fs:13,w:800});
+  if (o.marcas){ s+=ln(K.px(30),K.T,K.px(30),K.B,'var(--p1)',1.4,'4 3')+tx(K.px(30)-4,K.py(250),'70/30',{a:'end',fs:11,w:800,c:'var(--p1)',h:true})+ln(K.px(36.5),K.T,K.px(36.5),K.B,'var(--p2)',1.4,'4 3')+tx(K.px(36.5)+4,K.py(1040),'61,5/35,5 + 3 Pb',{fs:10.5,w:800,c:'var(--p2)',h:true}); }
+  return s; }
+FIGS.cuzn={ base:()=>titulo('Latones: diagrama Cu–Zn (esquema)')+cuzn({marcas:true})+tarjetas(340,96,[['α: FCC, dúctil en frío','·'],['hasta ≈ 35–39 % Zn','·'],['β: más dura,','·'],['menos dúctil en frío','·'],['β: buena en caliente','·']])+tx(340,248,'cartuchería: α',{fs:12,w:800,c:'var(--p1)'})+tx(340,266,'tornería: borde α + β',{fs:12,w:800,c:'var(--p2)'}) };
+FIGS.propzn={ fin:7,
+  base:()=>{ const K=mkChart({L:80,R:470,T:58,B:310,xa:0,xb:45,ya:0,yb:80}); return titulo('Latones: propiedades según el % de Zn (esquema)')+K.ejes([0,10,20,30,40],[0,20,40,60,80],'% Zn','Alargamiento (%)')+[200,300,400].map(v=>tx(476,K.py((v-150)/4)+4,String(v),{fs:11,c:'#2f7fd1'})).join('')+tx(500,K.T-8,'Rm (MPa)',{a:'end',fs:11.5,w:800,c:'#2f7fd1'}); },
+  dyn:(a)=>{ const K=mkChart({L:80,R:470,T:58,B:310,xa:0,xb:45,ya:0,yb:80}); const u=ease(a/5); let s='';
+    const A=[[0,45],[10,52],[20,60],[30,66],[35,62],[38,52],[41,30],[45,12]], R=[[0,220],[10,265],[20,300],[30,330],[38,360],[45,390]];
+    const SA=suave(A,8), SR=suave(R,8).map(([x,y])=>[x,(y-150)/4]); const m=Math.max(2,Math.round(u*SA.length)), m2=Math.max(2,Math.round(u*SR.length));
+    s+=`<rect x="${K.px(38)}" y="${K.T}" width="${K.px(45)-K.px(38)}" height="${K.B-K.T}" fill="#e9a85a" opacity="0.18"/>`+tx(K.px(41.5),K.T+14,'α+β',{a:'middle',fs:11,w:800});
+    s+=`<polyline points="${pl(SA.slice(0,m),[K.px,K.py])}" fill="none" stroke="#d4a017" stroke-width="3"/><polyline points="${pl(SR.slice(0,m2),[K.px,K.py])}" fill="none" stroke="#2f7fd1" stroke-width="2.4" stroke-dasharray="7 4"/>`;
+    if (u>=1){ s+=tx(K.px(14),K.py(60),'alargamiento',{fs:12,w:800,c:'#a07a00',h:true})+tx(K.px(2),K.py(26),'resistencia Rm (eje derecho)',{fs:11.5,w:700,c:'#2f7fd1',h:true})+at(K.px(30),K.py(66),6,'#d4a017')+tx(K.px(30),K.py(66)-12,'máxima ductilidad ≈ 30 % Zn',{a:'middle',fs:11.5,w:800,h:true}); }
+    return s; } };
+
+// ===== 21. cartuchería =====
+FIGS.cart={ fin:9,
+  base:()=>titulo('Latón de cartuchería (70 Cu – 30 Zn, C26000)','monofásico α: máxima ductilidad para embutido profundo'),
+  dyn:(a)=>{ let s=''; const st=[['disco',0],['copa',1],['copa profunda',2],['vaina',3]];
+    st.forEach(([n,k])=>{ const g=ease((a-k*1.8)/1.2); if (g<=0) return; const x=80+k*120, yb=280; let sh='';
+      if (k===0) sh=`<ellipse cx="${x}" cy="${yb}" rx="40" ry="10" fill="#d4a017" stroke="#7a5a10"/>`;
+      else { const h=[0,40,90,150][k], w=[0,34,26,20][k]; sh=`<path d="M${x-w},${yb-h} L${x-w},${yb} Q${x},${yb+10} ${x+w},${yb} L${x+w},${yb-h}" fill="#e8c35a" stroke="#7a5a10" stroke-width="2"/><ellipse cx="${x}" cy="${yb-h}" rx="${w}" ry="5" fill="#b8901a"/>`; if (k===3) sh+=`<path d="M${x-w+4},${yb-h} Q${x},${yb-h-34} ${x+w-4},${yb-h}" fill="#8a5a2b"/>`; }
+      s+=`<g opacity="${f1(g)}">${sh}${tx(x,yb+30,n,{a:'middle',fs:12,w:700})}</g>`; if (k>0&&g>0) s+=arr(x-82,250,x-50,250,'var(--muted)',1.4,7); });
+    s+=tx(270,345,'embutido en varias etapas, con recocidos intermedios',{a:'middle',fs:12,c:'var(--muted)'});
+    return s; } };
+
+// ===== 22. tornería =====
+FIGS.torn={ fin:9,
+  base:()=>titulo('Latón de tornería (61,5 Cu – 35,5 Zn – 3 Pb, C36000)','«free cutting brass»: 100 % de maquinabilidad'),
+  dyn:(a)=>{ let s=''; const cx=160, y0=250;
+    s+=`<rect x="${cx-130}" y="${y0}" width="260" height="70" fill="#e8c35a" stroke="#7a5a10"/>`;
+    const r=rng(9); for (let k=0;k<34;k++){ const x=cx-125+((r()*250+a*28)%250), y=y0+6+r()*58; const hot=Math.abs(x-cx)<14&&y<y0+20; s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${hot?3.4:2.6}" fill="${hot?'#ffb347':'#3d4652'}"/>`; }
+    s+=`<polygon points="${cx},${y0} ${cx+12},${y0-120} ${cx+44},${y0-120} ${cx+18},${y0}" fill="#5b6675"/>`;
+    for (let k=0;k<6;k++){ const ph=((a*0.6+k/6)%1); const x=cx-8-ph*70, y=y0-16-ph*120+Math.sin(k)*6; s+=`<path d="M${f1(x)},${f1(y)} q-6,-8 -2,-14" fill="none" stroke="#c9a23a" stroke-width="6" stroke-linecap="round"/>`; }
+    s+=tx(cx,y0+86,'glóbulos de Pb (insoluble):',{a:'middle',fs:11.5,w:700})+tx(cx,y0+102,'lubricante interno y rompeviruta',{a:'middle',fs:11.5});
+    s+=tarjetas(320,96,[['≈ 3 % de plomo, insoluble','·'],['viruta corta, buena terminación',true],['no desgasta la herramienta',true],['menos dúctil en frío que el 70/30','·'],['usos: piezas torneadas,','·'],['conectores, grifería, llaves','·']]);
+    return s; } };
+
+// ===== 23. bronces al estaño =====
+FIGS.bronce={ base:()=>{ let s=titulo('Bronces al estaño (Cu-Sn, hasta 20 % Sn)');
+  const C3=[['Bronce fosforoso','1–11 % Sn, 0,01–0,5 % P (desoxidante)','resortes, diafragmas, fuelles, bujes, arandelas','#8a5a2b'],['Bronce con plomo','ej. 86 Cu – 10 Sn – 4 Pb','cojinetes, bujes (antifricción, maquinable)','#6b4f2a'],['Bronce con zinc','parte del Sn reemplazado por Zn','mejor colabilidad y tenacidad','#b8860b']];
+  C3.forEach(([n,c,u,col],k)=>{ const y=60+k*90; s+=`<rect x="24" y="${y}" width="492" height="78" rx="10" fill="var(--panel)" stroke="${col}" stroke-width="2"/><rect x="24" y="${y}" width="9" height="78" rx="4" fill="${col}"/>`+tx(46,y+24,n,{fs:14,w:800,c:col})+tx(46,y+46,c,{fs:12})+tx(46,y+66,u,{fs:12,w:700}); });
+  s+=tx(270,350,'buena resistencia mecánica y a la corrosión, bajo rozamiento; se mecanizan bien',{a:'middle',fs:11.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== 24. bronce al aluminio =====
+FIGS.bronceAl={ base:()=>{ let s=titulo('Bronces al aluminio (Cu-Al, 4–11 % Al)');
+  const px=v=>60+v/12*420; s+=`<rect x="${px(0)}" y="110" width="${px(7.5)-px(0)}" height="44" fill="#2f9e5b" opacity="0.85"/><rect x="${px(7.5)}" y="110" width="${px(11)-px(7.5)}" height="44" fill="#d62828" opacity="0.8"/>`;
+  s+=tx((px(0)+px(7.5))/2,137,'monofásicos (α)',{a:'middle',fs:13,w:800,c:'#fff'})+tx((px(7.5)+px(11))/2,137,'bifásicos',{a:'middle',fs:13,w:800,c:'#fff'});
+  for (const v of [0,4,7.5,9,11]) s+=ln(px(v),154,px(v),162,'var(--axis)',1.2)+tx(px(v),176,coma(v)+' %',{a:'middle',fs:11.5,w:700}); s+=tx(270,196,'% Al',{a:'middle',fs:12,w:600});
+  s+=ln(px(9),100,px(9),160,'var(--p4)',1.6,'4 3')+tx(px(9),94,'≈ 9 % (resumen)',{a:'middle',fs:11,w:700,c:'var(--p4)'});
+  s+=tx(px(3.7),226,'→ trabajado mecánico (dúctiles)',{a:'middle',fs:12,w:700,c:'#2f9e5b'})+tx(px(9.3),226,'→ moldeo (2.ª fase frágil)',{a:'middle',fs:12,w:700,c:'#d62828'});
+  s+=tarjetas(60,262,[['muy buenas propiedades mecánicas y a la corrosión',true],['Fe (0,5–5 %) y Ni: ↑ resistencia, afinan el grano','·'],['Si: maquinabilidad · Mn: piezas fundidas sanas','·'],['usos: cuerpos de bombas, hélices, piezas marinas','·']]);
+  return s; } };
+
+// ===== 25. cuproníqueles =====
+const NK=mkChart({L:70,R:330,T:58,B:320,xa:0,xb:100,ya:1000,yb:1500});
+FIGS.cuni={ fin:7,
+  base:()=>{ const K=NK; let s=titulo('Cuproníqueles (Cu-Ni): diagrama isomorfo');
+    const liq=[], sol=[]; for (let c=0;c<=100;c+=5){ liq.push([c,1083+372*(c/100)+60*Math.sin(Math.PI*c/100)]); sol.push([c,1083+372*(c/100)-55*Math.sin(Math.PI*c/100)]); }
+    s+=`<rect x="${K.L}" y="${K.T}" width="${K.R-K.L}" height="${K.B-K.T}" fill="color-mix(in srgb, #c9d1d9 45%, var(--panel))"/>`;
+    s+=`<polygon points="${pl(liq,[K.px,K.py])} ${K.px(100)},${K.py(1500)} ${K.px(0)},${K.py(1500)}" fill="color-mix(in srgb, #f4b5a0 55%, var(--panel))"/><polygon points="${pl(liq,[K.px,K.py])} ${pl(sol.slice().reverse(),[K.px,K.py])}" fill="color-mix(in srgb, #e9d1e9 60%, var(--panel))"/>`;
+    s+=`<polyline points="${pl(liq,[K.px,K.py])}" fill="none" stroke="#55606d" stroke-width="2"/><polyline points="${pl(sol,[K.px,K.py])}" fill="none" stroke="#55606d" stroke-width="2"/>`;
+    s+=K.ejes([0,20,40,60,80,100],[1000,1100,1200,1300,1400,1500],'% Ni','T (°C)')+tx(K.px(60),K.py(1100),'α (Cu y Ni en cualquier proporción)',{a:'middle',fs:11,w:800})+tx(K.px(25),K.py(1430),'L',{a:'middle',fs:13,w:800})+tx(K.px(48),K.py(1290),'L+α',{a:'middle',fs:11,w:700});
+    s+=ln(K.px(30),K.T,K.px(30),K.B,'var(--p1)',1.3,'4 3')+tx(K.px(30)+4,K.py(1030),'70/30',{fs:11,w:800,c:'var(--p1)',h:true});
+    s+=tarjetas(346,96,[['solubilidad total en sólido','·'],['siempre monofásico',true],['sin micropilas galvánicas',true],['ideal en agua de mar',true],['≈ 30 % Ni · alto costo','·']]);
+    s+=tx(346,262,'usos: hélices, tubos de',{fs:11.5})+tx(346,278,'condensadores, monedas',{fs:11.5}); return s; },
+  dyn:(a)=>{ const u=ease(a/5), T=1450-u*450; return at(NK.px(30),NK.py(T),6,'var(--p1)','',{st:'var(--panel)',sw:1.5}); } };
+
+// ===== 26. alpaca =====
+FIGS.alpaca={ base:()=>{ let s=titulo('Alpaca o «plata alemana» (Cu-Zn-Ni)');
+  let x=40; [['Cu ≈ 55–65 %',57,CUc],['Zn ≤ 27 %',25,'#d4a017'],['Ni ≤ 18 %',18,'#7d8793']].forEach(([n,v,c])=>{ const w=v/100*460; s+=`<rect x="${f1(x)}" y="80" width="${f1(w)}" height="40" fill="${c}" stroke="var(--panel)"/>`+tx(x+w/2,105,n,{a:'middle',fs:12,w:800,c:'#fff'}); x+=w; });
+  s+=tx(270,142,'composición típica (aleación ternaria monofásica)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=tarjetas(60,180,[['aspecto plateado, idéntico a la plata (sin plata)',true],['alta resistencia a la corrosión',true],['gran capacidad de deformación plástica',true],['usos: cubiertos, vajilla, llaves, adornos','·'],['instrumentos de viento (trompetas), ópticos','·'],['virolas de mate','·']]);
+  return s; } };
+
+// ===== 27. tabla de familias =====
+FIGS.familias={ base:()=>{ let s=titulo('Las familias del cobre, en una hoja');
+  const F=[['Baja aleación','Cr, Zr, Be, Ag, Cd','conductividad + resistencia; Cu-Be 38–43 HRC','#c56a2c'],['Latones','Cu-Zn','cartuchería (α, embutido) · tornería (Pb)','#d4a017'],['Bronces','Cu-Sn (≤ 20 %)','resortes, bujes, cojinetes','#8a5a2b'],['Bronces al Al','Cu-Al (4–11 %)','monofásicos: trabajado · bifásicos: moldeo','#2f7fd1'],['Cuproníqueles','Cu-Ni (≈ 30 %)','isomorfo: agua de mar','#7d8793'],['Alpaca','Cu-Zn-Ni','plateada: cubiertos, virolas','#9aa3ad']];
+  F.forEach(([n,c,u,col],k)=>{ const y=54+k*50; s+=`<rect x="20" y="${y}" width="500" height="44" rx="8" fill="var(--panel)" stroke="var(--line)"/><rect x="20" y="${y}" width="8" height="44" rx="3" fill="${col}"/>`+tx(38,y+18,n,{fs:13,w:800,c:col})+tx(38,y+36,c,{fs:11.5,c:'var(--muted)'})+tx(510,y+27,u,{a:'end',fs:12}); });
+  return s; } };
+
+// ===== explorador =====
+(function(){ $('selAc').innerHTML=ALE.map(([e])=>`<option value="${e}"${e==='Sn'?' selected':''}>${e}</option>`).join(''); })();
+FIGS.explora={ base:()=>{ const el=$('selAc').value, c=+$('sC').value, def=+$('sD').value, lg=+$('sG').value, T=+$('sT').value; const dmm=Math.pow(10,lg); // µm
+  const rt=softp(Math.min(T,50))+(T>50?0.0068*(T-50):0), rt20=softp(20); const ri=1.724*(100/iacsDe(el,c)-1), rd=0.045*def/90, rg=0.4/dmm; const tot=rt+ri+rd+rg; const I=172.4/tot;
+  let s=tx(20,30,'Resistividad = suma de contribuciones (Matthiessen)',{fs:14,w:800});
+  const C4=[['térmica ρ'+sub('t'),rt,'#c56a2c'],['aleante ρ'+sub('i'),ri,'#2f7fd1'],['deformación ρ'+sub('d'),rd,'#8a55c9'],['bordes de grano',rg,'#2f9e5b']]; const sc=380/Math.max(6,tot*1.05); let x=40;
+  C4.forEach(([n,v,col])=>{ const w=v*sc; s+=`<rect x="${f1(x)}" y="60" width="${f1(Math.max(0,w))}" height="34" fill="${col}"/>`; x+=w; });
+  s+=tx(x+6,82,fx(tot,2),{fs:13,w:800}); C4.forEach(([n,v,col],k)=>{ const y=120+k*22; s+=`<rect x="40" y="${y-10}" width="12" height="12" rx="3" fill="${col}"/>`+tx(58,y,n,{fs:12})+tx(300,y,fx(v,3)+' ·10'+sup('−8')+' Ω·m',{a:'end',fs:12,w:700}); });
+  const g=Math.min(1,I/110); s+=tx(270,236,'Conductividad',{a:'middle',fs:13,w:800})+`<rect x="60" y="248" width="420" height="22" rx="6" fill="var(--soft)" stroke="var(--line)"/><rect x="60" y="248" width="${f1(420*g)}" height="22" rx="6" fill="${CUc}"/>`+tx(270,296,`≈ ${I>=1000?'> 1000':fx(I,1)} % IACS`,{a:'middle',fs:18,w:800,c:CUc});
+  $('tC').textContent=coma(c.toFixed(2))+' % '+el; $('tD').textContent=def+' %'; $('tG').textContent=(dmm<10?coma(dmm.toFixed(1)):Math.round(dmm))+' µm'; $('tT').textContent=T+' °C';
+  $('lect').innerHTML=`Con ${coma(c.toFixed(2))} % de ${el}, ${def} % de deformación en frío, grano de ${Math.round(dmm)} µm y ${T} °C: ≈ <b>${I>=1000?'> 1000':fx(I,1)} % IACS</b>. Modelo esquemático: aleantes según la figura de la cátedra; deformación y bordes de grano con valores típicos (su efecto real es chico frente a los aleantes).`;
+  return s; } };
+function actualizar(){ $('base').innerHTML=FIGS.explora.base(); $('dyn').innerHTML=''; }
+$('selAc').onchange=actualizar; for (const id of ['sC','sD','sG','sT']) $(id).addEventListener('input',actualizar);
+
+// ================= navegación y animación =================
+let i=0, pausado=false, trans=0, terminado=false, ultimo=null, raf=null;
+const DEL=1.2;
+const barra=$('barra');
+PASOS.forEach((p,k)=>{ const b=document.createElement('button'); b.title='Paso '+(k+1); b.setAttribute('aria-label','Ir al paso '+(k+1)); b.onclick=()=>ir(k); barra.appendChild(b); });
+function caja(cls,t,html){ return html?`<div class="box ${cls}"><b class="t">${t}</b>${html}</div>`:''; }
+function ir(k){
+  i=Math.max(0,Math.min(PASOS.length-1,k)); const p=PASOS[i];
+  $('cont').textContent='Paso '+(i+1)+' de '+PASOS.length;
+  $('titulo').innerHTML=p.titulo; $('texto').innerHTML=p.html;
+  $('boxes').innerHTML=caja('def','Definición para el parcial',p.def)+caja('par','Así lo respondo en el parcial',p.parcial)+caja('ej',p.ejT||'Ejemplo',p.ej);
+  $('exp').hidden=!p.explora;
+  [...barra.children].forEach((b,k)=>{ b.classList.toggle('act',k===i); b.classList.toggle('hecho',k<i); });
+  $('ant').disabled=i===0; $('sig').disabled=i===PASOS.length-1;
+  $('chips').innerHTML=PASOS.slice(0,i+1).map((q,k)=>q.pz?`<span class="chip${k===i?' nuevo':''}">${q.pz}</span>`:'').join('')||'<span class="vacio">Acá se van a ir guardando los resultados de cada paso.</span>';
+  const F=FIGS[p.fig];
+  pausado=false; trans=0; terminado=false; ultimo=null;
+  if (p.explora){ actualizar(); $('play').hidden=true; return; }
+  $('base').innerHTML=F.base(); $('dyn').innerHTML=F.dyn?F.dyn(0):'';
+  $('play').hidden=!F.dyn; $('play').textContent='⏸ Pausar';
+}
+function loop(now){
+  const F=FIGS[PASOS[i].fig];
+  if (F && F.dyn && !PASOS[i].explora){
+    if (ultimo===null) ultimo=now;
+    const dt=Math.min(0.1,(now-ultimo)/1000); ultimo=now;
+    if (!pausado && !terminado){ trans+=dt; if (trans>=DEL+F.fin){ trans=DEL+F.fin; terminado=true; $('play').textContent='↺ Reiniciar'; } }
+    $('dyn').innerHTML=F.dyn(Math.max(0,trans-DEL));
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{ if (terminado){ trans=0; terminado=false; pausado=false; $('play').textContent='⏸ Pausar'; return; }
+  pausado=!pausado; $('play').textContent=pausado?'▶ Reproducir':'⏸ Pausar'; };
+function mostrarFig(){ const r=$('figbox').getBoundingClientRect(); if (window.innerWidth<880 && (r.bottom<60||r.top>window.innerHeight-80)) $('figbox').scrollIntoView({behavior:'smooth',block:'start'}); }
+$('ant').onclick=()=>{ ir(i-1); mostrarFig(); };
+$('sig').onclick=()=>{ ir(i+1); mostrarFig(); };
+document.addEventListener('keydown',e=>{ const t=e.target.tagName; if (t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+  if (e.key==='ArrowRight') ir(i+1); else if (e.key==='ArrowLeft') ir(i-1); });
+ir(0); raf=requestAnimationFrame(loop);
+</script>
+<script src="../assets/pro.js" defer></script>
+</body>
+</html>

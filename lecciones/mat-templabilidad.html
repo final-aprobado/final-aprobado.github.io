@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Templabilidad de los aceros</title>
+<link rel="stylesheet" href="../assets/pro.css">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaeef3; --panel:#ffffff; --fg:#1b2330; --muted:#5a6575; --line:#cdd5df; --soft:#e3e8ef;
+  --cur:#a61e22; --a1:#2c7a4b; --ms:#b4505c; --grid:#d9dfe7; --axis:#2a3442;
+  --fe:#f4ead0; --ce:#6b3fa0; --aus:#cfe5f6; --bai:#8a6532; --mar:#4b5563;
+  --pfe:#d9822b; --pce:#7b3fb0; --p1:#1f6fd1; --p2:#d6336c; --p3:#139a7c; --p4:#e8890c;
+  --def:#eef4ff; --defb:#3b6fd8; --ej:#fff6e5; --ejb:#e2a03f; --par:#f1fbf3; --parb:#2f9e5b;
+  --chip:#f3f5f9;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}}
+:root[data-theme="dark"]{
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55;
+  padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:880px){ .grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)} .izq{position:sticky;top:12px} }
+@media (max-width:879px){ .izq{display:contents} .fig{order:1} .card{order:2} .pz{order:3;margin-top:0} }
+.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Archivo,system-ui,sans-serif;fill:var(--fg)}
+.play{position:absolute;right:12px;bottom:12px;font:600 13px Archivo,system-ui,sans-serif;background:var(--fg);color:var(--panel);
+  border:0;border-radius:20px;padding:6px 12px;cursor:pointer;opacity:.88}
+.play:hover{opacity:1}
+.pz{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.pz h3{font:700 13px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13.5px Archivo,system-ui,sans-serif;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.chip.nuevo{border-color:var(--defb);box-shadow:0 0 0 2px color-mix(in srgb,var(--defb) 25%,transparent)}
+.vacio{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px}
+#barra{display:flex;gap:3px;margin-bottom:10px}
+#barra button{flex:1;height:7px;border:0;border-radius:4px;background:var(--soft);cursor:pointer;padding:0}
+#barra button.hecho{background:color-mix(in srgb,var(--defb) 45%,var(--soft))}
+#barra button.act{background:var(--defb)}
+#cont{font:600 13px Archivo,system-ui,sans-serif;color:var(--muted);letter-spacing:.03em}
+h2#titulo{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,2.4vw,25px);line-height:1.2;margin:4px 0 10px;text-wrap:pretty}
+#texto p{margin:0 0 10px}
+#texto ul,#texto ol{margin:0 0 10px;padding-left:22px}
+#texto li{margin-bottom:4px}
+.eq{margin:10px 0 12px;overflow-x:auto;text-align:center;animation:aparece .5s ease both}
+.eq + .eq{animation-delay:.25s}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:16px}
+.box .t{display:block;font:700 12.5px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.def{background:var(--def);border-left:4px solid var(--defb)} .def .t{color:var(--defb)}
+.ej{background:var(--ej);border-left:4px solid var(--ejb)} .ej .t{color:var(--ejb)}
+.par{background:var(--par);border-left:4px solid var(--parb)} .par .t{color:var(--parb)}
+.tb{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 10px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.tb th{font:700 13px Archivo,system-ui,sans-serif;color:var(--muted)}
+dl.glo{margin:0} dl.glo dt{font:700 15px Archivo,system-ui,sans-serif;margin-top:9px} dl.glo dd{margin:2px 0 0 0;font-size:15.5px}
+nav.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+nav.nav button{font:700 15px Archivo,system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+nav.nav button#sig{background:var(--defb);border-color:var(--defb);color:#fff}
+nav.nav button:disabled{opacity:.4;cursor:default}
+.tecla{font:500 12.5px Archivo,system-ui,sans-serif;color:var(--muted);text-align:center;margin-top:8px}
+#exp{margin:6px 0 4px;display:grid;gap:10px}
+#exp label{font:600 14px Archivo,system-ui,sans-serif;display:block}
+#exp .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#exp select,#exp input[type=range]{width:100%}
+#exp select{font:500 15px Archivo,system-ui,sans-serif;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:600 14px Archivo,system-ui,sans-serif;border:0;padding:7px 12px;background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button.on{background:var(--defb);color:#fff}
+.lect{font:500 14.5px Archivo,system-ui,sans-serif;color:var(--muted)}
+.lect b{color:var(--fg)}
+.hl{animation:pulso 1.4s ease-in-out 2}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.18}}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<script>(function(){function f(){for(const s of document.styleSheets){try{if(s.href&&/assets\/estilo\.css/.test(s.href))s.disabled=true}catch(e){}}}f();try{var t=document.querySelector("title:not(:first-of-type)")||[...document.querySelectorAll("title")].pop();if(t&&t.textContent)document.title=t.textContent}catch(e){}document.addEventListener("DOMContentLoaded",f);addEventListener("load",f)})();</script><a href="../materia-ciencia-de-los-materiales.html" style="position:sticky;top:0;z-index:60;display:block;padding:9px 16px;font:600 14px Archivo,Helvetica,Arial,sans-serif;background:#1C2427;color:#fff;text-decoration:none">← Ciencia de los Materiales</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsG"></defs></svg>
+<div class="wrap">
+<header><h1>Templabilidad de los aceros</h1><p>Ciencia de los Materiales · ensayo Jominy paso a paso, con las definiciones para el parcial</p></header>
+<div class="grid">
+  <div class="izq">
+    <div class="fig" id="figbox">
+      <svg id="svg" viewBox="0 0 540 400" role="img" aria-label="Figura del paso"><g id="base"></g><g id="dyn"></g></svg>
+      <button class="play" id="play" hidden>⏸ Pausar</button>
+    </div>
+    <div class="pz"><h3>Lo que tenemos hasta ahora</h3><div id="chips"></div></div>
+  </div>
+  <section class="card">
+    <div id="barra"></div>
+    <div id="cont"></div>
+    <h2 id="titulo"></h2>
+    <div id="texto"></div>
+    <div id="exp" hidden>
+      <div><label for="selAc">Acero</label>
+        <select id="selAc"><option value="4340">IRAM 4340 (Cr–Ni–Mo)</option><option value="9840">IRAM 9840 (Cr–Ni–Mo)</option><option value="4140">IRAM 4140 (Cr–Mo)</option><option value="5140">IRAM 5140 (Cr)</option><option value="1040">IRAM 1040 (al carbono)</option><option value="1070">IRAM 1070 (al carbono)</option></select></div>
+      <div><label for="jdist">Distancia al extremo templado: <span id="jTxt"></span></label>
+        <input type="range" id="jdist" min="0" max="32" step="1" value="10"></div>
+      <div><label for="hreq">Dureza que pide el diseño: <span id="hTxt"></span></label>
+        <input type="range" id="hreq" min="20" max="60" step="1" value="45"></div>
+      <div class="lect" id="lect"></div>
+    </div>
+    <div id="boxes"></div>
+    <nav class="nav"><button id="ant">← Anterior</button><button id="sig">Siguiente →</button></nav>
+    <div class="tecla">También podés usar las flechas ← → del teclado</div>
+  </section>
+</div>
+</div>
+<script>
+const PASOS=[{"fig":"intro","explora":false,"titulo":"Templar no alcanza: ¿hasta dónde endurece?","html":"<p>Agarrás dos barras de Ø 50 mm, de dos aceros distintos, y las templás exactamente igual: las calentás hasta austenita y las tirás al mismo balde de agua.</p>\n<p>Mirá la animación: el frío entra desde afuera. En el <b>acero A</b> toda la sección se vuelve martensita, hasta el núcleo. En el <b>acero B</b>, solo una cáscara exterior: el centro queda blando.</p><p>Los dos se templaron igual. La diferencia está en el acero: el A tiene más <b>templabilidad</b> que el B.</p>","def":"","ej":"Sacás una torta del horno y la metés en la heladera: el borde se enfría enseguida y el centro sigue caliente un buen rato. En una pieza de acero pasa lo mismo: la superficie se enfría rápido y el núcleo, lento.","ejT":"Para imaginarlo","parcial":"","pz":null},{"fig":"sup_nucleo","explora":false,"titulo":"Superficie y núcleo, vistos en la TTT","html":"<p>En una pieza templada, cada punto se enfría a una velocidad distinta: la <b>superficie</b>, en contacto con el agua, muy rápido; el <b>núcleo</b>, que tiene que entregar su calor a través del resto del metal, mucho más lento.</p>\n<p>En la TTT son dos curvas de enfriamiento distintas. La de la superficie esquiva la nariz y da martensita. La del núcleo corta la zona de la perlita.</p>","def":"<b>Temple:</b> tratamiento que consiste en calentar el acero dentro del campo de la austenita y luego enfriarlo rápidamente. El carbono no tiene tiempo de salir de la solución sólida, queda atrapado y se forma martensita.","ej":"Lo que ya viste en TTT: si la curva de enfriamiento pasa a la izquierda de la nariz, sale martensita; si corta las curvas, aparece perlita o bainita. La templabilidad dice hasta qué profundidad de la pieza se sigue cumpliendo lo primero.","ejT":null,"parcial":"","pz":"superficie: enfría rápido · núcleo: enfría lento"},{"fig":"definicion","explora":false,"titulo":"Definición de templabilidad","html":"<p>La templabilidad es una <b>propiedad del acero</b>: dice qué tan profundo llega la dureza del temple, desde la superficie hacia el núcleo.</p>\n<p>Debajo de cada sección está la dureza medida a lo largo de un diámetro. Con <b>alta templabilidad</b> la dureza es pareja (curva plana). Con <b>baja templabilidad</b> la dureza cae hacia el centro (curva en «U»).</p>","def":"<b>Templabilidad (cátedra):</b> es la propiedad que determina la penetración de la dureza desde la superficie hacia el núcleo; es decir, la posible profundidad y distribución de dureza producida por el temple.<br>\n<b>Dicho de otra forma (resumen):</b> indica la aptitud del acero para transformar su austenita en martensita a mayores profundidades bajo condiciones de enfriamiento dadas.","ej":"","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno mañana:</b> «Defina Templabilidad…». Escribí la definición de la cátedra tal cual. Si querés sumar, agregá la segunda frase: «indica la aptitud del acero para transformar su austenita en martensita a mayores profundidades».","pz":"templabilidad = profundidad y distribución de la dureza del temple"},{"fig":"dmax","explora":false,"titulo":"Templabilidad no es lo mismo que dureza máxima","html":"<p>Son dos cosas distintas que se confunden mucho:</p>\n<ul><li><b>Dureza máxima:</b> la dureza de la martensita que se logra en la superficie (o en el extremo más rápido). Depende <b>solamente del % de carbono</b>.</li>\n<li><b>Templabilidad:</b> hasta qué profundidad se sostiene esa dureza. Depende de los <b>elementos de aleación</b> y del tamaño de grano.</li></ul>\n<p>En el gráfico, tres aceros con 0,40 % C arrancan en la <b>misma</b> dureza, pero caen muy distinto.</p>","def":"<b>Dureza máxima:</b> depende única y exclusivamente del porcentaje de carbono del acero: a mayor % C, mayor dureza alcanza la martensita.<br>\n<b>Templabilidad:</b> depende de la profundidad hasta la cual se sostiene esa dureza; está determinada por la composición química (elementos de aleación) y el tamaño de grano austenítico previo.","ej":"Una linterna tiene dos características: qué tan fuerte ilumina (eso sería la dureza máxima) y hasta qué distancia llega la luz (eso sería la templabilidad). Una linterna puede ser muy potente y alumbrar poco lejos, o al revés.","ejT":"Para imaginarlo","parcial":"","pz":"dureza máx. → %C · templabilidad → aleantes y grano"},{"fig":"porque","explora":false,"titulo":"¿Por qué no alcanza con las curvas TTT?","html":"<p>Con la TTT de un acero podrías predecir qué sale en cada punto de una pieza. El problema es que <b>cada composición tiene su propia TTT</b>, y hay muchísimos aceros, cada uno con sus variantes.</p>\n<p>Para resolverlo se usa un ensayo único, igual para todos los aceros, que mide directamente la templabilidad: el <b>ensayo Jominy</b>.</p>","def":"<b>Planteo de la cátedra:</b> dado que existen un gran número de composiciones de aceros, resulta complejo disponer de las curvas TTT de cada acero para inferir las microestructuras según la velocidad de enfriamiento. Para resolverlo se desarrolló el ensayo Jominy, que permite medir la templabilidad de un acero determinado.","ej":"","ejT":null,"parcial":"","pz":"templabilidad → se mide con el ensayo Jominy"},{"fig":"probeta","explora":false,"titulo":"La probeta Jominy","html":"<p>Es una probeta <b>cilíndrica normalizada</b> (norma IRAM-IAS U500-123): 25 mm de diámetro y 100 mm de largo, con una cabeza de 32 mm × 3 mm arriba para colgarla del dispositivo.</p>\n<p>Que sea siempre igual es lo que permite comparar aceros: todas las probetas se enfrían de la misma manera.</p>","def":"","ej":"El tamaño es chico a propósito: entra en cualquier horno de laboratorio y se mecaniza de una barra del mismo material que se va a usar.","ejT":null,"parcial":"","pz":null},{"fig":"horno","explora":false,"titulo":"Paso 1: austenizar la probeta","html":"<p>Se calienta la probeta en un horno hasta la <b>temperatura de austenización</b> que corresponde a ese acero, y se la mantiene el tiempo necesario para que toda sea austenita.</p>\n<p>Después se la saca y se la coloca <b>rápidamente</b> en el dispositivo, para que no se enfríe al aire antes del ensayo.</p>","def":"","ej":"Para un acero con 0,40 % C (hipoeutectoide) hay que pasar A<sub>3</sub>, que está cerca de 800 °C; por eso se austeniza a unos 850 °C.","ejT":null,"parcial":"","pz":"1) austenizar"},{"fig":"chorro","explora":false,"titulo":"Paso 2: enfriar solo el extremo con un chorro de agua","html":"<p>La probeta se cuelga vertical y se la enfría <b>únicamente por el extremo inferior</b>, con un chorro de agua estandarizado, a temperatura y presión constantes. El resto de la probeta no toca el agua.</p>\n<p>Mirá los tres puntos marcados: el de 1/16″ (casi pegado al agua) baja de 800 °C en un par de segundos; el de 8/16″ tarda mucho más; el de 32/16″ todavía está caliente cuando los otros ya se enfriaron.</p>","def":"","ej":"El reloj corre en escala logarítmica: cada tramo igual de animación es un tiempo 10 veces mayor. El ensayo completo dura unos 10 minutos.","ejT":null,"parcial":"","pz":"2) templar solo el extremo inferior con agua"},{"fig":"velocidad","explora":false,"titulo":"¿Por qué la velocidad de enfriamiento cae al alejarse del agua?","html":"<p>El agua solo toca el extremo. El calor del resto de la probeta tiene que <b>conducirse por el metal</b> hasta ese extremo para salir. Cuanto más lejos está un punto, más camino tiene que recorrer su calor, y más lento se enfría.</p>\n<p>El gráfico de la cátedra muestra que la velocidad cae <b>de forma drástica</b>: unos 300 °C/s pegado al agua y menos de 10 °C/s a una pulgada.</p>","def":"<b>Resumen:</b> el calor del interior de la probeta debe conducirse hacia el extremo inferior, que está en contacto directo con el agua. Como casi todos los aceros tienen una conductividad térmica similar, la velocidad de enfriamiento de cada punto de la probeta es prácticamente la misma para todos los aceros y cae mucho al aumentar la distancia al extremo templado.","ej":"Por eso cada distancia de la probeta Jominy es una «velocidad de enfriamiento conocida», sin importar qué acero se ensaye: es un patrón común.","ejT":null,"parcial":"","pz":"cada distancia = una velocidad de enfriamiento (igual para todos los aceros)"},{"fig":"ttt_jominy","explora":false,"titulo":"Cada punto de la probeta es una curva distinta sobre la TTT","html":"<p>Si pudieras poner un termómetro en cada punto de la probeta, cada uno dibujaría su propia curva de enfriamiento sobre la TTT del acero:</p>\n<ul><li><b>1/16″:</b> tan rápido que esquiva la nariz → martensita.</li>\n<li><b>3/16″:</b> corta un poco la zona de transformación → perlita fina y bainita, más martensita.</li>\n<li><b>6/16″ y más lejos:</b> corta toda la zona de la perlita → perlita.</li></ul>","def":"","ej":"Acá se usó la TTT de un acero eutectoide al carbono, que tiene muy poca templabilidad: solo los primeros milímetros quedan con martensita. Un acero aleado tiene la TTT más a la derecha, y la martensita llega mucho más lejos.","ejT":null,"parcial":"","pz":null},{"fig":"micro_probeta","explora":false,"titulo":"La microestructura a lo largo de la probeta","html":"<p>Cuando la probeta termina de enfriarse, tiene una microestructura distinta en cada altura:</p>\n<ul><li>en el <b>extremo templado</b> (distancia 0) la velocidad es máxima y se obtiene <b>100 % martensita</b>: la dureza máxima;</li>\n<li>al alejarse, la velocidad disminuye y aparecen <b>bainita y perlita</b>, y la dureza cae.</li></ul>","def":"<b>Interpretación del ensayo (resumen):</b> en el extremo enfriado por agua (distancia 0) la velocidad de enfriamiento es máxima y se obtiene 100 % martensita (máxima dureza). Al alejarse del extremo, la velocidad disminuye y aparecen bainita y perlita, lo que hace caer la dureza.","ej":"Una sola probeta te muestra, en 10 cm, todo lo que pasaría con ese acero desde un temple en agua muy enérgico hasta un enfriamiento casi al aire.","ejT":null,"parcial":"","pz":"extremo: martensita · lejos: bainita y perlita"},{"fig":"medir","explora":false,"titulo":"Paso 3: rectificar y medir la dureza Rockwell C","html":"<p>Ya fría, se <b>rectifican dos generatrices opuestas</b> a lo largo de la probeta: se rebajan dos caras planas (de unos 0,45 mm) para sacar la capa superficial y tener dónde apoyar el durómetro.</p>\n<p>Sobre esas caras se mide la <b>dureza Rockwell C</b> a intervalos regulares, <b>empezando desde la base templada</b>: cada 1/16 de pulgada. Cada medición es un punto del gráfico.</p>","def":"","ej":"En la animación se ensaya un acero IRAM 5140. Las mediciones se cortan cerca de 25/16″ porque la dureza baja de 20 HRC, y por debajo de eso la escala Rockwell C deja de ser confiable.","ejT":null,"parcial":"","pz":"3) rectificar 2 generatrices · 4) medir HRC cada 1/16″"},{"fig":"curva","explora":false,"titulo":"La curva Jominy","html":"<p>Uniendo los puntos queda la <b>curva Jominy</b> del acero: la dureza HRC en función de la distancia al extremo templado.</p>\n<p>Se lee así: el valor en el extremo (distancia 0) es la <b>dureza máxima</b>, que depende del % C. Lo que pasa después, si la curva se mantiene alta o cae enseguida, es la <b>templabilidad</b>.</p>","def":"<b>Curva Jominy:</b> gráfico de la dureza Rockwell C en función de la distancia al extremo templado de la probeta Jominy. Cuanto más se mantiene la dureza al alejarse del extremo, mayor es la templabilidad del acero.","ej":"","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno mañana:</b> «Defina Templabilidad. Dibuje una curva genérica de ensayo Jominy indicando cómo obtiene los datos para su construcción».<br>\n<b>Respuesta:</b> 1) la definición de la cátedra; 2) un gráfico HRC vs. distancia al extremo templado (1/16″), con una curva que arranca alta y cae; 3) cómo se obtienen los datos: se austeniza la probeta normalizada, se la templa solo por el extremo inferior con un chorro de agua estandarizado, se rectifican dos generatrices opuestas y se mide la dureza Rockwell C a intervalos regulares desde el extremo templado. Cada medición es un punto de la curva.","pz":"curva Jominy: HRC vs. distancia al extremo templado"},{"fig":"unidades","explora":false,"titulo":"La distancia se mide en dieciseisavos de pulgada","html":"<p>Por tradición de la norma, la distancia al extremo templado se expresa en <b>dieciseisavos de pulgada</b> (1/16″). Como una pulgada son 25,4 mm, cada 1/16″ es 1,59 mm.</p>","def":"","ej":"10/16″ = 10 × 1,5875 mm ≈ 15,9 mm. Cuando en un problema dicen «a 10 dieciseisavos», es un punto a casi 16 mm del extremo templado.","ejT":null,"parcial":"","pz":"1/16″ = 1,59 mm"},{"fig":"cuatro","explora":false,"titulo":"Cuatro aceros con 0,40 % C: la diferencia la hacen los aleantes","html":"<p>La lámina de la cátedra compara cuatro aceros con el <b>mismo carbono</b> (0,40 %):</p>\n<ul><li><b>IRAM 4340</b> (Cr–Ni–Mo): la curva más plana. Es el más templable.</li>\n<li><b>IRAM 9840</b> (Cr–Ni–Mo, con menos aleantes que el 4340).</li>\n<li><b>IRAM 4140</b> (Cr–Mo).</li>\n<li><b>IRAM 5140</b> (solo Cr): el que cae primero.</li></ul>\n<p>Los cuatro arrancan en la misma dureza máxima (mismo % C). Cuantos más aleantes, más se sostiene la dureza.</p>","def":"<b>Resumen:</b> con la misma cantidad de carbono, los aceros alcanzan la misma dureza máxima. A menor cantidad de elementos aleantes presentan menor templabilidad, y a mayor cantidad de aleantes, mayor templabilidad.","ej":"En la numeración IRAM/SAE, las dos últimas cifras son el carbono en centésimas: «40» = 0,40 % C. Las dos primeras indican la familia de aleación: 43 = Cr–Ni–Mo, 41 = Cr–Mo, 51 = Cr, 10 = al carbono.","ejT":null,"parcial":"","pz":"mismo %C → misma dureza máx.; más aleantes → más templabilidad"},{"fig":"aleantes_ttt","explora":false,"titulo":"¿Por qué? Los aleantes corren las curvas TTT a la derecha","html":"<p>Los elementos de aleación (Cr, Ni, Mo, Mn, V…) <b>retardan la difusión del carbono</b>. La perlita y la bainita tardan más en empezar y las curvas TTT se corren a la derecha: <b>baja la velocidad crítica de temple</b>.</p>\n<p>Mirá el punto a 6/16″ de la probeta: tiene la misma curva de enfriamiento en los dos aceros (la conducción del calor es la misma). En el acero al carbono corta la zona de la perlita; en el aleado pasa por delante de la nariz y da martensita.</p>","def":"<b>Elementos de aleación (resumen):</b> son el factor principal de la templabilidad. Retardan la difusión del carbono y desplazan las curvas TTT hacia la derecha, disminuyendo la velocidad crítica de temple.","ej":"Un acero muy aleado puede templar enfriándose en aceite, o incluso al aire, porque su velocidad crítica de temple es muy baja. Uno al carbono necesita agua, y aun así templa solo en la superficie.","ejT":null,"parcial":"","pz":"aleantes → TTT a la derecha → ↓ V<sub>CT</sub> → ↑ templabilidad"},{"fig":"carbono","explora":false,"titulo":"¿Y el carbono? Sube la dureza máxima","html":"<p>Si comparás dos aceros con los <b>mismos aleantes</b> pero distinto carbono (4340 con 0,40 % y 4320 con 0,20 %), la diferencia más clara está en el <b>punto de partida</b>: la 4320 tiene menos carbono, su martensita es menos dura y la curva arranca más abajo.</p>\n<p>La forma de la curva sigue siendo parecida, bastante plana, porque conserva los aleantes.</p>","def":"<b>Ojo:</b> más carbono no implica necesariamente más templabilidad. El carbono define cuánto endurece la martensita (la dureza máxima); que esa dureza llegue lejos depende sobre todo de los aleantes.","ej":"Un acero con 0,52 % C al carbono arranca más duro que un 4320, pero su curva se desploma enseguida; el 4320 arranca más abajo y se mantiene. El de más carbono es «más duro», pero el 4320 es «más templable».","ejT":null,"parcial":"","pz":"más C → más dureza máx. (no necesariamente más templabilidad)"},{"fig":"p_noche","explora":false,"titulo":"Pregunta de parcial: Jominy de un 1040 y de un 1070","html":"<p>Los dos son aceros <b>al carbono</b> (sin aleantes): la única diferencia es el % C.</p>\n<ul><li><b>Similitud:</b> las dos curvas caen enseguida, en los primeros dieciseisavos. Al no tener aleantes, sus TTT tienen la nariz muy a la izquierda: los dos tienen <b>baja templabilidad</b>.</li>\n<li><b>Diferencia:</b> el 1070 arranca <b>más alto</b> porque tiene más carbono (su martensita es más dura). Lejos del extremo también queda por encima: tiene más perlita y menos ferrita que el 1040.</li></ul>","def":"","ej":"Los valores son esquemáticos: lo que se evalúa es la forma (dónde arranca cada una y que las dos caen rápido) y la justificación.","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno noche:</b> «Dibuje dos curvas genéricas de Jominy en un mismo gráfico, una para un acero IRAM 1040 y otra para un acero IRAM 1070. Justifique similitudes y diferencias».<br>\n<b>Respuesta:</b> dibujás las dos curvas: la del 1070 arranca más arriba (≈ 60 HRC) que la del 1040 (≈ 50 HRC), y las dos caen rápido en los primeros milímetros. <b>Justificación:</b> la dureza máxima depende solo del % C, por eso el 1070 arranca más alto; ambos son aceros al carbono, sin aleantes que retarden la difusión, así que sus curvas TTT están muy a la izquierda y los dos tienen baja templabilidad. Lejos del extremo, ambos dan ferrita + perlita, pero el 1070 tiene más perlita y es más duro.","pz":null},{"fig":"p_modelo","explora":false,"titulo":"Pregunta de parcial: 4340 vs. 5140 (y qué pasa con un 4320)","html":"<ul><li>Los dos tienen 0,40 % C: arrancan en la <b>misma dureza máxima</b>.</li>\n<li>El 4340 (Cr–Ni–Mo) tiene sus curvas TTT mucho más corridas a la derecha que el 5140 (solo Cr): su curva Jominy se mantiene alta a mucha más distancia.</li>\n<li>Un <b>4320</b> tiene los mismos aleantes que el 4340, pero la mitad de carbono: su curva arranca más abajo y conserva una forma parecida, bastante plana.</li></ul>","def":"","ej":"","ejT":null,"parcial":"<b>Parcial modelo, módulo II:</b> «A partir de las curvas TTT correspondientes a los aceros IRAM 4340 (Cr-Ni-Mo) e IRAM 5140 (Cr), dibuje esquemáticamente las curvas de dureza resultantes de un ensayo Jominy para ambos aceros en un mismo gráfico. Explique las similitudes y diferencias. ¿Cómo variaría la curva Jominy si en lugar de un 4340 se tratara de un 4320?»<br>\n<b>Respuesta:</b> similitud: igual dureza máxima, porque los dos tienen 0,40 % C. Diferencia: el 4340 tiene más aleantes, que retardan la difusión y corren sus curvas TTT a la derecha, así que tiene mayor templabilidad y su curva cae mucho menos. 4320: menor dureza máxima (0,20 % C), con forma parecida a la del 4340.","pz":null},{"fig":"grano","explora":false,"titulo":"Tamaño de grano austenítico","html":"<p>La perlita <b>nace en los bordes de grano</b> de la austenita. Si los granos son grandes, hay menos bordes por unidad de volumen, menos lugares donde puede empezar la perlita, y la transformación tarda más en arrancar: las curvas TTT se corren a la derecha y <b>aumenta la templabilidad</b>.</p>\n<p>Con grano fino pasa lo contrario: muchos bordes, la perlita empieza enseguida, y baja la templabilidad.</p>","def":"<b>Tamaño de grano austenítico previo:</b> un grano austenítico más grueso aumenta la templabilidad, porque reduce la superficie de bordes de grano donde nuclean la perlita y la bainita.","ej":"No se agranda el grano a propósito para templar mejor: el grano grueso empeora la tenacidad. Para subir la templabilidad se usan aleantes.","ejT":null,"parcial":"","pz":"grano grueso → menos bordes → más templabilidad"},{"fig":"banda","explora":false,"titulo":"Bandas de templabilidad","html":"<p>Dos coladas del «mismo» acero nunca tienen exactamente la misma composición ni el mismo tamaño de grano: la norma admite pequeñas tolerancias. Por eso, para los aceros de templabilidad garantizada (los que llevan una <b>H</b>, como el 4340H), no se da una curva sino una <b>banda</b>.</p>","def":"<b>Bandas de templabilidad (resumen):</b> son franjas delimitadas por dos curvas Jominy (límite superior e inferior) que consideran las pequeñas tolerancias en la composición química y el tamaño de grano de la producción industrial de un acero normalizado (por ejemplo, IRAM 4340H). Aseguran que cualquier lote de esa norma cumplirá con valores de dureza dentro de la banda.","ej":"Los valores de esta lámina vienen de otra fuente que el gráfico de los cuatro aceros, por eso no coinciden exactamente con la curva del 4340 que viste antes. Lo importante es la idea: una franja garantizada en lugar de una sola curva.","ejT":null,"parcial":"","pz":"banda: curva Jominy máx. y mín. garantizadas (acero H)"},{"fig":"caso","explora":false,"titulo":"Caso de aplicación de la cátedra: elegir el acero","html":"<p><b>Problema:</b> una pieza de forma compleja hecha de acero 5140 se templa en aceite agitado. En su punto crítico da 35 HRC, pero el diseño pide <b>45 HRC</b>. El medio de temple no se puede cambiar por la forma de la pieza. ¿Qué acero elegís?</p>\n<ol><li>En la curva del 5140, 35 HRC corresponde a <b>10/16″</b>: ese punto de la pieza se enfría como el punto a 10/16″ de la Jominy.</li>\n<li>Como la velocidad de enfriamiento no cambia, mirás qué dureza da cada acero a 10/16″.</li>\n<li>El único que llega a 45 HRC es el <b>IRAM 4340</b>.</li></ol>","def":"","ej":"La clave es que la velocidad de enfriamiento de ese punto depende de la forma de la pieza y del medio de temple, no del acero. Por eso podés «trasladar» la misma distancia Jominy a otro acero.","ejT":null,"parcial":"","pz":"misma pieza y medio = misma distancia Jominy → comparar aceros ahí"},{"fig":"pieza","explora":false,"titulo":"De la Jominy a una pieza real","html":"<p>Cada punto de una pieza templada se enfría como algún punto de la probeta Jominy: el borde, como un punto cercano al extremo; el centro, como uno más lejano. Con eso se puede estimar la dureza a lo largo de la sección.</p>\n<p>Con la misma barra y el mismo aceite, el <b>4340</b> queda duro casi parejo hasta el centro. El <b>5140</b> queda duro en el borde, pero el centro baja mucho: el perfil en «U» del principio.</p>","def":"","ej":"Las distancias equivalentes dependen del diámetro de la barra y del medio de temple (se sacan de gráficos de la norma). Las de la figura son ilustrativas.","ejT":null,"parcial":"","pz":null},{"fig":"factores","explora":false,"titulo":"Resumen: ¿de qué depende la templabilidad?","html":"<ul><li><b>Elementos de aleación</b> (Cr, Ni, Mo, Mn, V…): el factor principal. Corren las TTT a la derecha.</li>\n<li><b>Tamaño de grano austenítico previo:</b> grano más grueso, más templabilidad.</li>\n<li><b>Carbono:</b> define la dureza máxima.</li></ul>\n<p>El medio de temple (agua, aceite, aire) y el tamaño de la pieza <b>no</b> cambian la templabilidad: cambian la dureza que obtenés en una pieza concreta. La templabilidad es una propiedad del acero.</p>","def":"<b>Factores que influyen en la templabilidad:</b> los elementos de aleación (factor principal, porque retardan la difusión del carbono y desplazan las curvas TTT hacia la derecha, disminuyendo la velocidad crítica de temple) y el tamaño de grano austenítico previo.","ej":"","ejT":null,"parcial":"","pz":null},{"fig":"dibujar","explora":false,"titulo":"Cómo dibujar curvas Jominy en el parcial","html":"<ol><li><b>Ejes:</b> dureza (HRC) en el vertical; distancia al extremo templado (1/16″ o mm) en el horizontal.</li>\n<li><b>Punto de partida:</b> la dureza máxima en distancia 0. Mismo % C → mismo punto de partida; más % C → más arriba.</li>\n<li><b>Acero aleado:</b> curva que se mantiene alta (más plana).</li>\n<li><b>Acero al carbono:</b> curva que cae enseguida.</li>\n<li><b>Justificar</b> con la TTT: los aleantes retardan la difusión y corren las curvas a la derecha; el carbono solo sube la dureza máxima.</li></ol>","def":"","ej":"Siempre rotulá cada curva con el nombre del acero y escribí al costado una frase de justificación: es lo que más suma en la corrección.","ejT":null,"parcial":"","pz":null},{"fig":"glosario","explora":false,"titulo":"Todas las definiciones juntas","html":"<dl class=\"glo\">\n<dt>Templabilidad</dt><dd>Propiedad que determina la penetración de la dureza desde la superficie hacia el núcleo; es decir, la posible profundidad y distribución de dureza producida por el temple.</dd>\n<dt>Dureza máxima</dt><dd>Dureza de la martensita en la zona de enfriamiento más rápido. Depende única y exclusivamente del % C.</dd>\n<dt>Temple</dt><dd>Calentar el acero dentro del campo de la austenita y enfriarlo rápidamente para obtener martensita.</dd>\n<dt>Ensayo Jominy</dt><dd>Ensayo normalizado (IRAM-IAS U500-123) que mide la templabilidad: se austeniza una probeta cilíndrica normalizada, se la enfría solo por su extremo inferior con un chorro de agua estandarizado, se rectifican dos generatrices opuestas y se mide la dureza HRC a intervalos regulares desde el extremo templado.</dd>\n<dt>Curva Jominy</dt><dd>Dureza HRC en función de la distancia al extremo templado.</dd>\n<dt>Velocidad de enfriamiento en la probeta</dt><dd>Máxima en el extremo templado y cae al alejarse, porque el calor debe conducirse hasta el extremo mojado; es prácticamente igual para todos los aceros (conductividad similar).</dd>\n<dt>Factores de la templabilidad</dt><dd>Elementos de aleación (principal: retardan la difusión, corren las TTT a la derecha y bajan la V<sub>CT</sub>) y tamaño de grano austenítico previo (grueso → más templabilidad).</dd>\n<dt>Banda de templabilidad</dt><dd>Franja entre dos curvas Jominy (máxima y mínima) que contempla las tolerancias de composición y tamaño de grano de un acero normalizado (por ejemplo, 4340H).</dd></dl>","def":"","ej":"Tapá las definiciones y escribilas vos: así te las van a pedir.","ejT":null,"parcial":"","pz":null},{"fig":"explora","explora":true,"titulo":"Probalo vos","html":"<p>Elegí un acero, mové la distancia al extremo templado y fijá la dureza que pide el diseño. A la derecha ves la dureza en ese punto y qué aceros cumplen.</p>","def":"","ej":"Repetí el caso de la cátedra: 5140, distancia 10/16″ (da ≈ 35 HRC), dureza pedida 45 HRC. Después buscá hasta qué distancia cada acero sostiene 40 HRC: esa distancia es una forma de comparar templabilidades.","ejT":"Probá esto","parcial":"","pz":null}];
+// ===== Modelo esquemático de las curvas TTT (forma de las láminas de la cátedra) =====
+// Tiempo en log10(s). Temperaturas en °C.
+const A1 = 727, TA = 25;
+const S_TAB = [[727,9],[726,5.6],[725,4.3],[720,2.6],[710,1.9],[700,1.35],[680,0.85],[650,0.45],[620,0.2],[600,0.1],[575,0.03],[550,0],[525,0.05],[500,0.15],[450,0.4],[400,0.65],[350,1.05],[300,1.55],[260,2.0],[240,2.25],[228,2.38]];
+const F_TAB = [[727,9],[725,6.6],[720,5.0],[710,4.3],[700,3.6],[680,2.6],[650,1.75],[620,1.2],[600,0.95],[575,0.78],[550,0.7],[525,0.75],[500,0.9],[450,1.3],[400,1.75],[350,2.35],[300,3.0],[260,3.6],[235,4.15],[222,4.5]];
+const PRO_HIPO = [[800,9],[798,4.6],[795,3.6],[790,3.0],[780,2.4],[760,1.8],[740,1.35],[727,1.1],[700,0.75],[680,0.55],[650,0.3],[620,0.15],[600,0.08],[575,0.03]];
+const PRO_HIPER = [[862,9],[860,4.6],[857,3.6],[852,3.0],[830,2.3],[800,1.7],[760,1.2],[727,0.9],[700,0.65],[680,0.5],[650,0.3],[620,0.15],[600,0.08],[575,0.03]];
+
+// interpolación cúbica monótona (Fritsch–Carlson) de log t en función de T
+function mkInterp(tab){
+  const p = tab.slice().sort((a,b)=>a[0]-b[0]);
+  const x = p.map(q=>q[0]), y = p.map(q=>q[1]), n = x.length;
+  const d = [], m = new Array(n);
+  for (let i=0;i<n-1;i++) d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for (let i=1;i<n-1;i++) m[i] = (d[i-1]*d[i]<=0) ? 0 : (d[i-1]+d[i])/2;
+  for (let i=0;i<n-1;i++){
+    if (d[i]===0){ m[i]=0; m[i+1]=0; continue; }
+    const a=m[i]/d[i], b=m[i+1]/d[i], s=a*a+b*b;
+    if (s>9){ const t=3/Math.sqrt(s); m[i]=t*a*d[i]; m[i+1]=t*b*d[i]; }
+  }
+  const f = T => {
+    if (T<x[0] || T>=x[n-1]) return Infinity;
+    let i=0; while (i<n-2 && T>x[i+1]) i++;
+    const h=x[i+1]-x[i], t=(T-x[i])/h, t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*y[i] + (t3-2*t2+t)*h*m[i] + (-2*t3+3*t2)*y[i+1] + (t3-t2)*h*m[i+1];
+  };
+  f.Tmin = x[0]; f.Tmax = x[n-1];
+  return f;
+}
+const S = mkInterp(S_TAB), F = mkInterp(F_TAB);
+
+const ACEROS = {
+  eu:   { id:'eu',   nom:'Eutectoide (0,77 % C)',      C:0.77, Tsup:727, T0:800, pro:null, Ms:215, Mf:130 },
+  hipo: { id:'hipo', nom:'Hipoeutectoide (0,40 % C)',  C:0.40, Tsup:800, T0:850, pro:'fe', P:mkInterp(PRO_HIPO),  feq:0.494, Ms:215, Mf:130 },
+  hiper:{ id:'hiper',nom:'Hipereutectoide (1,2 % C)',  C:1.20, Tsup:862, T0:900, pro:'ce', P:mkInterp(PRO_HIPER), feq:0.073, Ms:215, Mf:130 },
+};
+
+function zona(T){ return T>=650?'PG':T>=550?'PF':T>=400?'BS':'BI'; }
+// Fe–C: composición de la austenita sobre A3 y Acm
+const A3_PTS=[[0,912],[0.2,845],[0.4,800],[0.6,760],[0.77,727]];
+function A3T(C){ for (let i=0;i<A3_PTS.length-1;i++){ const [c0,t0]=A3_PTS[i],[c1,t1]=A3_PTS[i+1]; if (C<=c1) return t0+(t1-t0)*(C-c0)/(c1-c0);} return 727; }
+function CgA3(T){ for (let i=0;i<A3_PTS.length-1;i++){ const [c0,t0]=A3_PTS[i],[c1,t1]=A3_PTS[i+1]; if (T>=t1) return c0+(c1-c0)*(t0-T)/(t0-t1);} return 0.77; }
+const AcmT = C => 727+314.2*(C-0.77), CgAcm = T => 0.77+(T-727)/314.2;
+function capPro(ac,T){
+  if (!ac.pro) return 0;
+  if (T>=ac.Tsup) return 0;
+  if (T>=A1){
+    if (ac.pro==='fe'){ const c=CgA3(T); return Math.max(0,(c-ac.C)/(c-0.02)); }
+    const c=CgAcm(T); return Math.max(0,(ac.C-c)/(6.67-c));
+  }
+  if (T<=575) return 0;
+  return ac.feq*(T-575)/(A1-575);
+}
+const sm = q => q>=1?1:q<=0?0:q*q*(3-2*q);
+
+// Simula un camino [[logt,T],...] (logt no decreciente). Devuelve estados muestreados.
+function simular(ac, camino, cada){
+  const sh = ac.shift||0;
+  const st = { pro:0, q:0, R0:null, g:0, AM:null, fM:0, PG:0,PF:0,BS:0,BI:0,M:0, orden:[] };
+  const marca = k => { if (!st.orden.includes(k)) st.orden.push(k); };
+  const hist = [];
+  const foto = (l,T)=>{ const A=Math.max(0,1-st.pro-st.PG-st.PF-st.BS-st.BI-st.M);
+    hist.push({l,T,pro:st.pro,PG:st.PG,PF:st.PF,BS:st.BS,BI:st.BI,M:st.M,A,orden:st.orden.slice()}); };
+  foto(camino[0][0], camino[0][1]);
+  for (let k=0;k<camino.length-1;k++){
+    const [l0,T0]=camino[k], [l1,T1]=camino[k+1];
+    const nsub = Math.max(1, Math.ceil(Math.max(Math.abs(l1-l0)/0.004, Math.abs(T1-T0)/1)));
+    for (let j=0;j<nsub;j++){
+      const la=l0+(l1-l0)*j/nsub, lb=l0+(l1-l0)*(j+1)/nsub;
+      const Ta=T0+(T1-T0)*j/nsub, Tb=T0+(T1-T0)*(j+1)/nsub;
+      const lm=(la+lb)/2, Tm=(Ta+Tb)/2, dl=lb-la;
+      // 1) constituyente proeutectoide (crece hacia su máximo; lo formado no desaparece)
+      if (ac.pro && st.q===0 && Tm<ac.Tsup && Tm>575){
+        const P=ac.P(Tm)+sh, Sx=(Tm>=A1)?Infinity:S(Tm)+sh;
+        if (lm>P && lm<Sx){
+          const w=(Tm>=A1)?1.5:(Sx-P), obj=capPro(ac,Tm)*sm((lm-P)/w);
+          if (obj>st.pro){ st.pro=obj; marca('pro'); }
+        }
+      }
+      // 2) perlita / bainita (difusionales)
+      if (Tm<A1 && Tm>ac.Ms && st.q<1 && dl>0){
+        const Sx=S(Tm)+sh, Fx=F(Tm)+sh;
+        let qn=st.q;
+        if (lm>=Fx) qn=1; else if (lm>Sx) qn=st.q+dl/(Fx-Sx);
+        if (qn>st.q){
+          if (st.R0===null) st.R0=1-st.pro;
+          const gn=Math.min(qn,1), z=zona(Tm), inc=st.R0*(gn-st.g);
+          if (inc>0){ st[z]+=inc; marca(z); }
+          st.g=gn; st.q=Math.min(qn,1);
+        }
+      }
+      // 3) martensita (atérmica: depende solo de T)
+      if (Tb<ac.Ms){
+        if (st.AM===null) st.AM=Math.max(0,1-st.pro-st.PG-st.PF-st.BS-st.BI);
+        const fm = st.AM*Math.min(1,Math.max(0,(ac.Ms-Tb)/(ac.Ms-ac.Mf)));
+        if (fm>st.M){ st.M=fm; if (fm>1e-4) marca('M'); }
+      }
+      if (cada) foto(lb,Tb);
+    }
+    if (!cada) foto(l1,T1);
+  }
+  return hist;
+}
+
+// Caminos
+function newton(T0, tau, lmin=-1, lmax=5, n=500){
+  // arranca en T0 sobre el borde izquierdo: en escala log el instante t = 0 no existe,
+  // así que lo que la pieza se enfría antes de 0,1 s se dibuja como un tramo vertical
+  const c=[[lmin,T0]];
+  for (let i=0;i<=n;i++){ const l=lmin+(lmax-lmin)*i/n, t=Math.pow(10,l); c.push([l, TA+(T0-TA)*Math.exp(-t/tau)]); }
+  return c;
+}
+function dosEtapas(T0, tau1, Tsw, tau2, n=700){
+  // enfriamiento lento (tau1) hasta Tsw y después rápido (tau2)
+  const tsw = tau1*Math.log((T0-TA)/(Tsw-TA)), c=[];
+  for (let i=0;i<=n;i++){ const l=-1+6*i/n, t=Math.pow(10,l);
+    const T = t<=tsw ? TA+(T0-TA)*Math.exp(-t/tau1) : TA+(Tsw-TA)*Math.exp(-(t-tsw)/tau2);
+    c.push([l,T]); }
+  return c;
+}
+function isoterm(T0, Ti, lfin){ return [[-1,T0],[-1,Ti],[lfin,Ti]]; }
+
+function tauCritica(ac){
+  let lo=0.05, hi=2000;
+  for (let it=0;it<60;it++){
+    const mid=Math.sqrt(lo*hi), h=simular(ac,newton(ac.T0,mid)), e=h[h.length-1];
+    if (e.pro+e.PG+e.PF+e.BS+e.BI>1e-4) hi=mid; else lo=mid;
+  }
+  return lo;
+}
+
+if (typeof module!=='undefined') module.exports={A3T,CgA3,AcmT,CgAcm,A1,TA,S,F,ACEROS,simular,newton,isoterm,dosEtapas,tauCritica,zona,capPro,S_TAB,F_TAB};
+
+// ================= utilidades de dibujo =================
+const $=id=>document.getElementById(id);
+const X=l=>58+(l+1)*48.667, Y=T=>356-T*0.3495;
+const f1=v=>Math.round(v*10)/10;
+const sub=t=>`<tspan baseline-shift="sub" font-size="72%">${t}</tspan>`;
+const sup=t=>`<tspan baseline-shift="super" font-size="70%">${t}</tspan>`;
+const coma=v=>String(v).replace('.',',');
+function tx(x,y,s,o={}){ const a=o.a||'start', fs=o.fs||12, w=o.w||400, c=o.c?`fill:${o.c};`:'', it=o.it?'font-style:italic;':'';
+  const hal=o.h?'paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;':'';
+  const rot=o.rot?` transform="rotate(${o.rot} ${f1(x)} ${f1(y)})"`:''; const cls=o.cls?` class="${o.cls}"`:'';
+  return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${w};${c}${it}${hal}"${rot}${cls}>${s}</text>`; }
+function ln(x1,y1,x2,y2,c,w=1,da=''){ return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; }
+function fmtT(l){ const t=Math.pow(10,l);
+  if (t<10) return coma(t.toFixed(1))+' s';
+  if (t<120) return Math.round(t)+' s';
+  if (t<7200) return coma((t/60).toFixed(1))+' min';
+  return coma((t/3600).toFixed(1))+' h'; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ================= ejes del TTT =================
+function ejesTTT(o={}){
+  let s='';
+  s+=`<rect x="${X(-1)}" y="${Y(950)}" width="${X(5)-X(-1)}" height="${Y(0)-Y(950)}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+  for (let T=100;T<=900;T+=100) s+=ln(X(-1),Y(T),X(5),Y(T),'var(--grid)',0.7);
+  for (let l=0;l<=4;l++) s+=ln(X(l),Y(0),X(l),Y(950),'var(--grid)',0.7);
+  for (let T=0;T<=900;T+=100) s+=tx(X(-1)-5,Y(T)+4,String(T),{a:'end',fs:11});
+  const lab=['0,1','1','10',`10${sup(2)}`,`10${sup(3)}`,`10${sup(4)}`,`10${sup(5)}`];
+  for (let l=-1;l<=5;l++) s+=tx(X(l),Y(0)+15,lab[l+1],{a:'middle',fs:11});
+  s+=tx(16,Y(475),'Temperatura (°C)',{a:'middle',fs:12,w:600,rot:-90});
+  s+=tx(X(2),392,o.xlab||'Tiempo (s) · escala logarítmica',{a:'middle',fs:12,w:600});
+  return s;
+}
+function curva(fn,Tlo,Thi,sh=0){
+  const pts=[]; for (let T=Thi;T>=Tlo-1e-9;T-=0.5){ const l=fn(T)+sh; if (isFinite(l)&&l<=5.0) pts.push(`${f1(X(l))},${f1(Y(T))}`); }
+  return pts.length?'M'+pts.join(' L'):'';
+}
+function polyCam(c){ return c.filter(p=>p[0]<=5.0001).map(p=>`${f1(X(p[0]))},${f1(Y(Math.max(p[1],0)))}`).join(' '); }
+
+// opciones: ini, fin, pro, a1, sup, ms, np, zonas, hrc, band, lbl, hl:[...], dots, faint, sh
+function ttt(ac,o={}){
+  const hl=o.hl||[], H=k=>hl.includes(k)?' class="hl"':'';
+  const sh=o.sh||0; let s=ejesTTT(o);
+  // sombreado de zonas a la derecha de la curva de inicio
+  if (o.band||o.fill){
+    const bandas={PG:[650,726.5,'#c9b8e6'],PF:[550,650,'#a990d3'],BS:[400,550,'#e3c896'],BI:[ac.Ms,400,'#c7a46a']};
+    for (const k in bandas){ if (o.band && o.band!==k && !o.fill) continue;
+      const [a,b,col]=bandas[k]; const pts=[];
+      for (let T=b;T>=a;T-=1){ const l=Math.min(5,S(T)+sh); pts.push(`${f1(X(l))},${f1(Y(T))}`); }
+      pts.push(`${f1(X(5))},${f1(Y(a))}`,`${f1(X(5))},${f1(Y(b))}`);
+      s+=`<g${H('band')}><polygon points="${pts.join(' ')}" fill="${col}" opacity="${o.band===k?0.55:0.32}"/></g>`; }
+  }
+  if (o.a1!==false){ s+=`<g${H('a1')}>${ln(X(-1),Y(727),X(5),Y(727),'var(--a1)',1.6,'3 3')}${tx(X(-1)+6,Y(727)-5,`A${sub('1')} = 727 °C`,{fs:11.5,w:700,c:'var(--a1)',h:true})}</g>`; }
+  if (o.sup && ac.pro){ const nm=ac.pro==='fe'?`A${sub('3')}`:`A${sub('cm')}`;
+    s+=`<g${H('sup')}>${ln(X(-1),Y(ac.Tsup),X(5),Y(ac.Tsup),'var(--a1)',1.4,'1.5 3')}${tx(X(-1)+6,Y(ac.Tsup)-5,`${nm} ≈ ${Math.round(ac.Tsup/10)*10} °C`,{fs:11.5,w:700,c:'var(--a1)',h:true})}</g>`; }
+  if (o.zonas){ s+=ln(X(-1),Y(550),X(5),Y(550),'var(--muted)',0.8,'1.5 2.5')+ln(X(-1),Y(400),X(5),Y(400),'var(--muted)',0.8,'1.5 2.5')+ln(X(0.8),Y(650),X(5),Y(650),'var(--muted)',0.6,'1.5 3'); }
+  const op=o.faint?' opacity="0.35"':'';
+  if (o.ini!==false) s+=`<g${H('ini')}${op}><path d="${curva(S,228,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.3"/></g>`;
+  if (o.fin!==false) s+=`<g${H('fin')}${op}><path d="${curva(F,222,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.3"/></g>`;
+  if (o.pro && ac.pro) s+=`<g${H('pro')}${op}><path d="${curva(ac.P,575,ac.Tsup-0.01,sh)}" fill="none" stroke="${ac.pro==='fe'?'var(--pfe)':'var(--pce)'}" stroke-width="2.3"/></g>`;
+  if (o.ms!==false){ s+=`<g${H('ms')}>${ln(X(-1),Y(ac.Ms),X(4.7),Y(ac.Ms),'var(--ms)',1.6)}${ln(X(-1),Y(ac.Mf),X(4.7),Y(ac.Mf),'var(--ms)',1.6)}`
+      +tx(X(-1)+5,Y(ac.Ms)-4,`M${sub('s')}`,{fs:12,w:700,c:'var(--ms)'})+tx(X(-1)+5,Y(ac.Mf)-4,`M${sub('f')}`,{fs:12,w:700,c:'var(--ms)'})+`</g>`; }
+  if (o.np){ s+=`<g${H('np')}><circle cx="${X(0+sh)}" cy="${Y(550)}" r="4.5" fill="var(--cur)"/>${tx(X(0+sh)-7,Y(550)-6,`N${sub('p')}`,{a:'end',fs:13,w:800,c:'var(--cur)',h:true})}</g>`; }
+  if (o.dots){ for (const T of o.dots){ s+=`<circle cx="${X(S(T))}" cy="${Y(T)}" r="3.3" fill="var(--panel)" stroke="var(--cur)" stroke-width="1.6"/><circle cx="${X(Math.min(5,F(T)))}" cy="${Y(T)}" r="3.3" fill="var(--panel)" stroke="var(--cur)" stroke-width="1.6"/>`; } }
+  if (o.lbl){
+    const L=[]; const add=(l,T,t,op={})=>L.push(tx(X(l),Y(T),t,Object.assign({a:'middle',fs:11.5,h:true},op)));
+    const der=(T,t1,t2)=>{ L.push(tx(X(5)-5,Y(T),t1,{a:'end',fs:11.5,w:700,h:true})); if (t2) L.push(tx(X(5)-5,Y(T)+12,t2,{a:'end',fs:10.5,c:'var(--muted)',h:true})); };
+    const est = ac.pro? ac.Tsup : 727;
+    add(2.3,Math.min(925,est+35),'Austenita estable',{fs:12,w:600});
+    add(-0.62,470,'Austenita inestable',{rot:-90,fs:11,c:'var(--muted)'});
+    add(-0.3,640,'γ',{fs:14}); add(-0.3,320,'γ',{fs:14});
+    add(0.75,618,'γ+P',{fs:11.5}); add(1.0,425,'γ+B',{fs:11.5});
+    if (ac.pro==='fe') add(3.3,750,'γ + ferrita',{fs:12,w:600,c:'var(--pfe)'});
+    if (ac.pro==='ce') add(3.2,790,`γ + Fe${sub('3')}C`,{fs:12,w:600,c:'var(--pce)'});
+    const h=o.hrc;
+    der(652,'Perlita gruesa',h?'10–20 HRC':''); der(588,'Perlita fina',h?'30–40 HRC':'');
+    der(462,'Bainita superior',h?'40–45 HRC':''); der(318,'Bainita inferior',h?'50–60 HRC':'');
+    add(2.0,(ac.Ms+ac.Mf)/2-4,'γ + martensita',{fs:11.5});
+    add(2.0,ac.Mf-40,'Martensita'+(h?' · 65–70 HRC':''),{fs:12,w:600});
+    s+=`<g${H('lbl')}>${L.join('')}</g>`;
+  }
+  return s;
+}
+
+// ================= micrografía esquemática =================
+const R0=66; const GR=(function(){
+  const r=rng(7), N=17; let seeds=[];
+  while (seeds.length<N){ const x=(r()*2-1)*R0, y=(r()*2-1)*R0; if (x*x+y*y<R0*R0*0.95) seeds.push([x,y]); }
+  const circ=[]; for (let i=0;i<72;i++){ const a=i/72*2*Math.PI; circ.push([R0*1.08*Math.cos(a),R0*1.08*Math.sin(a)]); }
+  const clipP=(poly,a,b,c)=>{ const out=[]; for (let i=0;i<poly.length;i++){ const P=poly[i],Q=poly[(i+1)%poly.length];
+      const fp=a*P[0]+b*P[1]-c, fq=a*Q[0]+b*Q[1]-c; if (fp<=0) out.push(P);
+      if ((fp<0&&fq>0)||(fp>0&&fq<0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); } } return out; };
+  const vor=sd=>sd.map((s0,i)=>{ let p=circ; sd.forEach((t,j)=>{ if(i===j) return; p=clipP(p,t[0]-s0[0],t[1]-s0[1],(t[0]*t[0]+t[1]*t[1]-s0[0]*s0[0]-s0[1]*s0[1])/2); }); return p; });
+  let polys;
+  for (let it=0;it<3;it++){ polys=vor(seeds); seeds=polys.map(p=>{ let cx=0,cy=0; p.forEach(q=>{cx+=q[0];cy+=q[1];}); return [cx/p.length*0.95,cy/p.length*0.95]; }); }
+  polys=vor(seeds);
+  const area=p=>{ let a=0; for (let i=0;i<p.length;i++){ const P=p[i],Q=p[(i+1)%p.length]; a+=P[0]*Q[1]-Q[0]*P[1]; } return Math.abs(a)/2; };
+  const per=p=>{ let a=0; for (let i=0;i<p.length;i++){ const P=p[i],Q=p[(i+1)%p.length]; a+=Math.hypot(Q[0]-P[0],Q[1]-P[1]); } return a; };
+  const g=polys.map((p,i)=>({p, c:seeds[i], A:area(p), ang:r()*180, rr:r}));
+  const L=g.reduce((a,q)=>a+per(q.p),0)/2;
+  const orden=g.map((q,i)=>i).sort(()=>r()-0.5);
+  return {g, L, orden};
+})();
+(function defs(){
+  let d=`<clipPath id="cCirc"><circle r="${R0}"/></clipPath>`;
+  GR.g.forEach((q,i)=>{ d+=`<clipPath id="gr${i}"><polygon points="${q.p.map(v=>v.map(f1).join(',')).join(' ')}"/></clipPath>`; });
+  $('defsG').innerHTML=d;
+})();
+const COL={pro_fe:'#f3e1ad',pro_ce:'#6b3fa0',PG:'#b9a5d6',PF:'#8f73bd',BS:'#d1ac6c',BI:'#9c7a3c',M:'#6b7785',A:'#a9d3f0'};
+const NOM={PG:'Perlita gruesa',PF:'Perlita fina',BS:'Bainita superior',BI:'Bainita inferior',M:'Martensita',A:'Austenita'};
+const nomPro=ac=>ac&&ac.pro==='ce'?`Fe${sub('3')}C proeutectoide`:'Ferrita proeutectoide';
+const TEX=(function(){
+  const out=GR.g.map((q,i)=>{
+    const r=rng(100+i), [cx,cy]=q.c, D=60, t={};
+    const lines=(sp,ang,col,w,da)=>{ const a=ang*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), nx=-uy, ny=ux; let s='';
+      for (let k=-D;k<=D;k+=sp){ const px=cx+nx*k, py=cy+ny*k; s+=`<line x1="${f1(px-ux*D)}" y1="${f1(py-uy*D)}" x2="${f1(px+ux*D)}" y2="${f1(py+uy*D)}" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; } return s; };
+    const bg=c=>`<rect x="-80" y="-80" width="160" height="160" fill="${c}"/>`;
+    t.A=bg('var(--aus)');
+    t.PG=bg('#f4ead0')+lines(6.5,q.ang,'#5b3d8a',2.1);
+    t.PF=bg('#efe3c4')+lines(2.9,q.ang,'#5b3d8a',1.05);
+    t.BS=bg('#ecdcb9')+lines(4.6,q.ang,'#c49a52',2.2)+lines(4.6,q.ang,'#5a3d16',1.1,'1.6 2.6');
+    let bi=bg('#eadbb9'); for (let k=0;k<16;k++){ const x=cx+(r()*2-1)*24, y=cy+(r()*2-1)*24, L=7+r()*9, a=(q.ang+(r()<0.5?0:60)+(r()-0.5)*10)*Math.PI/180;
+      bi+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#6a4a1c" stroke-width="2.3" stroke-linecap="round"/>`; }
+    t.BI=bi;
+    let m=bg('#e3e7ec'); for (let k=0;k<20;k++){ const x=cx+(r()*2-1)*24, y=cy+(r()*2-1)*24, L=5+r()*17, a=r()*Math.PI;
+      m+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#3d4652" stroke-width="${f1(1.2+L/14)}" stroke-linecap="round"/>`; }
+    t.M=m;
+    return t;
+  });
+  return out;
+})();
+const NUC=(function(){ const r=rng(77), seen=new Set(), out=[];
+  GR.g.forEach(q=>{ const P=q.p; for (let i=0;i<P.length;i++){ const A=P[i],B=P[(i+1)%P.length], L=Math.hypot(B[0]-A[0],B[1]-A[1]), n=Math.max(1,Math.round(L/11));
+    for (let j=0;j<n;j++){ const t=(j+0.5)/n, x=A[0]+(B[0]-A[0])*t, y=A[1]+(B[1]-A[1])*t; if (x*x+y*y>R0*R0) continue;
+      const key=Math.round(x/3)+','+Math.round(y/3); if (seen.has(key)) continue; seen.add(key); out.push([x+(r()-0.5)*2,y+(r()-0.5)*2,0.65+r()*0.7]); } } });
+  return out; })();
+const bordes=GR.g.map(q=>`<polygon points="${q.p.map(v=>v.map(f1).join(',')).join(' ')}"/>`).join('');
+// fr: {pro,PG,PF,BS,BI,M,A,orden}
+function micro(fr,ac,cx,cy,r,etq){
+  const prods=(fr.orden||[]).filter(k=>k!=='pro'&&fr[k]>1e-4);
+  const inter=Math.max(1e-6,1-(fr.pro||0));
+  const segs=[]; let acc=0; for (const k of prods){ const w=fr[k]/inter; segs.push([k,acc,acc+w]); acc+=w; }
+  const Atot=GR.g.reduce((a,q)=>a+q.A,0);
+  let s=`<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${(r/R0).toFixed(4)})"><g clip-path="url(#cCirc)"><circle r="${R0}" fill="var(--aus)"/>`;
+  let c0=0;
+  for (const i of GR.orden){ const q=GR.g[i], w=q.A/Atot, a=c0, b=c0+w; c0=b;
+    let gs=TEX[i].A;
+    for (const [k,s0,s1] of segs){ const ov=Math.max(0,Math.min(b,s1)-Math.max(a,s0)); if (ov>0) gs+=`<g opacity="${Math.min(1,ov/w*1.02).toFixed(3)}">${TEX[i][k]}</g>`; }
+    s+=`<g clip-path="url(#gr${i})">${gs}</g>`; }
+  s+=`<g fill="none" stroke="#7d8a99" stroke-width="0.9">${bordes}</g>`;
+  if (fr.pro>1e-3 && ac && ac.pro==='fe'){ // ferrita: granos que nacen en los bordes y crecen hasta unirse
+    const w=Math.min(26,fr.pro*Math.PI*R0*R0/GR.L), f=fr.pro;
+    const rb = f<0.1 ? Math.sqrt(f*R0*R0/NUC.length)*1.1 : w*0.5;
+    if (f>=0.1) s+=`<g fill="none" stroke="${COL.pro_fe}" stroke-width="${f1(w*0.8)}" stroke-linejoin="round">${bordes}</g>`;
+    s+=`<g fill="${COL.pro_fe}">`+NUC.map(([x,y,k])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rb*k)}"/>`).join('')+`</g>`;
+    s+=`<g fill="none" stroke="#b99a55" stroke-width="0.5" opacity="0.7">`+NUC.filter((q,j)=>j%2===0).map(([x,y,k])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rb*k)}"/>`).join('')+`</g>`; }
+  else if (fr.pro>1e-3 && ac && ac.pro){ const w=Math.min(26,fr.pro*Math.PI*R0*R0/GR.L);
+    s+=`<g fill="none" stroke="${ac.pro==='fe'?COL.pro_fe:COL.pro_ce}" stroke-width="${f1(w)}" stroke-linejoin="round">${bordes}</g>`; }
+  s+=`</g><circle r="${R0}" fill="none" stroke="var(--axis)" stroke-width="2.5"/></g>`;
+  if (etq) s+=tx(cx,cy-r-7,etq,{a:'middle',fs:11.5,w:700});
+  return s;
+}
+function leyenda(fr,ac,x,y,w){
+  const items=[]; if (fr.pro>0.004) items.push([nomPro(ac),fr.pro,ac.pro==='fe'?COL.pro_fe:COL.pro_ce]);
+  for (const k of (fr.orden||[])) if (k!=='pro' && fr[k]>0.004) items.push([NOM[k],fr[k],COL[k]]);
+  if (fr.A>0.004) items.push([NOM.A,fr.A,COL.A]);
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="13" rx="3" fill="var(--soft)" stroke="var(--line)"/>`; let acc=0;
+  for (const [n,v,c] of items){ s+=`<rect x="${f1(x+acc*w)}" y="${y}" width="${f1(Math.max(0,v*w))}" height="13" fill="${c}"/>`; acc+=v; }
+  let yy=y+30;
+  for (const [n,v,c] of items){ const p=v*100, pt=p<1?'<1':Math.round(p);
+    s+=`<rect x="${x}" y="${yy-9}" width="10" height="10" rx="2" fill="${c}" stroke="var(--line)"/>`+tx(x+15,yy,n,{fs:11})+tx(x+w,yy,`${pt} %`,{a:'end',fs:11,w:700}); yy+=17; }
+  return s;
+}
+
+// ================= animación de caminos =================
+function prepCam(ac,cam){ const h=simular(ac,cam,true); const w=[0];
+  for (let i=1;i<h.length;i++) w.push(w[i-1]+Math.abs(h[i].l-h[i-1].l)/6+Math.abs(h[i].T-h[i-1].T)/950*0.7);
+  return {h,w,tot:w[w.length-1]}; }
+function idxArco(P,u){ const target=u*P.tot; let lo=0,hi=P.h.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if (P.w[m]<=target) lo=m; else hi=m-1; } return lo; }
+function idxLog(P,u){ const l=-1+6*u; let lo=0,hi=P.h.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if (P.h[m].l<=l+1e-9) lo=m; else hi=m-1; } return lo; }
+function trazo(P,k,col,w=2.6){ const pts=[]; const step=Math.max(1,Math.floor(P.h.length/700));
+  for (let i=0;i<=k;i+=step){ const q=P.h[i]; if (q.l<=5) pts.push(`${f1(X(q.l))},${f1(Y(Math.max(0,q.T)))}`); }
+  const q=P.h[k]; if (q.l<=5) pts.push(`${f1(X(q.l))},${f1(Y(Math.max(0,q.T)))}`);
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; }
+function resumenTxt(fr,ac,u=0.06){ const r=[]; if (fr.pro>0.01) r.push(ac.pro==='fe'?'ferrita proeut.':'cementita proeut.');
+  for (const k of fr.orden) if (k!=='pro'&&fr[k]>u) r.push(NOM[k].toLowerCase()); if (fr.A>u) r.push('austenita'); return r.join(' + '); }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// anima un camino (con micro) o varios (con tarjetas de resultado)
+function animCam(ac,cams,op={}){
+  const modo=op.modo||'log', D=op.D||9, cols=op.cols||['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+  let PP=null; const prep=()=>{ if(!PP) PP=cams.map(c=>prepCam(ac,c.cam)); return PP; };
+  return {
+    fin:D,
+    base:()=>ttt(ac,op.t||{}) + cams.map((c,i)=>`<polyline points="${polyCam(c.cam)}" fill="none" stroke="${cols[i]}" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.45"/>`).join('')
+      + cams.map((c,i)=>{ const q=c.cam; if (q.length<2||q[0][0]!==-1||q[1][0]!==-1||q[0][1]-q[1][1]<30) return '';
+          const y0=Y(q[0][1]), y1=Y(q[1][1]); return `<line x1="${X(-1)+3}" y1="${f1(y0)}" x2="${X(-1)+3}" y2="${f1(y1)}" stroke="${cols[i]}" stroke-width="3.5"/>`; }).join('')
+      + (op.extraBase?op.extraBase():''),
+    dyn:(a)=>{ const P=prep(), u=Math.min(1,a/D); let s='';
+      P.forEach((p,i)=>{ const k=modo==='arco'?idxArco(p,u):idxLog(p,u), q=p.h[k];
+        s+=trazo(p,k,cols[i]);
+        if (q.l<=5) s+=`<circle cx="${f1(X(q.l))}" cy="${f1(Y(Math.max(0,q.T)))}" r="5" fill="${cols[i]}" stroke="var(--panel)" stroke-width="1.5"/>`;
+        if (cams.length>1){ const yb=40+i*78, lab=cams[i].lab;
+          s+=`<circle cx="377" cy="${yb-4}" r="8" fill="${cols[i]}"/>`+tx(377,yb,String(i+1),{a:'middle',fs:11,w:800,c:'#fff'})+tx(391,yb,lab,{fs:12,w:700});
+          if (u>=1 || q.T<60){ const e=p.h[p.h.length-1]; const t=cap(resumenTxt(e,ac));
+            const words=t.split(' '); let line='', yy=yb+17; const out=[];
+            for (const wd of words){ if ((line+' '+wd).trim().length>26){ out.push(line.trim()); line=wd; } else line+=' '+wd; } out.push(line.trim());
+            out.forEach((L,j)=>{ s+=tx(377,yy+j*14,L,{fs:11.5,c:'var(--muted)'}); }); }
+        }
+        if (cams.length===1){ s+=micro(q,ac,452,92,62,'Microscopio (esquema)')+leyenda(q,ac,374,172,156)+tx(452,318,`t = ${fmtT(q.l)}`,{a:'middle',fs:13,w:700})+tx(452,335,`T = ${Math.round(q.T)} °C`,{a:'middle',fs:12,c:'var(--muted)'}); }
+      });
+      if (op.marcas && cams.length===1){ const p=P[0]; const tot=q=>1-q.A-0; let i1=-1,i2=-1; const k=modo==='arco'?idxArco(p,u):idxLog(p,u);
+        for (let i=0;i<=k;i++){ const tr=1-p.h[i].A; if (i1<0&&tr>=0.01) i1=i; if (i2<0&&tr>=0.99) i2=i; }
+        for (const [ii,lab] of [[i1,'inicio'],[i2,'fin']]) if (ii>=0){ const q=p.h[ii]; s+=`<circle cx="${f1(X(q.l))}" cy="${f1(Y(q.T))}" r="5.5" fill="none" stroke="var(--cur)" stroke-width="2.2"/>`+tx(X(q.l),Y(q.T)-10,`${lab} (${fmtT(q.l)})`,{a:'middle',fs:11,w:700,c:'var(--cur)'}); }
+      }
+      if (op.extraDyn) s+=op.extraDyn(a,P,u);
+      return s; }
+  };
+}
+
+// ================= figuras: TEMPLABILIDAD =================
+const AC=ACEROS, EU=AC.eu;
+const tcEU=tauCritica(EU);
+const FIGS={};
+const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+
+// --- datos de la cátedra (leídos de las láminas) ---
+const RATE=[[0,330],[1,315],[2,150],[3,85],[4,55],[5,40],[6,30],[8,18],[10,12],[12,9],[16,6],[20,4.5],[24,3.5],[32,2.5],[40,2.0]];
+function rate(J){ J=Math.max(0,Math.min(40,J)); for (let k=0;k<RATE.length-1;k++){ const [a,ra]=RATE[k],[b,rb]=RATE[k+1]; if (J<=b){ const u=(J-a)/(b-a); return Math.exp(Math.log(ra)+u*(Math.log(rb)-Math.log(ra))); } } return 2; }
+const tauJ=J=>675/rate(J);
+const JOM={
+ '4340':[[0,49.5],[2,49.3],[4,49],[6,48],[8,47],[10,46],[12,45],[14,44],[16,43],[18,42],[20,41],[22,40],[24,39],[26,38],[28,37],[30,36],[32,35.5]],
+ '9840':[[0,49.5],[2,49],[4,48],[6,46],[8,44],[10,42.5],[12,40],[14,38],[16,36],[18,34.5],[20,33.5],[22,32.5],[24,31.5],[26,31],[28,30.5],[30,30],[32,29.8]],
+ '4140':[[0,49.5],[2,48.5],[4,47],[6,44],[8,41],[10,38.5],[12,36],[14,33],[16,31],[18,29],[20,27],[22,25.5],[24,24],[26,23],[28,22.5],[30,22],[32,21.5]],
+ '5140':[[0,49.5],[2,48],[4,45],[6,41],[8,38],[10,35],[12,32],[14,29],[16,27],[18,25],[20,23],[22,21],[24,19.5],[25,18.5]],
+ '1040':[[0,50],[1,49],[2,44],[3,36],[4,31],[6,27],[8,25],[12,23],[16,22],[24,20],[32,18]],
+ '1070':[[0,62],[1,61],[2,55],[3,46],[4,40],[6,36],[8,34],[12,32],[16,31],[24,29],[32,27]],
+};
+function lin(tab,x){ if (x<=tab[0][0]) return tab[0][1]; for (let k=0;k<tab.length-1;k++){ const [a,ya]=tab[k],[b,yb]=tab[k+1]; if (x<=b) return ya+(yb-ya)*(x-a)/(b-a); } return NaN; }
+JOM['4320']=[]; for (let J=0;J<=32;J+=2) JOM['4320'].push([J,0.82*lin(JOM['4340'],J)-0.12*J]);
+const BANDA={sup:[[1,60],[4,60],[8,59.5],[12,58.5],[16,57.5],[20,57],[24,56.5],[28,56],[32,55.5]],inf:[[1,53],[4,53],[6,52.5],[8,51],[12,48.5],[16,46.5],[20,45],[24,43.5],[28,42],[32,40.5]]};
+const hJ=(id,J)=>lin(JOM[id],J);
+const COLJ={'4340':'var(--p1)','9840':'var(--p3)','4140':'var(--p4)','5140':'var(--p2)','1040':'var(--p2)','1070':'var(--p1)','4320':'var(--p3)'};
+const COMP={'4340':'Cr–Ni–Mo','9840':'Cr–Ni–Mo (menos)','4140':'Cr–Mo','5140':'Cr','1040':'al carbono','1070':'al carbono','4320':'Cr–Ni–Mo, 0,20 % C'};
+const HRC={PG:15,PF:35,BS:42,BI:55,M:66,A:20};
+function durezaEU(J,sh=0){ const ac={...EU,shift:sh}; const h=simular(ac,newton(EU.T0,tauJ(J))); const e=h[h.length-1]; return {H:Object.entries(HRC).reduce((s,[k,v])=>s+(e[k]||0)*v,0), e}; }
+const mm=J=>coma((J*1.5875).toFixed(1));
+
+// --- gráfico Jominy genérico ---
+function jchart(o={}){ const x0=o.x0??58, y0=o.y0??30, w=o.w??292, h=o.h??300, Hmin=o.Hmin??10, Hmax=o.Hmax??70, Jmax=o.Jmax??32;
+  const XJ=J=>x0+J/Jmax*w, YH=H=>y0+h-(H-Hmin)/(Hmax-Hmin)*h;
+  let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+  for (let H=Hmin;H<=Hmax;H+=10){ if (H>Hmin&&H<Hmax) s+=ln(x0,YH(H),x0+w,YH(H),'var(--grid)',0.7); s+=tx(x0-5,YH(H)+4,String(H),{a:'end',fs:11}); }
+  for (let J=0;J<=Jmax;J+=4){ if (J>0&&J<Jmax) s+=ln(XJ(J),y0,XJ(J),y0+h,'var(--grid)',0.7); s+=tx(XJ(J),y0+h+15,String(J),{a:'middle',fs:11}); }
+  s+=tx(16,y0+h/2,'Dureza (HRC)',{a:'middle',fs:12,w:600,rot:-90});
+  s+=tx(x0+w/2,y0+h+33,o.xlab||'Distancia al extremo templado (1/16 de pulgada)',{a:'middle',fs:12,w:600});
+  const curve=(tab,col,wd=2.6,da='',Jhasta=99)=>{ const pts=[]; const jm=Math.min(Jhasta,tab[tab.length-1][0]); for (let J=0;J<=jm+1e-9;J+=0.25){ const H=lin(tab,J); if (isFinite(H)) pts.push(`${f1(XJ(J))},${f1(YH(H))}`); }
+    return pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"${da?` stroke-dasharray="${da}"`:''}/>`:''; };
+  return {s,XJ,YH,curve,x0,y0,w,h};
+}
+
+// --- probeta horizontal (extremo templado a la izquierda) ---
+function probetaH(x0,y,Jmax,pxJ,o={}){ const L=Jmax*pxJ, D=o.D||36; let s='';
+  s+=`<rect x="${x0}" y="${y}" width="${f1(L)}" height="${D}" fill="${o.fill||'#9aa3ad'}" stroke="var(--axis)" stroke-width="1.2"/>`;
+  if (o.plano) s+=`<rect x="${x0}" y="${y+D/2-6}" width="${f1(L)}" height="12" fill="#c9d0d7" stroke="#8a939c" stroke-width="0.6"/>`;
+  if (o.corte) s+=`<path d="M${f1(x0+L)} ${y-3} l6 ${D/3} l-6 ${D/3} l6 ${D/3+3}" fill="none" stroke="var(--panel)" stroke-width="6"/>`;
+  if (o.agua){ for (let k=0;k<5;k++) s+=`<path d="M${x0-26} ${y+6+k*6} q8 -3 16 0" fill="none" stroke="#5ea2ff" stroke-width="2"/>`; s+=tx(x0-30,y+D+16,'agua',{fs:11,c:'#5ea2ff',w:700}); }
+  return s; }
+
+function glow(T){ if (T<450) return '#7c8794'; const u=Math.min(1,(T-450)/400); const r=Math.round(150+105*u), g=Math.round(60+130*u*u), b=Math.round(40*u); return `rgb(${r},${g},${b})`; }
+
+// ===== 1. intro: dos secciones que se templan =====
+FIGS.intro=(function(){ const D=6, R=92, N=26, cs=[[150,170,1],[390,170,0.42]];
+  return { fin:D,
+    base:()=>tx(150,46,'Acero A',{a:'middle',fs:14,w:700})+tx(390,46,'Acero B',{a:'middle',fs:14,w:700})+tx(270,22,'Dos barras de Ø 50 mm, templadas en el mismo baño de agua',{a:'middle',fs:12,c:'var(--muted)'}),
+    dyn:(a)=>{ let s=''; const tf=Math.min(1,a/4.2);
+      cs.forEach(([cx,cy,frac],i)=>{ s+=`<circle cx="${cx}" cy="${cy}" r="${R+7}" fill="none" stroke="#7fb8e6" stroke-width="7" opacity="${a<4.5?0.7:0.25}"/>`;
+        for (let k=0;k<N;k++){ const r=R*(1-k/N), dep=k/N, pasado=tf>=dep; let col;
+          if (!pasado) col=glow(850-200*tf); else col = (1-r/R)<=frac+1e-9 ? '#3d4652' : '#d8c49a';
+          s+=`<circle cx="${cx}" cy="${cy}" r="${f1(r)}" fill="${col}"/>`; }
+        if (a>=D){ const t1=i===0?'Toda la sección es martensita':'Solo la periferia es martensita', t2=i===0?'dura hasta el núcleo':'el núcleo queda blando (perlita)';
+          s+=tx(cx,300,t1,{a:'middle',fs:12.5,w:700})+tx(cx,317,t2,{a:'middle',fs:12,c:'var(--muted)'}); } });
+      s+=`<rect x="96" y="338" width="12" height="12" fill="#3d4652"/>`+tx(112,348,'martensita (dura)',{fs:11.5})+`<rect x="236" y="338" width="12" height="12" fill="#d8c49a"/>`+tx(252,348,'perlita / ferrita (blanda)',{fs:11.5});
+      return s; } }; })();
+
+// ===== 2. superficie y núcleo sobre la TTT =====
+FIGS.sup_nucleo=animCam(EU,[{cam:newton(800,0.8),lab:'Superficie'},{cam:newton(800,15),lab:'Núcleo'}],{D:9,cols:['var(--p1)','var(--p2)'],t:{np:true}});
+
+// ===== 3. definición: perfiles de dureza =====
+FIGS.definicion={ base:()=>{ let s=''; const R=62, cs=[[150,96,'Alta templabilidad',r=>50],[390,96,'Baja templabilidad',r=>25+25*Math.pow(r,3)]];
+  cs.forEach(([cx,cy,n,f])=>{ for (let k=0;k<30;k++){ const r=1-k/30, H=f(r); const g=Math.round(60+150*(50-H)/25); s+=`<circle cx="${cx}" cy="${cy}" r="${f1(R*r)}" fill="rgb(${g},${g+8},${g+18})"/>`; }
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--axis)" stroke-width="1.5"/>`+tx(cx,cy-R-10,n,{a:'middle',fs:13,w:700});
+    s+=ln(cx-R,cy,cx+R,cy,'var(--p4)',1.4,'4 3');
+    const x0=cx-95, y0=190, w=190, h=120, YH=H=>y0+h-(H-15)/40*h;
+    s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="var(--axis)"/>`;
+    for (const H of [20,30,40,50]) s+=ln(x0,YH(H),x0+w,YH(H),'var(--grid)',0.6)+tx(x0-4,YH(H)+4,String(H),{a:'end',fs:10.5});
+    const pts=[]; for (let u=-1;u<=1.0001;u+=0.05) pts.push(`${f1(x0+(u+1)/2*w)},${f1(YH(f(Math.abs(u))))}`);
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--p4)" stroke-width="2.6"/>`;
+    s+=tx(x0,y0+h+15,'borde',{fs:10.5})+tx(x0+w/2,y0+h+15,'centro',{a:'middle',fs:10.5})+tx(x0+w,y0+h+15,'borde',{a:'end',fs:10.5}); });
+  s+=tx(20,250,'HRC',{fs:11,w:700,rot:-90});
+  s+=tx(270,372,'Dureza a lo largo de un diámetro (línea punteada naranja)',{a:'middle',fs:12,c:'var(--muted)'});
+  return s; } };
+
+// ===== 4. dureza máxima vs templabilidad =====
+FIGS.dmax={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s;
+  for (const id of ['4340','4140','5140']) s+=C.curve(JOM[id],COLJ[id]);
+  s+=`<g class="hl"><circle cx="${C.XJ(0)}" cy="${C.YH(49.5)}" r="6" fill="var(--fg)"/>`+tx(C.XJ(0)+10,C.YH(49.5)-12,'misma dureza máxima: mismo % C (0,40)',{fs:11.5,w:700,h:true})+`</g>`;
+  s+=tx(C.XJ(32)+6,C.YH(35.5)+4,'4340',{fs:11.5,w:700,c:COLJ['4340']})+tx(C.XJ(32)+6,C.YH(21.5)+4,'4140',{fs:11.5,w:700,c:COLJ['4140']})+tx(C.XJ(25)+6,C.YH(18.5)+4,'5140',{fs:11.5,w:700,c:COLJ['5140']});
+  s+=tx(452,80,'Dureza máxima',{a:'middle',fs:13,w:700})+tx(452,98,'= el punto de partida',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,114,'depende solo del % C',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(452,180,'Templabilidad',{a:'middle',fs:13,w:700})+tx(452,198,'= cuánto se sostiene',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,214,'esa dureza hacia adentro',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,230,'depende de los aleantes',{a:'middle',fs:12,c:'var(--muted)'});
+  return s; } };
+
+// ===== 5. por qué no alcanzan las TTT =====
+FIGS.porque={ base:()=>{ let s=ejesTTT(); const cols=['var(--p2)','var(--p4)','var(--p3)','var(--p1)','#8e5bd6'];
+  [0,0.5,1,1.5,2].forEach((sh,k)=>{ s+=`<path d="${curva(S,228,726.99,sh)}" fill="none" stroke="${cols[k]}" stroke-width="1.8" opacity="0.8"/>`; });
+  s+=ln(X(-1),Y(727),X(5),Y(727),'var(--a1)',1.4,'3 3');
+  s+=tx(452,110,'Cada composición',{a:'middle',fs:13,w:700})+tx(452,128,'tiene su propia TTT',{a:'middle',fs:13,w:700});
+  s+=tx(452,170,'1040, 1050, 4140,',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,186,'4340, 5140, 8620…',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,202,'y variantes de cada una',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(452,262,'Solución:',{a:'middle',fs:13,w:700})+tx(452,280,'un ensayo único,',{a:'middle',fs:12.5})+tx(452,296,'el ensayo Jominy',{a:'middle',fs:12.5,w:700,c:'var(--defb)'});
+  return s; } };
+
+// ===== 6. la probeta =====
+FIGS.probeta={ base:()=>{ const k=2.5, cx=170, top=60, L=100*k, Dp=25*k, Dc=32*k, hc=3*k; let s='';
+  s+=`<rect x="${cx-Dc/2}" y="${top}" width="${Dc}" height="${hc}" fill="#9aa3ad" stroke="var(--axis)"/>`;
+  s+=`<rect x="${cx-Dp/2}" y="${top+hc}" width="${Dp}" height="${L-hc}" fill="#9aa3ad" stroke="var(--axis)"/>`;
+  s+=ln(cx+Dc/2+30,top,cx+Dc/2+30,top+L,'var(--fg)',1)+ln(cx+Dc/2+24,top,cx+Dc/2+36,top,'var(--fg)',1)+ln(cx+Dc/2+24,top+L,cx+Dc/2+36,top+L,'var(--fg)',1)+tx(cx+Dc/2+38,top+L/2+4,'100 mm',{fs:13,w:700});
+  s+=ln(cx-Dp/2,top+L+18,cx+Dp/2,top+L+18,'var(--fg)',1)+tx(cx,top+L+34,'Ø 25 mm',{a:'middle',fs:13,w:700});
+  s+=tx(cx-Dc/2-8,top+8,'Ø 32 × 3 mm',{a:'end',fs:12,w:700})+tx(cx-Dc/2-8,top+24,'(cabeza para colgarla)',{a:'end',fs:11,c:'var(--muted)'});
+  s+=tx(cx-Dp/2-8,top+L-4,'extremo que',{a:'end',fs:11.5,c:'#5ea2ff',w:700})+tx(cx-Dp/2-8,top+L+10,'se templa',{a:'end',fs:11.5,c:'#5ea2ff',w:700});
+  s+=tx(420,90,'Probeta Jominy',{a:'middle',fs:14,w:700})+tx(420,112,'cilíndrica, normalizada',{a:'middle',fs:12,c:'var(--muted)'})+tx(420,150,'Norma IRAM-IAS U500-123',{a:'middle',fs:12.5,w:700});
+  s+=tx(420,200,'Todos los aceros se ensayan',{a:'middle',fs:12})+tx(420,216,'con la misma probeta y el',{a:'middle',fs:12})+tx(420,232,'mismo enfriamiento: así las',{a:'middle',fs:12})+tx(420,248,'curvas se pueden comparar',{a:'middle',fs:12});
+  return s; } };
+
+// ===== 7. horno =====
+FIGS.horno={ fin:4.5,
+  base:()=>{ let s=`<rect x="70" y="70" width="230" height="250" rx="12" fill="#8a4b3a" opacity="0.9"/><rect x="88" y="88" width="194" height="214" rx="6" fill="#3a2a26"/>`;
+    s+=tx(185,56,'Horno',{a:'middle',fs:14,w:700});
+    s+=tx(420,120,'1. Austenización',{a:'middle',fs:14,w:700})+tx(420,142,'se calienta hasta que',{a:'middle',fs:12,c:'var(--muted)'})+tx(420,158,'toda la probeta es austenita',{a:'middle',fs:12,c:'var(--muted)'});
+    s+=tx(420,200,'(≈ 850 °C para 0,40 % C;',{a:'middle',fs:12,c:'var(--muted)'})+tx(420,216,'por encima de A₃)'.replace('A₃',`A${sub('3')}`),{a:'middle',fs:12,c:'var(--muted)'});
+    return s; },
+  dyn:(a)=>{ const T=25+825*ease(a/4); let s=`<rect x="160" y="105" width="50" height="180" rx="3" fill="${glow(T)}" stroke="#222"/><rect x="152" y="100" width="66" height="8" fill="${glow(T)}" stroke="#222"/>`;
+    s+=tx(185,340,`T = ${Math.round(T)} °C`,{a:'middle',fs:14,w:700});
+    if (a>=4.5) s+=tx(420,270,'Se la saca y se la lleva',{a:'middle',fs:12.5,w:700})+tx(420,288,'rápido al dispositivo',{a:'middle',fs:12.5,w:700});
+    return s; } };
+
+// ===== 8. el chorro de agua =====
+FIGS.chorro=(function(){ const D=11, k=2.4, cx=120, top=46, L=100*k, Dp=25*k;
+  const treal=a=>a<0.6?0:Math.pow(10,-1+3.8*(a-0.6)/(D-0.6));
+  const TJ=(J,t)=>25+825*Math.exp(-t/tauJ(J));
+  const puntos=[[1,'var(--p1)'],[8,'var(--p4)'],[32,'var(--p2)']];
+  const GX=l=>300+(l+1)/3.8*220, GY=T=>330-T*0.3;
+  return { fin:D,
+    base:()=>{ let s=`<rect x="${cx-40}" y="${top-10}" width="80" height="8" fill="#5f6b7a"/>`;
+      s+=`<path d="M${cx} ${top+L+40} l0 30" stroke="#5f6b7a" stroke-width="10"/>`;
+      s+=tx(cx,top+L+86,'chorro de agua',{a:'middle',fs:11,c:'#5ea2ff',w:700});
+      s+=`<rect x="300" y="${GY(900)}" width="220" height="${GY(0)-GY(900)}" fill="none" stroke="var(--axis)"/>`;
+      for (const T of [200,400,600,800]) s+=ln(300,GY(T),520,GY(T),'var(--grid)',0.6)+tx(296,GY(T)+4,String(T),{a:'end',fs:10.5});
+      ['0,1','1','10','100'].forEach((t,j)=>{ s+=tx(GX(j-1),GY(0)+14,t,{a:'middle',fs:10.5}); });
+      s+=tx(410,GY(0)+30,'tiempo (s), escala log',{a:'middle',fs:11,w:600})+tx(410,GY(900)-8,'Temperatura de 3 puntos (°C)',{a:'middle',fs:12,w:700});
+      return s; },
+    dyn:(a)=>{ const t=treal(a); let s='';
+      s+=`<rect x="${cx-Dp/2-12}" y="${top-2}" width="${Dp+24}" height="${3*k}" fill="${glow(TJ(63,t))}" stroke="#222" stroke-width="0.8"/>`;
+      const nz=50; for (let j=0;j<nz;j++){ const z0=j/nz*100, z1=(j+1)/nz*100, J=((z0+z1)/2)/1.5875; const y1=top+L-z1*k, h=(z1-z0)*k+0.5;
+        s+=`<rect x="${cx-Dp/2}" y="${f1(y1)}" width="${Dp}" height="${f1(h)}" fill="${glow(TJ(J,t))}"/>`; }
+      s+=`<rect x="${cx-Dp/2}" y="${top+3*k}" width="${Dp}" height="${L-3*k}" fill="none" stroke="#222"/>`;
+      if (a>0.6) for (let j=0;j<9;j++){ const ph=(a*3+j*0.37)%1, x=cx+(j-4)*6+(j%2?3:-3)*ph, y=top+L+40-ph*40; s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="2.2" fill="#5ea2ff"/>`; }
+      puntos.forEach(([J,col])=>{ const y=top+L-J*1.5875*k; s+=`<circle cx="${cx+Dp/2+8}" cy="${f1(y)}" r="5" fill="${col}"/>`+tx(cx+Dp/2+16,y+4,`${J}/16″: ${Math.round(TJ(J,t))} °C`,{fs:11.5,w:700,c:col,h:true});
+        const pts=[]; for (let l=-1;l<=Math.log10(Math.max(t,0.1))+1e-9;l+=0.05){ pts.push(`${f1(GX(l))},${f1(GY(TJ(J,Math.pow(10,l))))}`); }
+        if (pts.length>1) s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.4"/>`; });
+      s+=tx(300,20,`t = ${t<10?coma(t.toFixed(1)):Math.round(t)} s`,{fs:13,w:700});
+      return s; } }; })();
+
+// ===== 9. velocidad de enfriamiento vs distancia =====
+FIGS.velocidad={ base:()=>{ const x0=70, w=430, y0=150, h=190, Jm=40, XJ=J=>x0+J/Jm*w, YR=r=>y0+h-r/350*h; let s='';
+  s+=probetaH(x0,60,Jm,w/Jm,{D:34,corte:true,agua:true});
+  for (const [J,len] of [[2,40],[8,30],[20,22]]) s+=`<path d="M${f1(XJ(J)+len)} 77 L${f1(XJ(J))} 77" stroke="var(--p2)" stroke-width="2.2"/><path d="M${f1(XJ(J)+6)} 72 L${f1(XJ(J))} 77 L${f1(XJ(J)+6)} 82" fill="none" stroke="var(--p2)" stroke-width="2.2"/>`;
+  s+=tx(XJ(28),54,'el calor viaja hacia el extremo mojado',{a:'middle',fs:11.5,w:700,c:'var(--p2)'});
+  s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="var(--axis)"/>`;
+  for (const r of [50,100,150,200,250,300,350]) s+=ln(x0,YR(r),x0+w,YR(r),'var(--grid)',0.6)+tx(x0-5,YR(r)+4,String(r),{a:'end',fs:10.5});
+  ['0','1/2','1','1 1/2','2','2 1/2'].forEach((t,j)=>{ s+=tx(XJ(j*8),y0+h+15,t,{a:'middle',fs:11}); });
+  s+=tx(x0+w/2,y0+h+32,'Distancia al extremo templado (pulgadas)',{a:'middle',fs:12,w:600})+tx(18,y0+h/2,'°C/s',{a:'middle',fs:12,w:600,rot:-90});
+  const pts=[]; for (let J=1;J<=40;J+=0.25) pts.push(`${f1(XJ(J))},${f1(YR(rate(J)))}`);
+  s+=`<g class="hl"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--p1)" stroke-width="2.8"/></g>`;
+  s+=tx(XJ(4)+8,YR(rate(1))+4,'≈ 300 °C/s junto al agua',{fs:11.5,w:700,c:'var(--p1)',h:true})+tx(XJ(18),YR(40),'menos de 10 °C/s a 1 pulgada',{fs:11.5,w:700,c:'var(--p1)',h:true});
+  return s; } };
+
+// ===== 10. cada punto, una curva en la TTT =====
+const Jpts=[1,3,6,32];
+FIGS.ttt_jominy=animCam(EU,Jpts.map(J=>({cam:newton(800,tauJ(J)),lab:`Punto a ${J}/16″`})),{D:9,cols:['var(--p1)','var(--p3)','var(--p4)','var(--p2)'],t:{np:true}});
+
+// ===== 11. microestructura a lo largo de la probeta =====
+FIGS.micro_probeta={ base:()=>{ const x0=40, pxJ=14, cols=['var(--p1)','var(--p3)','var(--p4)','var(--p2)'], cxs=[78,206,334,462]; let s=probetaH(x0,50,33,pxJ,{D:34,agua:true,corte:true});
+  Jpts.forEach((J,i)=>{ const {H,e}=durezaEU(J); const x=x0+J*pxJ, cx=cxs[i];
+    s+=`<circle cx="${x}" cy="67" r="5" fill="${cols[i]}" stroke="var(--panel)" stroke-width="1.5"/>`+`<path d="M${x} 74 L${cx} 150" stroke="${cols[i]}" stroke-width="1.4" fill="none"/>`;
+    s+=micro(e,EU,cx,205,52,'')+tx(cx,140,`${J}/16″ (${mm(J)} mm)`,{a:'middle',fs:11.5,w:700,c:cols[i]});
+    const t=cap(resumenTxt(e,EU,0.05)); const parts=t.split(' + ');
+    parts.forEach((p,j)=>s+=tx(cx,276+j*14,p+(j<parts.length-1?' +':''),{a:'middle',fs:11}));
+    s+=tx(cx,276+parts.length*14+4,`≈ ${Math.round(H)} HRC`,{a:'middle',fs:12,w:700}); });
+  s+=tx(270,376,'Acero eutectoide al carbono (modelo esquemático)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== 12. medir la dureza =====
+const posMed=[]; for (let J=1;J<=16;J++) posMed.push(J); for (let J=18;J<=24;J+=2) posMed.push(J);
+FIGS.medir=(function(){ const D=10, x0=58, pxJ=10.5, C=jchart({x0:58,y0:150,w:336,h:180,Hmin:10,Hmax:60});
+  return { fin:D,
+    base:()=>probetaH(x0,48,34,pxJ,{D:40,plano:true,corte:true})+tx(x0+170,40,'cara rectificada (0,45 mm de profundidad)',{a:'middle',fs:11.5,c:'var(--muted)'})+C.s+tx(470,175,'IRAM 5140',{a:'middle',fs:13,w:700,c:COLJ['5140']}),
+    dyn:(a)=>{ let s=''; const n=Math.min(posMed.length,Math.floor(a/(8.5/posMed.length))); const cur=posMed[Math.min(n,posMed.length-1)];
+      for (let k=0;k<n;k++){ const J=posMed[k]; s+=`<circle cx="${f1(x0+J*pxJ)}" cy="68" r="2" fill="#333"/>`+`<circle cx="${f1(C.XJ(J))}" cy="${f1(C.YH(hJ('5140',J)))}" r="3.8" fill="${COLJ['5140']}"/>`; }
+      if (a<8.6){ const xi=x0+cur*pxJ; s+=`<path d="M${f1(xi)} 66 l-7 -16 l14 0 z" fill="#e8890c" stroke="#333" stroke-width="0.8"/>`; }
+      if (n>0){ const J=posMed[n-1]; s+=tx(470,220,`${J}/16″ → ${Math.round(hJ('5140',J))} HRC`,{a:'middle',fs:13,w:700})+tx(470,240,`(${mm(J)} mm del extremo)`,{a:'middle',fs:11.5,c:'var(--muted)'}); }
+      if (a>=D) s+=C.curve(JOM['5140'],COLJ['5140'],2.2,'4 3');
+      return s; } }; })();
+
+// ===== 13. la curva Jominy =====
+FIGS.curva={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s+C.curve(JOM['5140'],COLJ['5140'],3);
+  s+=`<g class="hl"><circle cx="${C.XJ(0)}" cy="${C.YH(49.5)}" r="5.5" fill="${COLJ['5140']}"/></g>`;
+  s+=tx(C.XJ(1),C.YH(53),'extremo templado: martensita',{fs:11.5,w:700,h:true})+tx(C.XJ(1),C.YH(53)+14,'(dureza máxima)',{fs:11,c:'var(--muted)',h:true});
+  s+=tx(C.XJ(12),C.YH(36)-6,'aparecen bainita y perlita',{fs:11.5,w:700,h:true})+tx(C.XJ(12),C.YH(36)+8,'→ baja la dureza',{fs:11,c:'var(--muted)',h:true});
+  s+=tx(C.XJ(16),C.YH(18),'lejos: ferrita + perlita',{fs:11.5,w:700,h:true});
+  s+=tx(452,90,'Curva Jominy',{a:'middle',fs:14,w:700})+tx(452,110,'IRAM 5140',{a:'middle',fs:13,w:700,c:COLJ['5140']});
+  s+=tx(452,170,'eje y: dureza HRC',{a:'middle',fs:12})+tx(452,188,'eje x: distancia al',{a:'middle',fs:12})+tx(452,204,'extremo templado',{a:'middle',fs:12});
+  return s; } };
+
+// ===== 14. unidades =====
+FIGS.unidades={ base:()=>{ const x0=50, pxJ=13.5; let s=probetaH(x0,60,33,pxJ,{D:34,corte:true,agua:true});
+  for (let J=0;J<=32;J++){ const x=x0+J*pxJ, big=J%4===0; s+=ln(x,96,x,big?112:104,'var(--fg)',big?1.4:0.8); if (big) s+=tx(x,126,String(J),{a:'middle',fs:11}); }
+  s+=tx(x0+16*pxJ,146,'dieciseisavos de pulgada (1/16″)',{a:'middle',fs:12,w:600});
+  const filas=[['1/16″','1,59 mm'],['4/16″ = 1/4″','6,35 mm'],['8/16″ = 1/2″','12,7 mm'],['10/16″','15,9 mm'],['16/16″ = 1″','25,4 mm'],['32/16″ = 2″','50,8 mm']];
+  s+=tx(270,186,'Equivalencias',{a:'middle',fs:13,w:700}); filas.forEach(([a,b],j)=>{ s+=tx(180,214+j*24,a,{fs:13,w:700})+tx(370,214+j*24,b,{a:'end',fs:13,c:'var(--muted)'}); });
+  return s; } };
+
+// ===== 15. cuatro aceros con 0,40 % C =====
+FIGS.cuatro=(function(){ const D=6, ids=['4340','9840','4140','5140'];
+  return { fin:D,
+    base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s; s+=tx(452,46,'Todos con 0,40 % C',{a:'middle',fs:13,w:700});
+      ids.forEach((id,j)=>{ s+=`<rect x="378" y="${74+j*44}" width="14" height="4" fill="${COLJ[id]}"/>`+tx(398,80+j*44,'IRAM '+id,{fs:13,w:700})+tx(398,96+j*44,COMP[id],{fs:11.5,c:'var(--muted)'}); });
+      s+=tx(452,280,'más aleantes →',{a:'middle',fs:12})+tx(452,296,'curva más plana',{a:'middle',fs:12,w:700}); return s; },
+    dyn:(a)=>{ const C=jchart({Hmin:10,Hmax:60}); const J=32*ease(a/5); return ids.map(id=>C.curve(JOM[id],COLJ[id],2.6,'',J)).join(''); } }; })();
+
+// ===== 16. aleantes: misma velocidad, distinto resultado =====
+FIGS.aleantes_ttt=(function(){ const D=7, sh=1.3, J=6, cam=newton(800,tauJ(J)), acA={...EU,shift:sh};
+  const r0=simular(EU,cam), r1=simular(acA,cam), e0=r0[r0.length-1], e1=r1[r1.length-1];
+  return { fin:D,
+    base:()=>{ let s=ttt(EU,{faint:true,np:false,ms:true});
+      s+=`<path d="${curva(S,228,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.4"/><path d="${curva(F,222,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.4"/>`;
+      s+=tx(X(0.2),Y(470),'al carbono',{fs:11.5,w:700,c:'var(--muted)',h:true})+tx(X(1.7),Y(470),'aleado',{fs:11.5,w:700,c:'var(--cur)',h:true});
+      s+=tx(452,56,`Punto a ${J}/16″ de la probeta`,{a:'middle',fs:12.5,w:700})+tx(452,72,`(≈ ${Math.round(rate(J))} °C/s, igual en los dos)`,{a:'middle',fs:11.5,c:'var(--muted)'});
+      return s; },
+    dyn:(a)=>{ const u=Math.min(1,a/5); const lmax=-1+6*u; const pts=cam.filter(p=>p[0]<=lmax+1e-9).map(p=>`${f1(X(p[0]))},${f1(Y(p[1]))}`); let s=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--p1)" stroke-width="2.6"/>`;
+      if (a>=5.2){ s+=micro(e0,EU,410,160,40,'')+tx(410,215,'Al carbono:',{a:'middle',fs:12,w:700})+tx(410,231,'perlita fina',{a:'middle',fs:12})+tx(410,247,`≈ ${Math.round(Object.entries(HRC).reduce((q,[k,v])=>q+(e0[k]||0)*v,0))} HRC`,{a:'middle',fs:12,w:700});
+        s+=micro(e1,EU,500,160,40,'')+tx(500,215,'Aleado:',{a:'middle',fs:12,w:700})+tx(500,231,'martensita',{a:'middle',fs:12})+tx(500,247,`≈ ${Math.round(Object.entries(HRC).reduce((q,[k,v])=>q+(e1[k]||0)*v,0))} HRC`,{a:'middle',fs:12,w:700}); }
+      return s; } }; })();
+
+// ===== 17. carbono: 4340 vs 4320 =====
+FIGS.carbono={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s+C.curve(JOM['4340'],COLJ['4340'],3)+C.curve(JOM['4320'],COLJ['4320'],3,'6 4');
+  s+=tx(C.XJ(32)+6,C.YH(35.5)+4,'4340',{fs:12,w:700,c:COLJ['4340']})+tx(C.XJ(32)+6,C.YH(JOM['4320'][JOM['4320'].length-1][1])+4,'4320',{fs:12,w:700,c:COLJ['4320']});
+  s+=`<g class="hl">${ln(C.XJ(0)+4,C.YH(49.5),C.XJ(0)+4,C.YH(40.6),'var(--fg)',2)}</g>`+tx(C.XJ(0)+10,C.YH(45)+4,'menos C → menos dureza máxima',{fs:11.5,w:700,h:true});
+  s+=tx(452,80,'Mismos aleantes',{a:'middle',fs:13,w:700})+tx(452,98,'(Cr–Ni–Mo)',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,140,'4340: 0,40 % C',{a:'middle',fs:12.5,w:700,c:COLJ['4340']})+tx(452,158,'4320: 0,20 % C',{a:'middle',fs:12.5,w:700,c:COLJ['4320']});
+  s+=tx(452,210,'La 4320 arranca más',{a:'middle',fs:12})+tx(452,226,'abajo, pero sigue',{a:'middle',fs:12})+tx(452,242,'siendo bastante plana',{a:'middle',fs:12})+tx(452,290,'(4320 esquemática)',{a:'middle',fs:11,c:'var(--muted)'});
+  return s; } };
+
+// ===== 18. parcial noche: 1040 vs 1070 =====
+FIGS.p_noche={ base:()=>{ const C=jchart({Hmin:10,Hmax:70}); let s=C.s+C.curve(JOM['1070'],COLJ['1070'],3)+C.curve(JOM['1040'],COLJ['1040'],3);
+  s+=tx(C.XJ(32)+6,C.YH(27)+4,'1070',{fs:12,w:700,c:COLJ['1070']})+tx(C.XJ(32)+6,C.YH(18)+4,'1040',{fs:12,w:700,c:COLJ['1040']});
+  s+=tx(C.XJ(2),C.YH(64),'1070: más C → más dureza máxima',{fs:11.5,w:700,h:true});
+  s+=tx(C.XJ(7),C.YH(46),'las dos caen enseguida:',{fs:11.5,w:700,h:true})+tx(C.XJ(7),C.YH(46)+14,'al carbono → baja templabilidad',{fs:11,c:'var(--muted)',h:true});
+  s+=tx(452,80,'IRAM 1040',{a:'middle',fs:13,w:700,c:COLJ['1040']})+tx(452,96,'0,40 % C, sin aleantes',{a:'middle',fs:11.5,c:'var(--muted)'})+tx(452,130,'IRAM 1070',{a:'middle',fs:13,w:700,c:COLJ['1070']})+tx(452,146,'0,70 % C, sin aleantes',{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=tx(452,290,'(curvas esquemáticas)',{a:'middle',fs:11,c:'var(--muted)'});
+  return s; } };
+
+// ===== 19. parcial modelo: 4340, 5140 y 4320 =====
+FIGS.p_modelo={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s+C.curve(JOM['4340'],COLJ['4340'],3)+C.curve(JOM['5140'],COLJ['5140'],3)+C.curve(JOM['4320'],COLJ['4320'],2.4,'6 4');
+  s+=tx(C.XJ(32)+6,C.YH(35.5)+4,'4340',{fs:12,w:700,c:COLJ['4340']})+tx(C.XJ(25)+6,C.YH(18.5)+4,'5140',{fs:12,w:700,c:COLJ['5140']})+tx(C.XJ(32)+6,C.YH(JOM['4320'][JOM['4320'].length-1][1])+4,'4320',{fs:12,w:700,c:COLJ['4320']});
+  s+=tx(452,70,'Desde las TTT:',{a:'middle',fs:13,w:700})+tx(452,90,'4340 (Cr–Ni–Mo): curvas',{a:'middle',fs:12})+tx(452,106,'muy corridas a la derecha',{a:'middle',fs:12})+tx(452,130,'5140 (Cr): menos corridas',{a:'middle',fs:12});
+  s+=tx(462,180,'Igual: misma',{a:'middle',fs:12,w:700})+tx(462,196,'dureza inicial',{a:'middle',fs:12,w:700})+tx(462,212,'(0,40 % C)',{a:'middle',fs:12,c:'var(--muted)'})+tx(462,246,'Distinto: la 5140',{a:'middle',fs:12,w:700})+tx(462,262,'cae mucho antes',{a:'middle',fs:12,w:700});
+  return s; } };
+
+// ===== 20. tamaño de grano =====
+function voronoiN(N,seed,R){ const r=rng(seed); let seeds=[]; while (seeds.length<N){ const x=(r()*2-1)*R, y=(r()*2-1)*R; if (x*x+y*y<R*R*0.92) seeds.push([x,y]); }
+  const circ=[]; for (let k=0;k<60;k++){ const a=k/60*2*Math.PI; circ.push([R*1.1*Math.cos(a),R*1.1*Math.sin(a)]); }
+  const clipP=(poly,a,b,c)=>{ const out=[]; for (let k=0;k<poly.length;k++){ const P=poly[k],Q=poly[(k+1)%poly.length]; const fp=a*P[0]+b*P[1]-c, fq=a*Q[0]+b*Q[1]-c; if (fp<=0) out.push(P); if ((fp<0&&fq>0)||(fp>0&&fq<0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); } } return out; };
+  return seeds.map((s0,k)=>{ let p=circ; seeds.forEach((t,j)=>{ if (k===j) return; p=clipP(p,t[0]-s0[0],t[1]-s0[1],(t[0]*t[0]+t[1]*t[1]-s0[0]*s0[0]-s0[1]*s0[1])/2); }); return p; }); }
+FIGS.grano={ base:()=>{ let s=''; const R=92; [[150,160,6,'Grano grueso'],[390,160,30,'Grano fino']].forEach(([cx,cy,N,n],i)=>{
+    const polys=voronoiN(N,9+i,R); s+=`<defs><clipPath id="cg${i}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><g clip-path="url(#cg${i})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--aus)"/>`;
+    const r=rng(30+i); polys.forEach(p=>{ s+=`<polygon points="${p.map(v=>`${f1(cx+v[0])},${f1(cy+v[1])}`).join(' ')}" fill="none" stroke="#5f6b7a" stroke-width="1.6"/>`;
+      for (let k=0;k<p.length;k++){ const A=p[k],B=p[(k+1)%p.length]; const L=Math.hypot(B[0]-A[0],B[1]-A[1]); for (let d=10;d<L;d+=22){ const u=d/L; s+=`<circle cx="${f1(cx+A[0]+(B[0]-A[0])*u)}" cy="${f1(cy+A[1]+(B[1]-A[1])*u)}" r="2.6" fill="var(--p2)"/>`; } } });
+    s+=`</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--axis)" stroke-width="2"/>`+tx(cx,cy-R-10,n,{a:'middle',fs:13.5,w:700}); });
+  s+=tx(150,286,'pocos bordes → pocos lugares',{a:'middle',fs:12})+tx(150,302,'donde nace la perlita',{a:'middle',fs:12})+tx(150,322,'→ más templabilidad',{a:'middle',fs:12.5,w:700});
+  s+=tx(390,286,'muchos bordes → la perlita',{a:'middle',fs:12})+tx(390,302,'arranca enseguida',{a:'middle',fs:12})+tx(390,322,'→ menos templabilidad',{a:'middle',fs:12.5,w:700});
+  s+=`<circle cx="190" cy="360" r="3" fill="var(--p2)"/>`+tx(198,364,'lugares donde nuclea la perlita (bordes de grano)',{fs:11.5});
+  return s; } };
+
+// ===== 21. banda de templabilidad =====
+FIGS.banda={ base:()=>{ const C=jchart({Hmin:20,Hmax:65,Jmax:32}); let s=C.s;
+  const up=[], dn=[]; for (let J=1;J<=32;J+=0.5){ up.push(`${f1(C.XJ(J))},${f1(C.YH(lin(BANDA.sup,J)))}`); dn.unshift(`${f1(C.XJ(J))},${f1(C.YH(lin(BANDA.inf,J)))}`); }
+  s+=`<g class="hl"><polygon points="${up.concat(dn).join(' ')}" fill="var(--p1)" opacity="0.18"/></g>`;
+  s+=C.curve(BANDA.sup,'var(--p1)',2.4)+C.curve(BANDA.inf,'var(--p1)',2.4);
+  s+=tx(C.XJ(18),C.YH(59.5),'límite superior',{fs:11.5,w:700,c:'var(--p1)',h:true})+tx(C.XJ(4),C.YH(46),'límite inferior',{fs:11.5,w:700,c:'var(--p1)',h:true});
+  s+=tx(452,80,'IRAM 4340H',{a:'middle',fs:14,w:700})+tx(452,100,'(lámina de la cátedra)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=tx(452,150,'Cualquier colada que',{a:'middle',fs:12})+tx(452,166,'cumpla la norma da una',{a:'middle',fs:12})+tx(452,182,'curva Jominy adentro',{a:'middle',fs:12})+tx(452,198,'de la banda',{a:'middle',fs:12,w:700});
+  return s; } };
+
+// ===== 22. caso de aplicación =====
+FIGS.caso=(function(){ const D=11, ids=['4340','9840','4140','5140'];
+  return { fin:D,
+    base:()=>{ const C=jchart({Hmin:10,Hmax:60}); return C.s+ids.map(id=>C.curve(JOM[id],COLJ[id],2.4)).join('')+tx(C.XJ(32)+6,C.YH(35.5)+4,'4340',{fs:11,w:700,c:COLJ['4340']})+tx(C.XJ(32)+6,C.YH(29.8)+4,'9840',{fs:11,w:700,c:COLJ['9840']})+tx(C.XJ(32)+6,C.YH(21.5)+4,'4140',{fs:11,w:700,c:COLJ['4140']})+tx(C.XJ(25)+6,C.YH(18.5)+4,'5140',{fs:11,w:700,c:COLJ['5140']}); },
+    dyn:(a)=>{ const C=jchart({Hmin:10,Hmax:60}); let s=''; const J0=10;
+      const u1=ease(a/2.2); if (a>0) s+=ln(C.XJ(0),C.YH(35),C.XJ(0)+u1*(C.XJ(J0)-C.XJ(0)),C.YH(35),'var(--fg)',1.8,'5 3');
+      if (a>0.4) s+=tx(C.XJ(0)+4,C.YH(35)+15,'5140 en aceite: 35 HRC',{fs:11,w:700,h:true});
+      if (a>2.3){ const u2=ease((a-2.3)/2); s+=ln(C.XJ(J0),C.YH(35),C.XJ(J0),C.YH(35)+u2*(C.YH(10)-C.YH(35)),'var(--fg)',1.8,'5 3')+ln(C.XJ(J0),C.YH(35),C.XJ(J0),C.YH(35)-u2*(C.YH(35)-C.YH(60)),'var(--fg)',1.8,'5 3'); }
+      if (a>4.4) s+=tx(C.XJ(J0)+5,C.YH(12),'10/16″',{fs:12,w:700,h:true});
+      if (a>4.8){ ids.forEach(id=>{ const H=hJ(id,J0); s+=`<circle cx="${C.XJ(J0)}" cy="${f1(C.YH(H))}" r="5" fill="${COLJ[id]}" stroke="var(--panel)" stroke-width="1.5"/>`; }); }
+      if (a>6.5){ s+=ln(C.XJ(0),C.YH(45),C.XJ(32),C.YH(45),'var(--ok,#2f9e5b)',2,'')+tx(C.XJ(20),C.YH(45)-6,'se piden 45 HRC',{fs:11.5,w:700,c:'#2f9e5b',h:true}); }
+      s+=tx(452,46,'A 10/16″ de la Jominy:',{a:'middle',fs:12.5,w:700});
+      if (a>4.8) ids.forEach((id,j)=>{ const H=hJ(id,J0), ok=H>=45; s+=tx(392,78+j*30,id,{fs:12.5,w:700,c:COLJ[id]})+tx(530,78+j*30,`${coma(H.toFixed(1))} HRC${a>7.5?(ok?' ✓':' ✗'):''}`,{a:'end',fs:12.5,w:a>7.5&&ok?800:400}); });
+      if (a>8.5) s+=tx(452,230,'Solo el 4340 cumple',{a:'middle',fs:13.5,w:800,c:'#2f9e5b'});
+      return s; } }; })();
+
+// ===== 23. pieza real: perfil de dureza =====
+FIGS.pieza={ base:()=>{ let s=''; const R=62, Jr=rho=>5+7*(1-rho*rho); const ids=[['4340',150],['5140',390]];
+  ids.forEach(([id,cx])=>{ for (let k=0;k<30;k++){ const rho=1-k/30, H=hJ(id,Jr(rho)); const g=Math.round(60+150*Math.min(1,Math.max(0,(50-H)/25))); s+=`<circle cx="${cx}" cy="90" r="${f1(R*rho)}" fill="rgb(${g},${g+8},${g+18})"/>`; }
+    s+=`<circle cx="${cx}" cy="90" r="${R}" fill="none" stroke="var(--axis)" stroke-width="1.5"/>`+tx(cx,18,'IRAM '+id,{a:'middle',fs:13,w:700,c:COLJ[id]});
+    const x0=cx-95, y0=180, w=190, h=120, YH=H=>y0+h-(H-20)/35*h; s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="var(--axis)"/>`;
+    for (const H of [25,35,45,55]) s+=ln(x0,YH(H),x0+w,YH(H),'var(--grid)',0.6)+tx(x0-4,YH(H)+4,String(H),{a:'end',fs:10.5});
+    const pts=[]; for (let u=-1;u<=1.0001;u+=0.05) pts.push(`${f1(x0+(u+1)/2*w)},${f1(YH(hJ(id,Jr(Math.abs(u)))))}`);
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${COLJ[id]}" stroke-width="2.6"/>`;
+    s+=tx(x0,y0+h+15,'borde',{fs:10.5})+tx(x0+w/2,y0+h+15,'centro',{a:'middle',fs:10.5})+tx(x0+w,y0+h+15,'borde',{a:'end',fs:10.5}); });
+  s+=tx(20,240,'HRC',{fs:11,w:700,rot:-90});
+  s+=tx(270,350,'Barra templada en aceite: borde ≈ 5/16″, centro ≈ 12/16″ de la Jominy',{a:'middle',fs:11.5,c:'var(--muted)'})+tx(270,366,'(equivalencias ilustrativas)',{a:'middle',fs:11,c:'var(--muted)'});
+  return s; } };
+
+// ===== 24. factores =====
+FIGS.factores={ base:()=>{ let s=''; const caja=(x,y,w,h,t1,t2,t3,col)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="${col}" stroke-width="2"/>`+tx(x+w/2,y+24,t1,{a:'middle',fs:13.5,w:700,c:col})+tx(x+w/2,y+44,t2,{a:'middle',fs:12})+tx(x+w/2,y+60,t3,{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(270,30,'¿De qué depende la templabilidad?',{a:'middle',fs:14,w:700});
+  s+=caja(30,50,230,78,'Elementos de aleación','el factor principal','(Cr, Ni, Mo, Mn, V…)','var(--p1)');
+  s+=caja(280,50,230,78,'Tamaño de grano','austenítico previo','(grueso → más templable)','var(--p3)');
+  s+=tx(270,166,'¿Y el carbono?',{a:'middle',fs:14,w:700});
+  s+=caja(30,182,480,62,'% de C → dureza máxima','define cuánto endurece la martensita del extremo templado','','var(--p4)');
+  s+=tx(270,282,'No son factores de la templabilidad:',{a:'middle',fs:13,w:700,c:'var(--p2)'});
+  s+=tx(270,302,'el medio de temple (agua, aceite) y el tamaño de la pieza.',{a:'middle',fs:12});
+  s+=tx(270,320,'Cambian la dureza que obtenés en la pieza, no la propiedad del acero.',{a:'middle',fs:12,c:'var(--muted)'});
+  return s; } };
+
+// ===== 25. cómo dibujarla =====
+FIGS.dibujar={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s+C.curve(JOM['4340'],COLJ['4340'],2.6)+C.curve(JOM['5140'],COLJ['5140'],2.6);
+  const mk=(x,y,n)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="9" fill="var(--defb)"/>`+tx(x,y+4,String(n),{a:'middle',fs:11,w:800,c:'#fff'});
+  s+=mk(C.XJ(29),C.YH(14),1)+mk(C.XJ(1.5),C.YH(54),2)+mk(C.XJ(20),C.YH(45),3)+mk(C.XJ(18),C.YH(19),4);
+  const it=['Ejes con unidades','Dureza máxima en 0','Aleado: más plana','Al carbono: cae rápido','Justificar con TTT'];
+  it.forEach((t,j)=>{ s+=`<circle cx="384" cy="${74+j*34}" r="9" fill="var(--defb)"/>`+tx(384,78+j*34,String(j+1),{a:'middle',fs:11,w:800,c:'#fff'})+tx(399,78+j*34,t,{fs:12}); });
+  return s; } };
+
+FIGS.glosario={ base:()=>{ const C=jchart({Hmin:10,Hmax:60}); let s=C.s; for (const id of ['4340','9840','4140','5140']) s+=C.curve(JOM[id],COLJ[id],2.6);
+  ['4340','9840','4140','5140'].forEach((id,j)=>{ s+=`<rect x="378" y="${80+j*28}" width="14" height="4" fill="${COLJ[id]}"/>`+tx(398,86+j*28,'IRAM '+id,{fs:12.5,w:700}); }); return s; } };
+
+// ===== explorador =====
+let EXP={id:'4340',J:10,req:45};
+const EXIDS=['4340','9840','4140','5140','1040','1070'];
+FIGS.explora={ base:()=>{ const C=jchart({Hmin:10,Hmax:70}); let s=C.s;
+  for (const id of EXIDS){ if (id!==EXP.id) s+=`<g opacity="0.25">${C.curve(JOM[id],COLJ[id],1.8)}</g>`; }
+  s+=C.curve(JOM[EXP.id],COLJ[EXP.id],3.2);
+  s+=ln(C.XJ(EXP.J),C.y0,C.XJ(EXP.J),C.y0+C.h,'var(--fg)',1.4,'4 3')+ln(C.x0,C.YH(EXP.req),C.x0+C.w,C.YH(EXP.req),'#2f9e5b',1.8);
+  const H=hJ(EXP.id,EXP.J);
+  if (isFinite(H)) s+=`<circle cx="${C.XJ(EXP.J)}" cy="${f1(C.YH(H))}" r="6" fill="${COLJ[EXP.id]}" stroke="var(--panel)" stroke-width="2"/>`;
+  s+=tx(452,50,'IRAM '+EXP.id,{a:'middle',fs:14,w:700,c:COLJ[EXP.id]})+tx(452,68,COMP[EXP.id],{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=tx(452,104,`${EXP.J}/16″ = ${mm(EXP.J)} mm`,{a:'middle',fs:12.5,w:700})+tx(452,122,`enfría a ≈ ${Math.round(rate(EXP.J))} °C/s`,{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(452,160,isFinite(H)?`${coma(H.toFixed(1))} HRC`:'< 20 HRC',{a:'middle',fs:18,w:800});
+  s+=tx(452,200,`Cumplen ≥ ${EXP.req} HRC:`,{a:'middle',fs:12,w:700,c:'#2f9e5b'});
+  const ok=EXIDS.filter(id=>{ const h=hJ(id,EXP.J); return isFinite(h)&&h>=EXP.req; });
+  (ok.length?ok:['ninguno']).forEach((id,j)=>{ s+=tx(452,220+j*17,id==='ninguno'?'ninguno':'IRAM '+id,{a:'middle',fs:12,c:id==='ninguno'?'var(--muted)':COLJ[id]}); });
+  $('lect').innerHTML=`Curvas de 1040 y 1070: esquemáticas. Las de 4340, 9840, 4140 y 5140 están leídas de la lámina de la cátedra.`;
+  return s; } };
+function actualizar(){ EXP.id=$('selAc').value; EXP.J=+$('jdist').value; EXP.req=+$('hreq').value;
+  $('jTxt').textContent=`${EXP.J}/16″ (${mm(EXP.J)} mm)`; $('hTxt').textContent=EXP.req+' HRC';
+  $('base').innerHTML=FIGS.explora.base(); $('dyn').innerHTML=''; }
+$('selAc').onchange=actualizar; ['jdist','hreq'].forEach(id=>$(id).addEventListener('input',actualizar));
+
+// ================= navegación y animación =================
+let i=0, pausado=false, trans=0, terminado=false, ultimo=null, raf=null;
+const DEL=1.2;
+const barra=$('barra');
+PASOS.forEach((p,k)=>{ const b=document.createElement('button'); b.title='Paso '+(k+1); b.setAttribute('aria-label','Ir al paso '+(k+1)); b.onclick=()=>ir(k); barra.appendChild(b); });
+function caja(cls,t,html){ return html?`<div class="box ${cls}"><b class="t">${t}</b>${html}</div>`:''; }
+function ir(k){
+  i=Math.max(0,Math.min(PASOS.length-1,k)); const p=PASOS[i];
+  $('cont').textContent='Paso '+(i+1)+' de '+PASOS.length;
+  $('titulo').innerHTML=p.titulo; $('texto').innerHTML=p.html;
+  $('boxes').innerHTML=caja('def','Definición para el parcial',p.def)+caja('par','Así lo respondo en el parcial',p.parcial)+caja('ej',p.ejT||'Ejemplo',p.ej);
+  $('exp').hidden=!p.explora;
+  [...barra.children].forEach((b,k)=>{ b.classList.toggle('act',k===i); b.classList.toggle('hecho',k<i); });
+  $('ant').disabled=i===0; $('sig').disabled=i===PASOS.length-1;
+  $('chips').innerHTML=PASOS.slice(0,i+1).map((q,k)=>q.pz?`<span class="chip${k===i?' nuevo':''}">${q.pz}</span>`:'').join('')||'<span class="vacio">Acá se van a ir guardando los resultados de cada paso.</span>';
+  const F=FIGS[p.fig];
+  pausado=false; trans=0; terminado=false; ultimo=null;
+  if (p.explora){ actualizar(); $('play').hidden=true; return; }
+  $('base').innerHTML=F.base(); $('dyn').innerHTML=F.dyn?F.dyn(0):'';
+  $('play').hidden=!F.dyn; $('play').textContent='⏸ Pausar';
+}
+function loop(now){
+  const F=FIGS[PASOS[i].fig];
+  if (F && F.dyn && !PASOS[i].explora){
+    if (ultimo===null) ultimo=now;
+    const dt=Math.min(0.1,(now-ultimo)/1000); ultimo=now;
+    if (!pausado && !terminado){ trans+=dt; if (trans>=DEL+F.fin){ trans=DEL+F.fin; terminado=true; $('play').textContent='↺ Reiniciar'; } }
+    $('dyn').innerHTML=F.dyn(Math.max(0,trans-DEL));
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{ if (terminado){ trans=0; terminado=false; pausado=false; $('play').textContent='⏸ Pausar'; return; }
+  pausado=!pausado; $('play').textContent=pausado?'▶ Reproducir':'⏸ Pausar'; };
+function mostrarFig(){ const r=$('figbox').getBoundingClientRect(); if (window.innerWidth<880 && (r.bottom<60||r.top>window.innerHeight-80)) $('figbox').scrollIntoView({behavior:'smooth',block:'start'}); }
+$('ant').onclick=()=>{ ir(i-1); mostrarFig(); };
+$('sig').onclick=()=>{ ir(i+1); mostrarFig(); };
+document.addEventListener('keydown',e=>{ const t=e.target.tagName; if (t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+  if (e.key==='ArrowRight') ir(i+1); else if (e.key==='ArrowLeft') ir(i-1); });
+ir(0); raf=requestAnimationFrame(loop);
+</script>
+<script src="../assets/pro.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Aceros inoxidables</title>
+<link rel="stylesheet" href="../assets/pro.css">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaeef3; --panel:#ffffff; --fg:#1b2330; --muted:#5a6575; --line:#cdd5df; --soft:#e3e8ef;
+  --cur:#a61e22; --a1:#2c7a4b; --ms:#b4505c; --grid:#d9dfe7; --axis:#2a3442;
+  --fe:#f4ead0; --ce:#6b3fa0; --aus:#cfe5f6; --bai:#8a6532; --mar:#4b5563;
+  --pfe:#d9822b; --pce:#7b3fb0; --p1:#1f6fd1; --p2:#d6336c; --p3:#139a7c; --p4:#e8890c;
+  --def:#eef4ff; --defb:#3b6fd8; --ej:#fff6e5; --ejb:#e2a03f; --par:#f1fbf3; --parb:#2f9e5b;
+  --chip:#f3f5f9;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}}
+:root[data-theme="dark"]{
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55;
+  padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:880px){ .grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)} .izq{position:sticky;top:12px} }
+@media (max-width:879px){ .izq{display:contents} .fig{order:1} .card{order:2} .pz{order:3;margin-top:0} }
+.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Archivo,system-ui,sans-serif;fill:var(--fg)}
+.play{position:absolute;right:12px;bottom:12px;font:600 13px Archivo,system-ui,sans-serif;background:var(--fg);color:var(--panel);
+  border:0;border-radius:20px;padding:6px 12px;cursor:pointer;opacity:.88}
+.play:hover{opacity:1}
+.pz{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.pz h3{font:700 13px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13.5px Archivo,system-ui,sans-serif;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.chip.nuevo{border-color:var(--defb);box-shadow:0 0 0 2px color-mix(in srgb,var(--defb) 25%,transparent)}
+.vacio{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px}
+#barra{display:flex;gap:3px;margin-bottom:10px}
+#barra button{flex:1;height:7px;border:0;border-radius:4px;background:var(--soft);cursor:pointer;padding:0}
+#barra button.hecho{background:color-mix(in srgb,var(--defb) 45%,var(--soft))}
+#barra button.act{background:var(--defb)}
+#cont{font:600 13px Archivo,system-ui,sans-serif;color:var(--muted);letter-spacing:.03em}
+h2#titulo{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,2.4vw,25px);line-height:1.2;margin:4px 0 10px;text-wrap:pretty}
+#texto p{margin:0 0 10px}
+#texto ul,#texto ol{margin:0 0 10px;padding-left:22px}
+#texto li{margin-bottom:4px}
+.eq{margin:10px 0 12px;overflow-x:auto;text-align:center;animation:aparece .5s ease both}
+.eq + .eq{animation-delay:.25s}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:16px}
+.box .t{display:block;font:700 12.5px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.def{background:var(--def);border-left:4px solid var(--defb)} .def .t{color:var(--defb)}
+.ej{background:var(--ej);border-left:4px solid var(--ejb)} .ej .t{color:var(--ejb)}
+.par{background:var(--par);border-left:4px solid var(--parb)} .par .t{color:var(--parb)}
+.tb{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 10px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.tb th{font:700 13px Archivo,system-ui,sans-serif;color:var(--muted)}
+dl.glo{margin:0} dl.glo dt{font:700 15px Archivo,system-ui,sans-serif;margin-top:9px} dl.glo dd{margin:2px 0 0 0;font-size:15.5px}
+nav.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+nav.nav button{font:700 15px Archivo,system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+nav.nav button#sig{background:var(--defb);border-color:var(--defb);color:#fff}
+nav.nav button:disabled{opacity:.4;cursor:default}
+.tecla{font:500 12.5px Archivo,system-ui,sans-serif;color:var(--muted);text-align:center;margin-top:8px}
+#exp{margin:6px 0 4px;display:grid;gap:10px}
+#exp label{font:600 14px Archivo,system-ui,sans-serif;display:block}
+#exp .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#exp select,#exp input[type=range]{width:100%}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#exp select{font:500 15px Archivo,system-ui,sans-serif;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:600 14px Archivo,system-ui,sans-serif;border:0;padding:7px 12px;background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button.on{background:var(--defb);color:#fff}
+.lect{font:500 14.5px Archivo,system-ui,sans-serif;color:var(--muted)}
+.lect b{color:var(--fg)}
+.hl{animation:pulso 1.4s ease-in-out 2}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.18}}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<script>(function(){function f(){for(const s of document.styleSheets){try{if(s.href&&/assets\/estilo\.css/.test(s.href))s.disabled=true}catch(e){}}}f();try{var t=document.querySelector("title:not(:first-of-type)")||[...document.querySelectorAll("title")].pop();if(t&&t.textContent)document.title=t.textContent}catch(e){}document.addEventListener("DOMContentLoaded",f);addEventListener("load",f)})();</script><a href="../materia-ciencia-de-los-materiales.html" style="position:sticky;top:0;z-index:60;display:block;padding:9px 16px;font:600 14px Archivo,Helvetica,Arial,sans-serif;background:#1C2427;color:#fff;text-decoration:none">← Ciencia de los Materiales</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsG"></defs></svg>
+<div class="wrap">
+<header><h1>Aceros inoxidables</h1><p>Ciencia de los Materiales · pasivación, diagrama Fe–Cr, corrosión por picado e IRCP, familias y sus problemas con la temperatura, con las definiciones para el parcial</p></header>
+<div class="grid">
+  <div class="izq">
+    <div class="fig" id="figbox">
+      <svg id="svg" viewBox="0 0 540 400" role="img" aria-label="Figura del paso"><g id="base"></g><g id="dyn"></g></svg>
+      <button class="play" id="play" hidden>⏸ Pausar</button>
+    </div>
+    <div class="pz"><h3>Lo que tenemos hasta ahora</h3><div id="chips"></div></div>
+  </div>
+  <section class="card">
+    <div id="barra"></div>
+    <div id="cont"></div>
+    <h2 id="titulo"></h2>
+    <div id="texto"></div>
+    <div id="exp" hidden>
+      <div><label for="selAc">Acero de partida</label>
+        <select id="selAc"></select></div>
+      <div class="fila2">
+        <div><label for="sCr">Cr: <b id="tCr"></b></label><input type="range" id="sCr" min="10" max="30" step="0.5"></div>
+        <div><label for="sMo">Mo: <b id="tMo"></b></label><input type="range" id="sMo" min="0" max="7" step="0.1"></div>
+        <div><label for="sN">N: <b id="tN"></b></label><input type="range" id="sN" min="0" max="0.5" step="0.01"></div>
+        <div><label for="sCu">Cu: <b id="tCu"></b></label><input type="range" id="sCu" min="0" max="3" step="0.1"></div>
+      </div>
+      <div><label for="sT">Temperatura de servicio: <b id="tT"></b></label><input type="range" id="sT" min="20" max="1000" step="5"></div>
+      <div class="lect" id="lect"></div>
+    </div>
+    <div id="boxes"></div>
+    <nav class="nav"><button id="ant">← Anterior</button><button id="sig">Siguiente →</button></nav>
+    <div class="tecla">También podés usar las flechas ← → del teclado</div>
+  </section>
+</div>
+</div>
+<script>
+const PASOS=[{"fig":"intro","explora":false,"titulo":"¿Por qué hay aceros que no se oxidan?","html":"<p>Dejá una chapa de acero común y una de acero inoxidable un año a la intemperie. La común se llena de óxido rojizo, que se descascara y deja metal nuevo expuesto, que se vuelve a oxidar. La inoxidable sigue brillante.</p>\n<p>Las dos son casi todo hierro. La diferencia la hace un aleante, el <b>cromo</b>, y una película de óxido que no se ve. En esta unidad vamos a ver:</p>\n<ul><li>qué es un inoxidable y de dónde sale su resistencia a la corrosión;</li><li>la corrosión por picado y el índice IRCP;</li><li>las familias (ferríticos, martensíticos, austeníticos y dúplex);</li><li>los tres problemas que tienen con la temperatura y cómo se resuelven.</li></ul>","def":"","ej":"El óxido de hierro es como una costra que se cae: cada vez que se desprende, deja carne nueva para seguir oxidándose. El óxido de cromo es como un film de cocina pegado a la pieza: finito, transparente y hermético.","ejT":"Para imaginarlo","parcial":"","pz":null},{"fig":"defi","explora":false,"titulo":"Qué es un acero inoxidable","html":"<p>Un acero inoxidable es un acero <b>de alta aleación</b>: lleva más de 5 % de aleantes. El que no puede faltar es el <b>cromo</b>, con un mínimo de <b>12 %</b>.</p>\n<p>A más cromo, más resistencia a la corrosión. Pero también <b>más fragilidad</b>: por eso no se agrega cromo sin límite.</p>","def":"<b>Acero inoxidable:</b> aleación ferrosa de alta aleación (más del 5 % de aleantes) que contiene como mínimo un <b>12 % de cromo</b>. A mayor cantidad de cromo, mayor es su resistencia a la corrosión, aunque también aumenta la fragilidad del material.","ej":"El AISI 304 (el «18-8» de las piletas de cocina) tiene 18–19 % de Cr y 8–9 % de Ni: casi 30 % de aleantes.","ejT":null,"parcial":"<i>Parcial 2026, turno mañana, 5b: «¿Cuál es el aleante principal de los aceros inoxidables? ¿En qué proporción? ¿Qué es lo que genera en el material?»</i><br>El aleante principal es el <b>cromo</b>, como mínimo un <b>12 %</b>. Genera la <b>pasivación</b>: el Cr reacciona con el oxígeno del ambiente y forma una película de óxido de cromo, transparente y autorregenerativa, que aísla al metal base del medio. Por eso resiste la corrosión.","pz":"Inoxidable: ≥ 12 % Cr"},{"fig":"pasiv","explora":false,"titulo":"La pasivación: una película de óxido de cromo","html":"<p>El cromo tiene mucha afinidad por el oxígeno. Apenas la superficie toca el aire, el Cr reacciona <b>de forma espontánea</b> y forma una película de <b>óxido de cromo</b>.</p>\n<p>Esa película es <b>transparente</b> (por eso el acero se ve brillante), <b>muy delgada</b> (unos pocos nanómetros), <b>compacta y adherente</b>. Aísla al metal base del ambiente: el oxígeno y el agua ya no llegan al hierro.</p>","def":"<b>Pasivación:</b> fenómeno por el cual el cromo reacciona espontáneamente con el oxígeno del ambiente y forma una película transparente de óxido de cromo que aísla al metal base. La resistencia a la corrosión depende del mantenimiento de esta capa pasivadora.","ej":"Es como la «piel» que se forma sobre un dulce de leche al aire: se hace sola y protege lo de abajo. La diferencia es que esta piel es transparente y está pegadísima.","ejT":null,"parcial":"","pz":"Pasivación: película de óxido de Cr"},{"fig":"autoreg","explora":false,"titulo":"Si la rayás, la película se regenera sola","html":"<p>Si una raya o un golpe sacan la película, queda metal desnudo. Pero ese metal también tiene cromo, que <b>vuelve a reaccionar al instante</b> con el oxígeno del aire y rehace la película.</p>\n<p>Por eso decimos que la capa es <b>autorregenerativa</b>. Para que se regenere hace falta oxígeno: en un rincón sin aire o con un medio muy agresivo, la reparación puede fallar (eso es el picado, en unos pasos).</p>","def":"<b>Propiedad autorregenerativa:</b> si la superficie se raya o se daña mecánicamente y se remueve la capa, el cromo expuesto vuelve a reaccionar instantáneamente con el oxígeno de la atmósfera y regenera la película protectora.","ej":"Una pileta de acero inoxidable rayada con una esponja de metal no se oxida en las rayas: a los pocos segundos ya están pasivadas otra vez.","ejT":null,"parcial":"<i>Parcial 2026, turno noche, 5c: «¿Cuáles son las características de la capa pasivadora que se forma en la superficie de los inoxidables?»</i><br>Es una película de <b>óxido de cromo</b> que se forma <b>espontáneamente</b> al reaccionar el Cr con el O<sub>2</sub> del ambiente. Es <b>transparente</b>, <b>muy delgada</b>, <b>compacta y adherente</b>: aísla al metal base del medio. Es <b>autorregenerativa</b>: si se raya, el Cr expuesto vuelve a reaccionar con el oxígeno y la película se rehace. La resistencia a la corrosión depende de que esa capa se mantenga.","pz":"Capa autorregenerativa"},{"fig":"cr12","explora":false,"titulo":"¿Por qué el mínimo es 12 % de cromo?","html":"<p>Con poco cromo, la película no llega a cubrir toda la superficie y el acero se corroe casi como uno común. Alrededor del <b>12 %</b> la película se vuelve <b>continua y estable</b>, y la pérdida de peso en los ensayos de corrosión <b>cae de golpe</b>.</p>\n<p>Seguir agregando cromo mejora la resistencia a la corrosión, pero cada vez menos, y trae problemas mecánicos: más fragilidad y, a ciertas temperaturas, la <b>fase sigma</b>.</p><p class=\"lect\">El apunte de la cátedra da 10,5–11 % como mínimo, el resumen y la PPT 12 %. Para el parcial usá <b>12 %</b>.</p>","def":"","ej":"Es como pintar una pared con poca pintura: hasta que no llegás a una mano completa, quedan huecos por donde entra la humedad. Pasada esa cantidad, poner más pintura casi no cambia nada.","ejT":null,"parcial":"","pz":"≈ 12 % Cr: película continua"},{"fig":"alfagam","explora":false,"titulo":"Aleantes alfágenos y gamágenos","html":"<p>Además del cromo, los inoxidables llevan otros aleantes. Se agrupan según <b>qué fase estabilizan</b>:</p>\n<ul><li><b>Alfágenos</b> (estabilizan la <b>ferrita α</b>, BCC): Cr, Mo, Si; y también Ti y Nb.</li>\n<li><b>Gamágenos</b> (estabilizan la <b>austenita γ</b>, FCC): Ni, Mn, N y C.</li></ul>\n<p>Esta idea es la clave de las familias: según cuánto alfágeno y cuánto gamágeno tenga, a temperatura ambiente el acero queda ferrítico, austenítico, mezcla (dúplex) o se puede templar (martensítico).</p>","def":"<b>Alfágeno:</b> aleante que estabiliza la ferrita (α, BCC), por ejemplo Cr, Mo y Si. <b>Gamágeno:</b> aleante que estabiliza la austenita (γ, FCC), por ejemplo Ni, Mn, N y C.","ej":"Pensalo como dos hinchadas: el Cr tira para el lado de la ferrita y el Ni para el lado de la austenita. La estructura final depende de cuál hinchada es más grande.","ejT":null,"parcial":"","pz":"Alfágenos: Cr, Mo, Si · Gamágenos: Ni, Mn, N, C"},{"fig":"fecr","explora":false,"titulo":"El diagrama Fe–Cr y el lazo γ","html":"<p>El diagrama de equilibrio Fe–Cr muestra qué fase hay para cada % de cromo y cada temperatura. Lo importante:</p>\n<ul><li>Casi todo el diagrama es <b>ferrita α</b> (BCC), desde el sólido hasta la temperatura ambiente.</li>\n<li>La <b>austenita γ</b> sólo existe en un «lazo» chico, cerca del hierro puro, entre ≈ 850 y 1394 °C. Ese lazo <b>se cierra cerca del 12 % de Cr</b>: el cromo es alfágeno y «achica» la γ.</li>\n<li>Abajo, entre ≈ 20 y 70 % de Cr y por debajo de <b>820 °C</b>, aparece la <b>fase sigma</b> (σ), que vamos a ver con los problemas de temperatura.</li></ul>","def":"","ej":"El lazo γ es como una isla chiquita en un mar de ferrita. Con más de 12 % de Cr (y sin otros aleantes) caés fuera de la isla: el acero es ferrita siempre, a cualquier temperatura.","ejT":null,"parcial":"","pz":"Lazo γ se cierra ≈ 12 % Cr"},{"fig":"fecrcool","explora":false,"titulo":"Si nunca pasa por γ, no se puede templar","html":"<p>Para templar hace falta <b>austenizar</b> (estar en γ) y después enfriar rápido para formar martensita. Mirá dos aceros sin otros aleantes:</p>\n<ul><li>Con <b>5 % Cr</b>, a 1300 °C está dentro del lazo: es γ. Al enfriar pasa a α. Si se enfría rápido, se puede templar.</li>\n<li>Con <b>17 % Cr</b> está siempre en α: <b>no hay austenita que transformar</b>, entonces no hay temple.</li></ul>\n<p>Por eso los <b>ferríticos no se templan</b>. Los gamágenos (C, Ni) <b>agrandan el lazo γ</b>: con C se obtienen los martensíticos (templables) y con Ni los austeníticos (γ hasta temperatura ambiente).</p>","def":"","ej":"Para hacer hielo con forma tenés que partir de agua líquida. Si el material nunca fue «líquido» (γ), no hay molde que valga.","ejT":null,"parcial":"","pz":"Sin γ no hay temple"},{"fig":"picado","explora":false,"titulo":"Corrosión por picado","html":"<p>El picado es el gran enemigo del inoxidable. No corroe toda la superficie: ataca <b>puntos</b> y hace cavidades que avanzan <b>hacia adentro</b>. Por afuera se ve un puntito, pero por dentro puede haber un pozo profundo.</p>\n<p>El mecanismo tiene cuatro pasos (mirá la animación):</p>\n<ol><li><b>Ruptura de la capa pasivante</b> en una región puntual.</li>\n<li><b>Agentes agresivos</b>: aniones en el medio, sobre todo <b>cloruros</b> (Cl<sup>−</sup>).</li>\n<li><b>Imposibilidad de autorreparación</b>: por la agresividad concentrada en ese punto, la película no se regenera.</li>\n<li><b>Avance en profundidad</b>: el ataque se vuelve muy veloz dentro del poro y avanza en forma perpendicular a la superficie.</li></ol>","def":"<b>Corrosión por picado:</b> corrosión localizada que ataca puntos específicos de la superficie y forma pequeñas cavidades o «picaduras» que penetran hacia el interior de la pieza. Se inicia al romperse la película pasivante en un punto en presencia de aniones agresivos (principalmente cloruros), que impiden que se autorregenere.","ej":"Agua de mar, lavandina, sal de mesa: todos tienen cloruros. Por eso un inoxidable común puede picarse en la costa o en una planta química.","ejT":null,"parcial":"","pz":"Picado: cloruros + capa que no se repara"},{"fig":"fatiga","explora":false,"titulo":"Picado y fatiga: la picadura es una entalla","html":"<p>Además de agujerear, el picado es peligroso para las piezas que trabajan con <b>cargas variables</b>. Cada picadura actúa como una <b>microfisura geométrica</b> (una entalla).</p>\n<p>Las «líneas de fuerza» tienen que rodear la picadura y se amontonan en su fondo: ahí la tensión local es mucho mayor que la nominal. Con los ciclos de carga, desde ese fondo arranca una <b>fisura por fatiga</b> y la pieza falla antes de lo previsto.</p>","def":"","ej":"Es como el corte que se le hace a un sobre para abrirlo: sin el corte cuesta romperlo; con un tajito, se rasga solo desde ahí.","ejT":null,"parcial":"","pz":"Picadura = concentrador de tensiones"},{"fig":"ircp","explora":false,"titulo":"El índice IRCP","html":"<p>Los elementos que <b>aumentan la resistencia al picado</b> son: <b>cromo, molibdeno, nitrógeno y cobre</b>. Para comparar aceros, la cátedra usa el <b>Índice de Resistencia a la Corrosión por Picado</b>:</p><div class=\"eq\"><svg style=\"vertical-align: -0.439ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"40.733ex\" height=\"2.136ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -750 18003.9 944\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mtext\"><path data-c=\"49\" d=\"M328 0Q307 3 180 3T32 0H21V46H43Q92 46 106 49T126 60Q128 63 128 342Q128 620 126 623Q122 628 118 630T96 635T43 637H21V683H32Q53 680 180 680T328 683H339V637H317Q268 637 254 634T234 623Q232 620 232 342Q232 63 234 60Q238 55 242 53T264 48T317 46H339V0H328Z\"></path><path data-c=\"52\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H202H236H300Q376 683 417 677T500 648Q595 600 609 517Q610 512 610 501Q610 468 594 439T556 392T511 361T472 343L456 338Q459 335 467 332Q497 316 516 298T545 254T559 211T568 155T578 94Q588 46 602 31T640 16H645Q660 16 674 32T692 87Q692 98 696 101T712 105T728 103T732 90Q732 59 716 27T672 -16Q656 -22 630 -22Q481 -16 458 90Q456 101 456 163T449 246Q430 304 373 320L363 322L297 323H231V192L232 61Q238 51 249 49T301 46H334V0H323Q302 3 181 3Q59 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM491 499V509Q491 527 490 539T481 570T462 601T424 623T362 636Q360 636 340 636T304 637H283Q238 637 234 628Q231 624 231 492V360H289Q390 360 434 378T489 456Q491 467 491 499Z\" transform=\"translate(361,0)\"></path><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\" transform=\"translate(1097,0)\"></path><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\" transform=\"translate(1819,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(2777.8,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(3833.6,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(4666.6,0)\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path><path data-c=\"72\" d=\"M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z\" transform=\"translate(722,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(6002.8,0)\"><path data-c=\"2B\" d=\"M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(7003,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(7836,0)\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path><path data-c=\"75\" d=\"M383 58Q327 -10 256 -10H249Q124 -10 105 89Q104 96 103 226Q102 335 102 348T96 369Q86 385 36 385H25V408Q25 431 27 431L38 432Q48 433 67 434T105 436Q122 437 142 438T172 441T184 442H187V261Q188 77 190 64Q193 49 204 40Q224 26 264 26Q290 26 311 35T343 58T363 90T375 120T379 144Q379 145 379 161T380 201T380 248V315Q380 361 370 372T320 385H302V431Q304 431 378 436T457 442H464V264Q464 84 465 81Q468 61 479 55T524 46H542V0Q540 0 467 -5T390 -11H383V58Z\" transform=\"translate(722,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(9336.2,0)\"><path data-c=\"2B\" d=\"M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(10336.4,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(10836.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(11114.4,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(11614.4,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(11781.4,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(12614.4,0)\"><path data-c=\"4D\" d=\"M132 622Q125 629 121 631T105 634T62 637H29V683H135Q221 683 232 682T249 675Q250 674 354 398L458 124L562 398Q666 674 668 675Q671 681 683 682T781 683H887V637H854Q814 636 803 634T785 622V61Q791 51 802 49T854 46H887V0H876Q855 3 736 3Q605 3 596 0H585V46H618Q660 47 669 49T688 61V347Q688 424 688 461T688 546T688 613L687 632Q454 14 450 7Q446 1 430 1T410 7Q409 9 292 316L176 624V606Q175 588 175 543T175 463T175 356L176 86Q187 50 261 46H278V0H269Q254 3 154 3Q52 3 37 0H29V46H46Q78 48 98 56T122 69T132 86V622Z\"></path><path data-c=\"6F\" d=\"M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z\" transform=\"translate(917,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(14253.7,0)\"><path data-c=\"2B\" d=\"M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(15253.9,0)\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(16253.9,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(16420.9,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(17253.9,0)\"><path data-c=\"4E\" d=\"M42 46Q74 48 94 56T118 69T128 86V634H124Q114 637 52 637H25V683H232L235 680Q237 679 322 554T493 303L578 178V598Q572 608 568 613T544 627T492 637H475V683H483Q498 680 600 680Q706 680 715 683H724V637H707Q634 633 622 598L621 302V6L614 0H600Q585 0 582 3T481 150T282 443T171 605V345L172 86Q183 50 257 46H274V0H265Q250 3 150 3Q48 3 33 0H25V46H42Z\"></path></g></g></g></svg></div><p>Los coeficientes dicen cuánto «vale» cada elemento: 1 % de Mo pesa como 3,3 % de Cr, y 1 % de N, ¡como 16 % de Cr! (aunque se agrega en décimas).</p>\n<table class=\"tb\"><tr><th>IRCP</th><th>Calificación</th></tr><tr><td>15 a 20</td><td>Malo: se pica en ambientes con cloruros</td></tr><tr><td>20 a 25</td><td>Regular: resistencia moderada</td></tr><tr><td>25 a 30</td><td>Bueno: apto para la mayoría de los medios exigentes</td></tr><tr><td>más de 30</td><td>Muy bueno: condiciones críticas (dúplex, superausteníticos)</td></tr></table>","def":"<b>IRCP:</b> índice que evalúa la aptitud de un acero inoxidable para resistir la corrosión por picado a partir de su composición química: IRCP = %Cr + %Cu + 3,3 %Mo + 16 %N. Cuanto mayor es, mejor resiste el picado.","ej":"","ejT":null,"parcial":"","pz":"IRCP = Cr + Cu + 3,3 Mo + 16 N"},{"fig":"ircpej","explora":false,"titulo":"Ejercicio: calcular el IRCP","html":"<p>El ejercicio de la PPT de la cátedra da estas composiciones:</p>\n<table class=\"tb\"><tr><th>Acero</th><th>C</th><th>Cr</th><th>Ni</th><th>Mo</th><th>N</th></tr><tr><td>304</td><td>0,08</td><td>19</td><td>9</td><td>–</td><td>–</td></tr><tr><td>304LN</td><td>0,03</td><td>19</td><td>9</td><td>–</td><td>0,13</td></tr><tr><td>316LN</td><td>0,03</td><td>17</td><td>12</td><td>2,5</td><td>0,13</td></tr></table>\n<ul><li><b>304:</b> IRCP = 19 → <b>malo</b>.</li><li><b>304LN:</b> 19 + 16·0,13 = 19 + 2,08 = <b>21,1</b> → regular.</li><li><b>316LN:</b> 17 + 3,3·2,5 + 16·0,13 = 17 + 8,25 + 2,08 = <b>27,3</b> → bueno.</li></ul>\n<p>El Ni <b>no entra</b> en la fórmula: estabiliza la austenita, pero no mejora el picado.</p>","def":"","ej":"Fijate que bajar el C (la «L») no cambia el IRCP: el 304L tiene el mismo IRCP que el 304. La «L» sirve para otra cosa (la sensibilización, más adelante).","ejT":null,"parcial":"<i>Parcial 2026, turno mañana, 5c: «¿Cómo puede determinar, si le ofrecen diferentes aceros inoxidables, cuál es el más adecuado para entornos en los que puede recibir agresión desde el punto de vista de la corrosión por picado?»</i><br>Calculando el <b>IRCP</b> de cada uno con su composición: IRCP = %Cr + %Cu + 3,3 %Mo + 16 %N. Elijo el de <b>mayor IRCP</b>, verificando que supere el valor que exige el medio: 15–20 malo, 20–25 regular, 25–30 bueno, más de 30 muy bueno. Por ejemplo, entre 304 (19), 304LN (21,1) y 316LN (27,3), elijo el 316LN.","pz":"316LN: 27,3 > 304LN: 21,1 > 304: 19"},{"fig":"sufijos","explora":false,"titulo":"Qué significan la L, la N y las demás letras","html":"<p>En la designación AISI el primer número indica la serie (<b>300</b> austeníticos Cr-Ni, <b>400</b> ferríticos y martensíticos al Cr; la <b>200</b> son austeníticos con Mn). Las letras del final indican modificaciones:</p>\n<table class=\"tb\"><tr><th>Sufijo</th><th>Significado</th></tr><tr><td>L</td><td>bajo carbono, C &lt; 0,03 %</td></tr><tr><td>S</td><td>bajo carbono, C &lt; 0,08 %</td></tr><tr><td>N</td><td>nitrógeno agregado: mayor resistencia</td></tr><tr><td>LN</td><td>bajo C + N agregado</td></tr><tr><td>H</td><td>mayor contenido de C</td></tr><tr><td>F / Se</td><td>más S y P, o Se: mejor mecanizado</td></tr><tr><td>Cu</td><td>cobre agregado: mejor resistencia al picado</td></tr></table>","def":"","ej":"«316LN» se lee: austenítico de la serie 300, grado 16 (con Mo), con bajo carbono y con nitrógeno agregado.","ejT":null,"parcial":"","pz":"L: C < 0,03 % · N: + nitrógeno"},{"fig":"familias","explora":false,"titulo":"Las familias de aceros inoxidables","html":"<p>Según cuánto Cr, Ni y C tengan, a temperatura ambiente los inoxidables quedan con distinta estructura. La cátedra ve cuatro familias:</p>\n<ul><li><b>Ferríticos</b>: más de 12 % Cr, muy poco C, sin Ni.</li>\n<li><b>Martensíticos</b>: 12–17 % Cr con más C (0,12–1,20 %).</li>\n<li><b>Austeníticos</b>: 16–25 % Cr y 8–22 % Ni.</li>\n<li><b>Dúplex</b> (austeno-ferríticos): 18–30 % Cr y 2,5–10 % Ni.</li></ul>\n<p>Los vemos de a uno, y después los comparamos.</p>","def":"","ej":"El Ni es el «interruptor» de la austenita: sin Ni, ferríticos o martensíticos; con poco Ni, dúplex; con mucho Ni, austeníticos.","ejT":null,"parcial":"","pz":"4 familias: F, M, A, dúplex"},{"fig":"ferr","explora":false,"titulo":"Ferríticos: BCC siempre, no se templan","html":"<p>Tienen <b>más de 12 % de Cr</b>, muy poco carbono y nada de níquel (ej. AISI 430, 409, 446).</p>\n<ul><li>Son <b>ferrita (BCC) a cualquier temperatura</b>: no pasan por γ.</li>\n<li>Son <b>magnéticos</b>.</li>\n<li><b>No se endurecen por temple</b>: con tan poco C, la martensita que se podría formar es muy poca; sin esa microestructura dura, el tratamiento térmico no los endurece.</li>\n<li>Por ser BCC presentan <b>transición dúctil-frágil</b>.</li>\n<li>Son los <b>más baratos</b> (no llevan Ni). Se usan en ambientes suaves y de fácil mantenimiento: tuberías, intercambiadores de calor, válvulas, depósitos.</li></ul>\n<p>Son la familia donde la cátedra estudia los problemas con la temperatura.</p>","def":"<b>Inoxidables ferríticos:</b> aceros con más de 12 % de Cr, muy bajo C y sin Ni, de estructura BCC (ferrita) a cualquier temperatura. Son magnéticos, no endurecibles por temple, de menor costo y presentan transición dúctil-frágil.","ej":"","ejT":null,"parcial":"","pz":"Ferríticos: BCC, magnéticos, no templables"},{"fig":"mart","explora":false,"titulo":"Martensíticos: el carbono los hace templables","html":"<p>Tienen <b>12–17 % de Cr</b> y <b>más carbono</b> (0,12–1,20 %), por ejemplo AISI 410, 420 y la serie 440.</p>\n<p>El C es gamágeno: <b>agranda el lazo γ</b>. Así, un acero con 13 % de Cr y algo de C <b>puede austenizarse</b> (≈ 1000 °C) y al templarlo la austenita se transforma en <b>martensita</b>. Son la <b>única familia que se endurece por temple y revenido</b>: llegan a <b>60 HRC</b> en el 440C.</p>\n<ul><li>Magnéticos; gran resistencia mecánica y dureza.</li><li><b>Poca resistencia a la corrosión</b> (comparados con las otras familias).</li>\n<li><b>Pobre soldabilidad</b>: en la zona afectada por el calor el C difunde a los bordes de grano y forma carburos de cromo; los bordes quedan sin Cr libre y aparece corrosión intergranular.</li></ul>\n<p>Usos: cuchillería, bisturíes e instrumental quirúrgico, engranajes, cojinetes, álabes de turbinas.</p>","def":"<b>Inoxidables martensíticos:</b> aceros con 12–17 % de Cr y 0,12–1,20 % de C que pueden austenizarse y templarse: son la única familia de inoxidables endurecible por temple y revenido (hasta 60 HRC). Son magnéticos, de alta resistencia mecánica, pero de baja resistencia a la corrosión y pobre soldabilidad.","ej":"","ejT":null,"parcial":"","pz":"Martensíticos: + C → se templan (60 HRC)"},{"fig":"aust","explora":false,"titulo":"Austeníticos: el níquel deja γ a temperatura ambiente","html":"<p>Tienen <b>16–25 % de Cr y 8–22 % de Ni</b>, con bajo C (AISI 304, 316, 310; el clásico <b>18-8</b>). Son ≈ 70 % de la producción mundial.</p>\n<p>El Ni es gamágeno: agranda tanto la zona γ que la <b>austenita queda estable a temperatura ambiente</b>. Entonces:</p>\n<ul><li>Son <b>FCC</b> y <b>no magnéticos</b>.</li>\n<li><b>No tienen transición dúctil-frágil</b>: mantienen alta tenacidad aun a temperaturas muy bajas. Son los aptos para trabajos <b>criogénicos</b>.</li>\n<li><b>No se templan</b>: la austenita es estable y no se transforma en martensita al enfriar. Se endurecen <b>sólo por deformación en frío</b>.</li>\n<li><b>Excelente resistencia a la corrosión y conformabilidad</b>.</li></ul>","def":"<b>Inoxidables austeníticos:</b> aceros con 16–25 % de Cr y 8–22 % de Ni, de bajo C, con estructura FCC (austenita) a temperatura ambiente gracias al Ni. No son magnéticos, no presentan transición dúctil-frágil (aptos para temperaturas criogénicas) y no se endurecen por temple, sólo por deformación en frío.","ej":"Los tanques de nitrógeno líquido (−196 °C) se hacen de 304: a esa temperatura un ferrítico se rompería como vidrio.","ejT":null,"parcial":"","pz":"Austeníticos: FCC, no magnéticos, criogénicos"},{"fig":"duplex","explora":false,"titulo":"Dúplex: mitad ferrita, mitad austenita","html":"<p>Los dúplex o austeno-ferríticos (ej. <b>2205</b>) tienen <b>18–30 % de Cr y 2,5–10 % de Ni</b>: el Ni alcanza para formar austenita, pero no para que sea toda γ.</p>\n<ul><li>Microestructura mixta: <b>≈ 50 % ferrita + 50 % austenita</b>.</li>\n<li><b>Muy alta resistencia mecánica</b> (mayor que ferríticos y austeníticos): permite usar menos espesor.</li>\n<li><b>Excelente resistencia a la corrosión bajo tensión</b> y baja susceptibilidad en ambientes con cloruros (IRCP mayor que 30).</li>\n<li>Alta resistencia a la corrosión por fatiga.</li></ul>\n<p>Usos: tanques, tuberías de la industria química, petrolera y del papel, bombas de agua de mar, plataformas marinas.</p>","def":"<b>Inoxidables dúplex (austeno-ferríticos):</b> aceros con 18–30 % de Cr y 2,5–10 % de Ni cuya microestructura es aproximadamente 50 % ferrita y 50 % austenita. Tienen muy alta resistencia mecánica y excelente resistencia a la corrosión bajo tensión.","ej":"","ejT":null,"parcial":"","pz":"Dúplex: ≈ 50 % α + 50 % γ"},{"fig":"tabla","explora":false,"titulo":"Las cuatro familias comparadas","html":"<p>Esta tabla resume lo que más preguntan. Una regla que ordena todo: <b>BCC</b> (ferrita, martensita) es <b>magnética</b> y tiene <b>transición dúctil-frágil</b>; <b>FCC</b> (austenita) no es magnética y no tiene transición.</p>\n<p>Y una sola familia se templa: la que tiene C suficiente para pasar por γ, la <b>martensítica</b>.</p>","def":"","ej":"Si te dan un inoxidable que se pega al imán y se puede templar, es martensítico. Si se pega pero no se templa, ferrítico (o dúplex). Si no se pega, austenítico.","ejT":null,"parcial":"","pz":"BCC: magnético + transición · FCC: no"},{"fig":"traccion","explora":false,"titulo":"Curvas de tracción de las familias","html":"<p>Este gráfico sale en el parcial. Las diferencias se explican por la microestructura:</p>\n<ul><li><b>Martensítico</b>: la mayor resistencia (≈ 1100–1200 MPa) y la menor deformación. La martensita es dura por el C atrapado en la red.</li>\n<li><b>Dúplex</b>: alta resistencia (≈ 700–750 MPa) con buena ductilidad: combina las dos fases y un grano muy fino.</li>\n<li><b>Ferrítico</b>: resistencia moderada (≈ 500 MPa) y ductilidad intermedia (≈ 30 %).</li>\n<li><b>Austenítico</b>: el límite de fluencia más bajo, pero la <b>mayor ductilidad</b> (≈ 60 %) y un gran endurecimiento por deformación: la FCC tiene muchos sistemas de deslizamiento. Su resistencia máxima termina por encima del ferrítico.</li></ul>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial modelo, 5b: «Dibuje en un mismo gráfico las curvas de tracción de las diferentes familias…» y turno noche 2026, 5b: martensítico vs ferrítico.</i><br>Dibujo σ vs ε con las cuatro curvas de la figura. El <b>martensítico</b> tiene la mayor resistencia (≈ 1200 MPa) y poca ductilidad, porque la martensita es una solución sobresaturada de C, muy distorsionada, que traba las dislocaciones. El <b>ferrítico</b> (BCC, poco C, sin martensita) tiene resistencia mucho menor (≈ 500 MPa) y bastante más ductilidad. Si piden todas: el dúplex queda alto y dúctil (dos fases, grano fino) y el austenítico tiene baja fluencia pero la mayor ductilidad y endurece mucho por deformación (FCC).","pz":"Tracción: M > dúplex > A ≈ F; A el más dúctil"},{"fig":"charpy","explora":false,"titulo":"Transición dúctil-frágil de las familias","html":"<p>El ensayo Charpy mide cuánta energía absorbe una probeta entallada al romperse, a distintas temperaturas. La diferencia está en la red cristalina:</p>\n<ul><li><b>Austenítico</b> (FCC): <b>no tiene transición</b>. Absorbe mucha energía en todo el rango, aun a −200 °C.</li>\n<li><b>Dúplex</b>: alta energía y transición a temperatura baja (≈ −50 °C): la austenita le aporta tenacidad.</li>\n<li><b>Ferrítico</b> (BCC): curva en «S» con la transición cerca de 0 °C.</li>\n<li><b>Martensítico</b>: la menor energía y la transición más alta (por encima de la temperatura ambiente).</li></ul>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial modelo, 5c: «Dibuje en un mismo gráfico las curvas de transición dúctil-frágil de las diferentes familias…»</i><br>Dibujo energía absorbida vs T. Las familias con estructura <b>BCC</b> (ferrítico y martensítico) tienen curva en S: por debajo de cierta temperatura la deformación plástica se vuelve muy difícil y rompen frágil. El <b>martensítico</b> es el de menor energía y transición más alta (es duro y frágil). El <b>ferrítico</b> transiciona cerca de 0 °C. El <b>dúplex</b>, por su mitad austenítica, transiciona a temperaturas mucho más bajas. El <b>austenítico</b> (FCC) no presenta transición: mantiene alta energía aun en temperaturas criogénicas.","pz":"FCC: sin transición D-F"},{"fig":"iman","explora":false,"titulo":"Distinguir un austenítico de un ferrítico","html":"<p>Dos formas rápidas en el laboratorio:</p>\n<ol><li><b>Magnetismo:</b> con un imán. El ferrítico es magnético y se pega; el austenítico no.</li>\n<li><b>Charpy a baja temperatura:</b> el ferrítico muestra la curva en S de transición dúctil-frágil; el austenítico absorbe alta energía en todo el rango, sin transición.</li></ol>\n<p>Ojo con los ensayos no destructivos: como el austenítico <b>no es ferromagnético</b>, en él <b>no sirve el ensayo de partículas magnetizables</b>.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parciales viejos (opción múltiple): «Sobre una placa de acero inoxidable austenítico se pretende detectar discontinuidades superficiales. ¿Qué propone?»</i><br>Un ensayo de <b>líquidos penetrantes</b>: el austenítico no es magnético, así que las partículas magnetizables no sirven en ninguna dirección. Si piden discontinuidades <b>subsuperficiales</b>, entre esas opciones la que sirve es la <b>radiografía</b> (lo vemos en la unidad de END).","pz":"Imán: F se pega, A no"},{"fig":"tempmap","explora":false,"titulo":"Los tres problemas con la temperatura","html":"<p>Si un inoxidable trabaja (o se calienta) a ciertas temperaturas, puede fragilizarse o perder resistencia a la corrosión. La cátedra ve tres fenómenos, cada uno en su rango:</p>\n<ol><li><b>Fragilización a 475 °C</b> (400–500 °C): por un precipitado rico en Cr (α′).</li>\n<li><b>Fragilización por fase sigma</b> (540–870 °C).</li>\n<li><b>Sensibilización a alta temperatura</b> (900–950 °C): carburos de Cr en los bordes de grano.</li></ol>\n<p>Para cada uno vamos a ver <b>a qué se debe</b> y <b>cómo se resuelve</b>, que es exactamente lo que preguntan.</p>","def":"","ej":"Truco para recordar el orden: de menor a mayor temperatura, «α′, σ, sensibilización»: precipitado, fase, carburos.","ejT":null,"parcial":"","pz":"475 °C · σ 540–870 · sensib. 900–950"},{"fig":"f475","explora":false,"titulo":"Fragilización a 475 °C: el precipitado α′","html":"<p>Si un inoxidable ferrítico permanece en servicio entre <b>400 y 500 °C</b> durante mucho tiempo (cientos de horas), la ferrita se <b>descompone</b>: el Cr se junta y precipita una fase rica en cromo, la <b>alfa prima (α′)</b>.</p>\n<p>Ese precipitado es <b>coherente</b> con la matriz: los planos de átomos siguen de largo a través de él, pero se curvan. Esa <b>distorsión de la red</b> traba el movimiento de las dislocaciones: la <b>dureza aumenta mucho y la tenacidad cae</b>. El acero queda frágil.</p>","def":"<b>Fragilización a 475 °C:</b> en los inoxidables ferríticos que permanecen entre 400 y 500 °C, la ferrita se descompone y precipita una fase rica en cromo (α′) coherente con la matriz. Los precipitados distorsionan la red y traban las dislocaciones: aumenta la dureza y cae la tenacidad.","ej":"Precipitado coherente = un grupo de personas metidas en una fila sin romperla, pero tan apretadas que la fila se curva. Nadie puede pasar por ahí (las dislocaciones se traban).","ejT":null,"parcial":"","pz":"475 °C: α′ coherente → frágil"},{"fig":"dur475","explora":false,"titulo":"El pico de dureza a 500 °C","html":"<p>La figura de la cátedra muestra la dureza de tres aceros después de <b>500 horas</b> a cada temperatura. Hay un <b>pico cerca de 500 °C</b>, y el pico es mayor cuanto <b>más Cr</b> tiene el acero:</p>\n<ul><li>16 % Cr: casi no cambia (≈ 160 HB).</li><li>20 % Cr: sube a ≈ 225 HB.</li><li>30 % Cr: sube a ≈ 325 HB.</li></ul>\n<p>A 600 °C la dureza vuelve a bajar: a esa temperatura el precipitado ya no es coherente. Esa es la pista para la solución.</p>","def":"","ej":"Más Cr = más material para formar α′. Por eso este problema castiga más a los ferríticos de alto cromo, como el 446.","ejT":null,"parcial":"","pz":"Más Cr → más fragilización"},{"fig":"sol475","explora":false,"titulo":"Solución: recocer por encima de ~600 °C","html":"<p>Se retira la pieza de servicio, se la calienta <b>por encima de ~600 °C</b> (la PPT dice 590 °C) el tiempo que corresponda a la aleación y se la <b>enfría rápidamente</b>.</p>\n<p>A esa temperatura los precipitados <b>crecen y se vuelven incoherentes</b>: tienen su propia red y un borde (interfaz) con la matriz. Así <b>dejan de distorsionar la red</b>, la dureza baja y se recupera la tenacidad. El enfriamiento rápido evita pasar lento otra vez por 400–500 °C.</p>\n<p>Una vez incoherentes, <b>no vuelven a ser coherentes</b>.</p>","def":"","ej":"","ejT":null,"parcial":"<b>Así lo escribo:</b> «Fragilización a 475 °C: ocurre en ferríticos que trabajan entre 400 y 500 °C. Se debe a la precipitación de α′, una fase rica en Cr coherente con la matriz, que distorsiona la red y traba las dislocaciones: sube la dureza y cae la tenacidad. Se soluciona con un recocido por encima de ~600 °C y enfriamiento rápido: los precipitados se vuelven incoherentes y dejan de distorsionar la red.»","pz":"Solución α′: > ~600 °C + enfriar rápido"},{"fig":"fecrS","explora":false,"titulo":"La fase sigma en el diagrama Fe–Cr","html":"<p>La <b>fase sigma (σ)</b> es un <b>compuesto intermetálico Fe–Cr</b>, extremadamente duro, frágil e inmecanizable. En el diagrama Fe–Cr aparece por debajo de <b>820 °C</b>.</p>\n<p>Cuando un inoxidable trabaja entre <b>540 y 870 °C</b>, puede formarse σ. Como el domo σ es más ancho cuanto más Cr hay, <b>a mayor % de Cr, mayor es el rango de temperaturas</b> en que aparece.</p>\n<p>Por eso el resumen dice: subir el Cr mejora la corrosión, pero promueve la fase sigma. Se podría «saltar» el domo con 70–80 % de Cr, pero eso ya no sería un acero.</p>","def":"<b>Fase sigma (σ):</b> compuesto intermetálico Fe–Cr extremadamente duro e inmecanizable que precipita cuando el inoxidable está en servicio entre 540 y 870 °C. Fragiliza fuertemente el acero y reduce su resistencia a la corrosión al consumir cromo de la matriz.","ej":"","ejT":null,"parcial":"","pz":"σ: intermetálico Fe–Cr, 540–870 °C"},{"fig":"sigma","explora":false,"titulo":"Cómo fragiliza la fase sigma","html":"<p>Con el tiempo en servicio, las partículas de σ nacen (sobre todo en bordes y puntos triples de grano) y crecen. Tiene dos efectos:</p>\n<ul><li><b>Fragiliza fuertemente</b> el acero: σ es dura y frágil.</li>\n<li><b>Baja la resistencia a la corrosión</b>: σ es rica en Cr, así que <b>consume cromo</b> de la matriz que debería formar la película pasivante.</li></ul>","def":"","ej":"Es como un cemento que fragua de a poco dentro de la pieza: cuanto más tiempo pasa a esa temperatura, más rígida y quebradiza queda.","ejT":null,"parcial":"","pz":"σ: frágil y roba Cr"},{"fig":"solsigma","explora":false,"titulo":"Solución: disolver la σ por encima de 900 °C","html":"<p>Se retira la pieza de servicio y se la calienta <b>por encima de 900 °C</b>: a esa temperatura la fase sigma <b>se disuelve completamente</b> en la matriz (con menos Cr alcanzaría menos temperatura, pero a 900 °C se disuelve con cualquier aleación).</p>\n<p>Después hay que <b>enfriar rápidamente</b>, para atravesar 870–540 °C sin darle tiempo a la σ a volver a precipitar.</p>\n<p>Como la pieza vuelve a trabajar a la temperatura de formación, la σ <b>se regenera de a poco</b>. Por eso es un <b>mantenimiento térmico periódico</b>: se repite cada cierto tiempo.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parciales viejos (opción múltiple): «La fragilización por formación de fase sigma puede resolverse haciendo…»</i><br>Correcta: <b>tratamiento térmico a temperatura suficiente para su disolución y enfriamiento rápido en el rango de formación</b>. (La opción «600 °C para precipitados incoherentes» es la solución de la fragilización a 475 °C, y «bajar el C y agregar Ti y Nb» es la de la sensibilización.)","pz":"Solución σ: > 900 °C + enfriar rápido, periódico"},{"fig":"sensib","explora":false,"titulo":"Sensibilización a alta temperatura","html":"<p>Al calentar el acero entre <b>900 y 950 °C</b>, los átomos de <b>C y Cr difunden</b> desde el interior de los granos hacia los <b>límites de grano</b>. Ahí el carbono reacciona con el cromo y forma <b>carburos de cromo</b>.</p>\n<p>El Cr atado en los carburos ya no puede formar la película pasivante. Las zonas de la matriz <b>pegadas a los bordes</b> quedan <b>empobrecidas en cromo libre</b> (por debajo del 12 %): el interior del grano sigue protegido, pero sus bordes no.</p><p class=\"lect\">Ojo: en los austeníticos la bibliografía da un rango más bajo (≈ 450–850 °C, el típico de la soldadura). Para el parcial usá el de la cátedra: 900–950 °C.</p>","def":"<b>Sensibilización:</b> fenómeno que ocurre al calentar el acero entre 900 y 950 °C: el C y el Cr migran hacia los límites de grano y forman carburos de cromo. Las zonas vecinas a los bordes quedan empobrecidas en cromo libre, pierden la capacidad pasivante y se produce corrosión intergranular.","ej":"Es como si todos los guardias (el Cr) de un barrio se juntaran en las esquinas a tomar mate con el C: el centro de cada manzana sigue vigilado, pero las calles quedan libres para el ladrón (la corrosión).","ejT":null,"parcial":"","pz":"Sensibilización: carburos de Cr en bordes"},{"fig":"intergr","explora":false,"titulo":"El efecto: corrosión intergranular","html":"<p>En un medio corrosivo, el ataque <b>entra por los bordes de grano</b>, que no tienen Cr libre para pasivarse. Avanza entre los granos, los desprende y la pieza termina <b>fisurándose</b>.</p>\n<p>Es especialmente traicionera porque desde afuera casi no se ve: la superficie de cada grano sigue pasiva y brillante.</p>","def":"<b>Corrosión intergranular:</b> corrosión que ataca preferencialmente los límites de grano de un acero sensibilizado, porque las zonas vecinas a los bordes perdieron el cromo libre que forma la película pasivante. Provoca la fisuración de la pieza.","ej":"","ejT":null,"parcial":"","pz":"Efecto: corrosión intergranular"},{"fig":"solsens","explora":false,"titulo":"Soluciones: bajo carbono, o Ti y Nb","html":"<p>Hay dos soluciones, que se pueden aplicar por separado o juntas:</p>\n<ol><li><b>Disminuir el % de carbono</b> (grados <b>L</b>, C &lt; 0,03 %): si no hay carbono suficiente, no se pueden formar los carburos de cromo.</li>\n<li><b>Aceros estabilizados con Ti o Nb</b>: el Ti y el Nb tienen <b>más afinidad por el carbono</b> que el cromo. Forman carburos de titanio y de niobio (TiC, NbC) de manera preferencial y dejan el <b>cromo libre</b> en la matriz, cumpliendo su función pasivante.</li></ol>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial 2026, turno mañana, 5a: «¿En qué consiste el problema de sensibilización a alta temperatura en los aceros inoxidables? ¿Cómo puede solucionarlo?»</i><br>Al calentar entre 900 y 950 °C, el C y el Cr migran a los límites de grano y forman carburos de cromo. Las zonas vecinas a los bordes quedan empobrecidas en Cr libre, pierden la película pasivante y, en un medio corrosivo, se produce <b>corrosión intergranular</b>, que fisura la pieza. Se soluciona: (1) usando un acero de <b>muy bajo carbono</b> (grado L), para que no se formen los carburos, y/o (2) usando un acero <b>estabilizado con Ti o Nb</b>, que forman TiC/NbC preferencialmente y dejan el cromo libre.<br><br><i>Turno noche, 5a: «¿Por qué se agregan Ti y Nb…? ¿Por qué también es importante un bajo contenido de carbono?»</i><br>Porque el Ti y el Nb tienen más afinidad por el C que el Cr: «se quedan» con el carbono formando sus propios carburos y el Cr sigue libre para pasivar. El bajo C es importante porque sin carbono suficiente no se forman carburos de cromo: se ataca la causa del problema.<br><br><i>Opción múltiple vieja:</i> la correcta es «disminución del contenido de carbono y agregado de aleantes como Ti y Nb».","pz":"Sensibilización: bajo C (L) y/o Ti, Nb"},{"fig":"tempres","explora":false,"titulo":"Cómo respondo «problemas con la temperatura»","html":"<p>Es una pregunta de desarrollo clásica. Para cada fenómeno, escribí <b>rango</b>, <b>causa</b>, <b>efecto</b> y <b>solución</b>, en este orden de temperatura.</p>","def":"","ej":"","ejT":null,"parcial":"<i>Parcial modelo, 5a: «¿Cuáles son los problemas que presentan los aceros inoxidables con la temperatura? Indique a qué se deben y cómo puede resolverlos.»</i><br><b>1. Fragilización a 475 °C</b> (400–500 °C, ferríticos): precipita α′, rica en Cr y coherente con la matriz; distorsiona la red y traba las dislocaciones (sube la dureza, cae la tenacidad). Solución: recocido por encima de ~600 °C y enfriamiento rápido; los precipitados se vuelven incoherentes.<br><b>2. Fase sigma</b> (540–870 °C): precipita σ, un intermetálico Fe–Cr muy duro y frágil que además consume Cr. Solución: calentar por encima de 900 °C para disolverla y enfriar rápido; se repite periódicamente como mantenimiento.<br><b>3. Sensibilización</b> (900–950 °C): el C y el Cr migran a los bordes de grano y forman carburos de cromo; los bordes quedan sin Cr libre y hay corrosión intergranular. Solución: acero de bajo C (L) y/o estabilizado con Ti o Nb.","pz":"3 problemas: causa + solución"},{"fig":"seleccion","explora":false,"titulo":"Cómo se elige un inoxidable","html":"<p>Los inoxidables se eligen <b>primero por resistencia a la corrosión</b>, después por propiedades mecánicas, después por fabricación (mecanizado, conformado, soldabilidad) y por último por costo.</p>\n<p>Un camino típico parte del <b>304</b> (resiste la mayoría de los ácidos oxidantes; se usa hasta en criogenia). Si hay <b>cloruros</b> o se pide más, se pasa al <b>316</b> (con 2–3 % Mo), después al 317 (más Mo) o al 309–310 (más Cr y Ni), y al final a los <b>dúplex</b> y <b>superausteníticos</b> (hasta 27 % Cr y 7 % Mo, grado L). Para implantes quirúrgicos: 316 <b>L</b>.</p>","def":"","ej":"El IRCP es la herramienta para subir de escalón: si el medio pide IRCP mayor que 30 (agua de mar), ni el 304 ni el 316 alcanzan.","ejT":null,"parcial":"","pz":"Selección: corrosión → mecánicas → fabricación → costo"},{"fig":"familias","explora":false,"titulo":"Todas las definiciones juntas","html":"<dl class=\"glo\">\n<dt>Acero inoxidable</dt><dd>Aleación ferrosa de alta aleación (más del 5 % de aleantes) con un mínimo de 12 % de Cr. Más Cr: más resistencia a la corrosión y más fragilidad.</dd>\n<dt>Pasivación</dt><dd>El Cr reacciona espontáneamente con el O<sub>2</sub> y forma una película transparente de óxido de cromo que aísla al metal base.</dd>\n<dt>Capa autorregenerativa</dt><dd>Si se raya, el Cr expuesto vuelve a reaccionar con el oxígeno y la película se regenera.</dd>\n<dt>Alfágenos / gamágenos</dt><dd>Estabilizan la ferrita (Cr, Mo, Si) / la austenita (Ni, Mn, N, C).</dd>\n<dt>Corrosión por picado</dt><dd>Corrosión localizada en puntos que forma cavidades hacia el interior; la desencadenan los cloruros al romper la película en un punto donde no se puede regenerar.</dd>\n<dt>IRCP</dt><dd>%Cr + %Cu + 3,3 %Mo + 16 %N. 15–20 malo, 20–25 regular, 25–30 bueno, más de 30 muy bueno.</dd>\n<dt>Ferríticos</dt><dd>Más de 12 % Cr, muy poco C, sin Ni. BCC siempre, magnéticos, no templables, transición dúctil-frágil, baratos.</dd>\n<dt>Martensíticos</dt><dd>12–17 % Cr y 0,12–1,20 % C. Únicos templables (hasta 60 HRC), magnéticos, poca resistencia a la corrosión y pobre soldabilidad.</dd>\n<dt>Austeníticos</dt><dd>16–25 % Cr y 8–22 % Ni. FCC, no magnéticos, sin transición dúctil-frágil (criogénicos), endurecen sólo en frío.</dd>\n<dt>Dúplex</dt><dd>18–30 % Cr y 2,5–10 % Ni; ≈ 50 % α + 50 % γ. Muy alta resistencia mecánica y a la corrosión bajo tensión.</dd>\n<dt>Fragilización a 475 °C</dt><dd>Precipitado α′ rico en Cr, coherente (400–500 °C). Se resuelve con recocido por encima de ~600 °C y enfriamiento rápido.</dd>\n<dt>Fase sigma</dt><dd>Intermetálico Fe–Cr duro y frágil (540–870 °C) que consume Cr. Se disuelve por encima de 900 °C y se enfría rápido, periódicamente.</dd>\n<dt>Sensibilización</dt><dd>Carburos de Cr en los bordes de grano (900–950 °C) que dejan los bordes sin Cr libre: corrosión intergranular. Se evita con bajo C (L) o con Ti/Nb.</dd>\n</dl>","def":"","ej":"","ejT":null,"parcial":"","pz":null},{"fig":"explora","explora":true,"titulo":"Probalo vos","html":"<p>Elegí un acero y mové los sliders de Cr, Mo, N y Cu para ver cómo cambia el <b>IRCP</b>. Con la temperatura de servicio, fijate en qué zona de problemas cae.</p>","def":"","ej":"Probá con el 304: subí el Mo a 2,5 % (lo convertís «en un 316») y el N a 0,13 %. ¿Cuánto tenés que sumar para llegar a «muy bueno»?","ejT":null,"parcial":"","pz":null}];
+// ================= utilidades de dibujo =================
+const $=id=>document.getElementById(id);
+const X=l=>58+(l+1)*48.667, Y=T=>356-T*0.3495;
+const f1=v=>Math.round(v*10)/10;
+const sub=t=>`<tspan baseline-shift="sub" font-size="72%">${t}</tspan>`;
+const sup=t=>`<tspan baseline-shift="super" font-size="70%">${t}</tspan>`;
+const coma=v=>String(v).replace('.',',');
+function tx(x,y,s,o={}){ const a=o.a||'start', fs=o.fs||12, w=o.w||400, c=o.c?`fill:${o.c};`:'', it=o.it?'font-style:italic;':'';
+  const hal=o.h?'paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;':'';
+  const rot=o.rot?` transform="rotate(${o.rot} ${f1(x)} ${f1(y)})"`:''; const cls=o.cls?` class="${o.cls}"`:'';
+  return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${w};${c}${it}${hal}"${rot}${cls}>${s}</text>`; }
+function ln(x1,y1,x2,y2,c,w=1,da=''){ return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; }
+function fmtT(l){ const t=Math.pow(10,l);
+  if (t<10) return coma(t.toFixed(1))+' s';
+  if (t<120) return Math.round(t)+' s';
+  if (t<7200) return coma((t/60).toFixed(1))+' min';
+  return coma((t/3600).toFixed(1))+' h'; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ================= figuras: ACEROS INOXIDABLES =================
+const FIGS={};
+const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const fx=(v,d=1)=>coma(v.toFixed(d));
+const C={Fe:'#9aa3ad',Cr:'#d63b3b',C:'#2a5bd7',O:'#47a6e6',Cl:'#2fa84f',Ni:'#2f9e7a',Mo:'#7b4fc4',N:'#e8890c',Cu:'#c56a2c',Ti:'#e0b100',ox:'#3f9e8f',
+  fer:'#f1e6c8',aus:'#cfe5f6',mar:'#6b7785',sig:'#8f2d3a',rust:'#b5571e'};
+function arr(x1,y1,x2,y2,c,w=2,hd=8){ const a=Math.atan2(y2-y1,x2-x1), bx=x2-Math.cos(a)*hd, by=y2-Math.sin(a)*hd, nx=-Math.sin(a)*hd*0.5, ny=Math.cos(a)*hd*0.5;
+  return ln(x1,y1,bx,by,c,w)+`<polygon points="${f1(x2)},${f1(y2)} ${f1(bx+nx)},${f1(by+ny)} ${f1(bx-nx)},${f1(by-ny)}" fill="${c}"/>`; }
+function at(x,y,r,c,lab,o={}){ return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}" stroke="${o.st||'rgba(0,0,0,.35)'}" stroke-width="${o.sw||0.8}"${o.op!=null?` opacity="${f1(o.op)}"`:''}/>`+(lab?tx(x,y+r*0.38,lab,{a:'middle',fs:o.fs||r*1.0,w:700,c:o.tc||'#fff'}):''); }
+function chip(x,y,t,c,o={}){ const w=o.w||(t.replace(/<[^>]+>/g,'').length*7.6+14); return `<rect x="${f1(x)}" y="${f1(y-13)}" width="${f1(w)}" height="19" rx="9" fill="${c}"/>`+tx(x+w/2,y+1,t,{a:'middle',fs:o.fs||12,w:700,c:'#fff'}); }
+function mkChart(o){ const L=o.L,R=o.R,T=o.T,B=o.B;
+  const px=v=>L+(v-o.xa)/(o.xb-o.xa)*(R-L);
+  const py=o.logY? v=>B-(Math.log10(v)-Math.log10(o.ya))/(Math.log10(o.yb)-Math.log10(o.ya))*(B-T) : v=>B-(v-o.ya)/(o.yb-o.ya)*(B-T);
+  const ejes=(xt,yt,xl,yl,fx_=v=>coma(v),fy_=v=>coma(v))=>{ let s='';
+    for (const v of yt) s+=ln(L,py(v),R,py(v),'var(--grid)',0.7)+tx(L-5,py(v)+4,fy_(v),{a:'end',fs:11});
+    for (const v of xt) s+=ln(px(v),T,px(v),B,'var(--grid)',0.7)+tx(px(v),B+15,fx_(v),{a:'middle',fs:11});
+    s+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+    if (xl) s+=tx((L+R)/2,B+33,xl,{a:'middle',fs:12,w:600});
+    if (yl) s+=tx(L-40,(T+B)/2,yl,{a:'middle',fs:12,w:600,rot:-90});
+    return s; };
+  return {px,py,ejes,L,R,T,B}; }
+// Catmull-Rom muestreado
+function suave(P,n=12){ const out=[]; for (let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for (let k=0;k<n;k++){ const t=k/n, t2=t*t, t3=t2*t; out.push([0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); } }
+  out.push(P[P.length-1]); return out; }
+const pl=(P,f)=>P.map(([a,b])=>`${f1(f?f[0](a):a)},${f1(f?f[1](b):b)}`).join(' ');
+function voronoiN(N,seed,R,sx=1,sy=1){ const r=rng(seed); let seeds=[]; while (seeds.length<N){ const x=(r()*2-1)*R, y=(r()*2-1)*R; if (x*x+y*y<R*R*0.95) seeds.push([x,y]); }
+  const circ=[]; for (let k=0;k<60;k++){ const a=k/60*2*Math.PI; circ.push([R*1.15*Math.cos(a)/sx,R*1.15*Math.sin(a)/sy]); }
+  const pts=seeds.map(([x,y])=>[x/sx,y/sy]);
+  const clipP=(poly,a,b,c)=>{ const out=[]; for (let k=0;k<poly.length;k++){ const P=poly[k],Q=poly[(k+1)%poly.length]; const fp=a*P[0]+b*P[1]-c, fq=a*Q[0]+b*Q[1]-c; if (fp<=0) out.push(P); if ((fp<0&&fq>0)||(fp>0&&fq<0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); } } return out; };
+  return pts.map((s0,k)=>{ let p=circ; pts.forEach((t,j)=>{ if (k===j) return; p=clipP(p,t[0]-s0[0],t[1]-s0[1],(t[0]*t[0]+t[1]*t[1]-s0[0]*s0[0]-s0[1]*s0[1])/2); }); return {p:p.map(([x,y])=>[x*sx,y*sy]), s:[s0[0]*sx,s0[1]*sy]}; }); }
+const polyS=(p,cx,cy)=>p.map(v=>`${f1(cx+v[0])},${f1(cy+v[1])}`).join(' ');
+// aristas únicas de una red de Voronoi (para bordes de grano)
+function aristas(G){ const out=[], seen=new Set(); G.forEach(q=>{ const P=q.p; for (let i=0;i<P.length;i++){ const A=P[i],B=P[(i+1)%P.length]; const k=[A,B].map(v=>Math.round(v[0])+','+Math.round(v[1])).sort().join('|'); if (seen.has(k)) continue; seen.add(k); out.push([A,B]); } }); return out; }
+// círculo de microscopio con granos
+function microC(id,cx,cy,R,G,fill,extra=''){ let s=`<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#eee"/>`;
+  G.forEach((q,k)=>{ s+=`<polygon points="${polyS(q.p,cx,cy)}" fill="${typeof fill==='function'?fill(q,k):fill}" stroke="#6b7785" stroke-width="1.1"/>`; });
+  return s+extra+`</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--axis)" stroke-width="2.4"/>`; }
+function iman(x,y,s=1){ // imán en U, polos abajo
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-26,0 L-26,-30 A26,26 0 0 1 26,-30 L26,0 L12,0 L12,-30 A12,12 0 0 0 -12,-30 L-12,0 Z" fill="#c8323b" stroke="#7a1d22" stroke-width="1.2"/>`+
+    `<rect x="-26" y="-2" width="14" height="10" fill="#cfd5dc" stroke="#7d8793"/><rect x="12" y="-2" width="14" height="10" fill="#cfd5dc" stroke="#7d8793"/></g>`; }
+function reloj(x,y,t){ return tx(x,y,t,{a:'middle',fs:13,w:700,h:true}); }
+function titulo(t,sub_){ return tx(270,24,t,{a:'middle',fs:14,w:700})+(sub_?tx(270,42,sub_,{a:'middle',fs:12,c:'var(--muted)'}):''); }
+
+// ===== 1. pregunta intuitiva =====
+FIGS.intro=(function(){ const r=rng(5), man=[]; for (let k=0;k<26;k++) man.push([r(),r(),0.4+r()*0.9,r()]);
+  const placa=(x,y,c1,c2,c3)=>`<polygon points="${x},${y} ${x+150},${y} ${x+190},${y-40} ${x+40},${y-40}" fill="${c1}" stroke="#55606d"/><polygon points="${x},${y} ${x+150},${y} ${x+150},${y+34} ${x},${y+34}" fill="${c2}" stroke="#55606d"/><polygon points="${x+150},${y} ${x+190},${y-40} ${x+190},${y-6} ${x+150},${y+34}" fill="${c3}" stroke="#55606d"/>`;
+  return { fin:9,
+    base:()=>{ let s=titulo('Mismo ambiente, dos aceros','aire húmedo y lluvia, a la intemperie');
+      s+=placa(40,230,'#a7adb4','#8c939b','#757c85')+placa(300,230,'#e6ebf0','#c9d1d9','#b3bcc6');
+      s+=tx(135,300,'Acero al carbono (SAE 1045)',{a:'middle',fs:12.5,w:700})+tx(395,300,'Acero inoxidable (AISI 304)',{a:'middle',fs:12.5,w:700});
+      return s; },
+    dyn:(a)=>{ const u=Math.min(1,a/8); let s='';
+      // lluvia
+      const rr=rng(9); for (let k=0;k<34;k++){ const x=20+rr()*500, y0=rr()*160; const y=60+((y0+a*120)%150); s+=ln(x,y,x-3,y+9,'#6fa8dc',1.3); }
+      // óxido en la placa de carbono
+      man.forEach(([px,py,sz,t0])=>{ const g=ease((u-t0*0.6)/0.4); if (g<=0) return; const x=40+40*(1-py)+px*150, y=230-40*(1-py);
+        s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(g*sz*16)}" ry="${f1(g*sz*7)}" fill="${C.rust}" opacity="0.85"/>`; });
+      // brillo del inoxidable
+      s+=`<polygon points="${f1(340+u*60)},224 ${f1(360+u*60)},224 ${f1(390+u*60)},196 ${f1(370+u*60)},196" fill="#fff" opacity="0.7"/>`;
+      s+=reloj(270,330,`${Math.round(u*12)} meses a la intemperie`);
+      if (u>=1) s+=tx(135,352,'se oxida y se descascara',{a:'middle',fs:12.5,w:700,c:C.rust})+tx(395,352,'sigue brillante',{a:'middle',fs:12.5,w:700,c:'var(--a1)'});
+      return s; } }; })();
+
+// ===== 2. definición: composición =====
+FIGS.defi={ base:()=>{ let s=titulo('¿Qué tiene adentro cada acero?','composición en % en peso (valores típicos)');
+  const fila=(y,nom,seg)=>{ let x=70, o=tx(70,y-10,nom,{fs:13,w:700}); const W=440;
+    for (const [n,v,c,lab] of seg){ const w=v/100*W; o+=`<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="34" fill="${c}" stroke="var(--panel)" stroke-width="1"/>`;
+      if (lab) o+=tx(x+w/2,y+22,lab,{a:'middle',fs:12,w:700,c:'#fff'}); x+=w; } return o; };
+  s+=fila(95,'SAE 1045 (acero al carbono)',[['Fe',98.6,'#8c939b','Fe ≈ 98,6 %'],['Mn',0.75,'#c08a2b',''],['C',0.45,C.C,''],['otros',0.2,'#555','']]);
+  s+=tx(510,148,'C 0,45 % · Mn 0,75 %',{a:'end',fs:11.5,c:'var(--muted)'});
+  s+=fila(205,'AISI 304 (acero inoxidable)',[['Fe',70,'#8c939b','Fe ≈ 70 %'],['Cr',19,C.Cr,'Cr 19 %'],['Ni',9,C.Ni,'Ni 9 %'],['Mn',1.9,'#c08a2b',''],['C',0.08,C.C,''],['otros',0.02,'#555','']]);
+  const x12=70+(70+12)/100*440;
+  s+=`<g class="hl">${ln(70+0.70*440,250,x12,250,C.Cr,3)}${ln(x12,244,x12,256,C.Cr,2)}${tx((70+0.70*440+x12)/2,270,'mínimo 12 % Cr',{a:'middle',fs:12,w:700,c:C.Cr})}</g>`;
+  s+=`<path d="M${f1(70+0.70*440)},${290} q0,10 10,10 L${f1(500)},300 q10,0 10,10" fill="none" stroke="var(--fg)" stroke-width="1.2"/>`;
+  s+=tx(400,325,'≈ 30 % de aleantes (> 5 %): alta aleación',{a:'middle',fs:12.5,w:700});
+  return s; } };
+
+// ===== 3. pasivación =====
+FIGS.pasiv=(function(){ const cols=22, rows=6, d=20, x0=50, y0=210; const r=rng(3); const tipo=[]; for (let k=0;k<cols*rows;k++) tipo.push(r()<0.22?'Cr':'Fe');
+  for (let c=0;c<cols;c++) tipo[c]=(c%3===1)?'Cr':tipo[c];
+  const mol=[]; const r2=rng(8); for (let k=0;k<13;k++) mol.push([x0+10+r2()*300, r2(), r2()*Math.PI]);
+  return { fin:8,
+    base:()=>{ let s=titulo('Pasivación: el cromo se cubre solo','corte de la superficie, escala atómica (esquema)');
+      for (let rr=0;rr<rows;rr++) for (let c=0;c<cols;c++){ const t=tipo[rr*cols+c]; s+=at(x0+c*d+10,y0+rr*d+10,8.5,C[t],t==='Cr'?'Cr':'',{fs:8}); }
+      s+=tx(30,y0+70,'metal',{a:'middle',fs:12,w:700,rot:-90,c:'var(--muted)'})+tx(30,120,'aire',{a:'middle',fs:12,w:700,rot:-90,c:'var(--muted)'});
+      s+=at(395,70,7,C.O,'O',{fs:8})+at(407,70,7,C.O,'O',{fs:8})+tx(420,74,'oxígeno del aire (O'+sub('2')+')',{fs:11.5});
+      s+=at(395,92,7,C.Cr,'Cr',{fs:7})+tx(420,96,'cromo',{fs:11.5})+at(395,114,7,C.Fe)+tx(420,118,'hierro',{fs:11.5});
+      return s; },
+    dyn:(a)=>{ const u=ease(a/5); let s='';
+      mol.forEach(([x,ph,an],k)=>{ const t=((a*0.35+ph)%1); let y=60+t*150; const lim=y0-(u>0.98?26:4);
+        let yy=y; if (u>0.98 && y>lim) yy=lim-(y-lim)*0.8;
+        if (yy>y0-6) return; const dx=Math.cos(an)*7, dy=Math.sin(an)*3;
+        s+=at(x-dx,yy-dy,6,C.O,'',{op:0.95})+at(x+dx,yy+dy,6,C.O,'',{op:0.95}); });
+      const h=u*16; if (h>0.5){ s+=`<rect x="${x0}" y="${f1(y0-h)}" width="${cols*d}" height="${f1(h)}" fill="${C.ox}" opacity="0.75"/>`;
+        for (let c=0;c<cols;c++) if (u>0.3) s+=at(x0+c*d+10,y0-h/2,4,C.O,'',{op:Math.min(1,(u-0.3)*2)}); }
+      if (u>0.98){ s+=`<g>${arr(470,y0-40,470,y0-12,'var(--fg)',1.4,7)}${tx(468,y0-46,'película de óxido de cromo',{a:'end',fs:12,w:700,h:true})}${tx(468,y0-31,'transparente, de pocos nanómetros',{a:'end',fs:11.5,c:'var(--muted)',h:true})}</g>`;
+        s+=tx(270,y0+150,'el O'+sub('2')+' ya no llega al metal: la película lo aísla',{a:'middle',fs:12.5,w:700,c:'var(--a1)'}); }
+      else s+=tx(270,y0+150,'el Cr de la superficie reacciona con el O'+sub('2')+' del aire',{a:'middle',fs:12.5,w:700});
+      return s; } }; })();
+
+// ===== 4. autorregeneración =====
+FIGS.autoreg=(function(){ const L=70,R=470,Y0=200; const vx=270, vw=46, vd=70;
+  const surf=(k)=>{ const p=[[L,Y0],[vx-vw/2*k,Y0],[vx,Y0+vd*k],[vx+vw/2*k,Y0],[R,Y0]]; return p; };
+  return { fin:10,
+    base:()=>titulo('La capa se repara sola','corte de la pieza (esquema, la capa está exagerada)'),
+    dyn:(a)=>{ let s=''; const k=ease((a-1)/1.2); const P=surf(k);
+      s+=`<polygon points="${pl(P)} ${R},330 ${L},330" fill="#c9d1d9" stroke="#55606d"/>`;
+      s+=tx(270,320,'metal (acero inoxidable)',{a:'middle',fs:12,c:'#3a4552'});
+      // capa intacta fuera de la raya
+      s+=`<polyline points="${L},${Y0} ${f1(vx-vw/2*k)},${Y0}" stroke="${C.ox}" stroke-width="7" fill="none"/><polyline points="${f1(vx+vw/2*k)},${Y0} ${R},${Y0}" stroke="${C.ox}" stroke-width="7" fill="none"/>`;
+      // herramienta
+      if (a<2.6){ const ty=Y0-70+Math.min(1,a/1.2)*70*0.95; s+=`<polygon points="${vx},${f1(ty+10)} ${vx-12},${f1(ty-60)} ${vx+12},${f1(ty-60)}" fill="#59626d"/>`; }
+      // dentro de la raya
+      const g=ease((a-4.5)/3);
+      if (k>0.05){ s+=`<polyline points="${f1(vx-vw/2*k)},${Y0} ${vx},${f1(Y0+vd*k)} ${f1(vx+vw/2*k)},${Y0}" stroke="${g>0?C.ox:'#e8890c'}" stroke-width="${g>0?f1(1+6*g):3}" fill="none" ${g>0&&g<1?`stroke-dasharray="${f1(g*170)} 400"`:''}/>`;
+        if (g<1 && a>2.6) s+=`<polyline points="${f1(vx-vw/2*k)},${Y0} ${vx},${f1(Y0+vd*k)} ${f1(vx+vw/2*k)},${Y0}" stroke="#e8890c" stroke-width="2" fill="none" stroke-dasharray="4 3" opacity="${f1(1-g)}"/>`; }
+      if (a>2.8){ const r=rng(2); for (let j=0;j<8;j++){ const t=((a-2.8)*0.5+r())%1, x=vx-60+r()*120, y=115+t*85; const yy=Math.min(y,Y0+30*t); if (g>=1) continue; s+=at(x-5,yy,5,C.O)+at(x+5,yy,5,C.O); } }
+      const est = a<1 ? ['1. Superficie pasivada','la película cubre toda la pieza']
+                : a<4.5 ? ['2. Una raya rompe la película','el metal queda expuesto al aire']
+                : g<1 ? ['3. El Cr expuesto reacciona con el O'+sub('2'),'la película vuelve a formarse']
+                : ['4. Película regenerada','se reparó sola, sin hacer nada'];
+      s+=tx(270,80,est[0],{a:'middle',fs:13.5,w:700,h:true})+tx(270,98,est[1],{a:'middle',fs:12,c:'var(--muted)',h:true});
+      if (a>=2.6 && g<0.2) s+=tx(vx+40,Y0+50,'metal desnudo',{fs:12,w:700,c:'#c96f0a',h:true});
+      return s; } }; })();
+
+// ===== 5. ¿por qué 12 %? =====
+FIGS.cr12=(function(){ const K=mkChart({L:90,R:500,T:60,B:320,xa:0,xb:40,ya:10,yb:1e6,logY:true});
+  const c1=[[0,9000],[4,6000],[8,2500],[10,700],[11,250],[12,120],[14,90],[20,60],[30,45],[40,40]];
+  const c2=[[0,2e5],[4,1.5e5],[8,9e4],[10,5e4],[11,2e4],[12,6000],[13,2500],[16,1500],[22,800],[30,500],[40,400]];
+  const S1=suave(c1), S2=suave(c2); const val=(P,x)=>{ for (let i=0;i<P.length-1;i++) if (x<=P[i+1][0]) return P[i][1]*Math.pow(P[i+1][1]/P[i][1],(x-P[i][0])/(P[i+1][0]-P[i][0])); return P[P.length-1][1]; };
+  return { fin:7,
+    base:()=>{ let s=titulo('Corrosión según el % de cromo','pérdida de peso en ensayos de corrosión (esquema de la figura de la cátedra)');
+      s+=K.ejes([0,10,20,30,40],[10,100,1000,1e4,1e5,1e6],'% Cr','Pérdida de peso (mg/dm²)',v=>v,v=>v>=1e4?'10'+sup(Math.round(Math.log10(v))):String(v));
+      s+=`<polyline points="${pl(S2,[K.px,K.py])}" fill="none" stroke="var(--p3)" stroke-width="2.4"/>`+tx(K.px(24),K.py(1400),'ácido nítrico diluido (24 h)',{fs:11.5,w:700,c:'var(--p3)',h:true});
+      s+=`<polyline points="${pl(S1,[K.px,K.py])}" fill="none" stroke="var(--p4)" stroke-width="2.4"/>`+tx(K.px(24),K.py(85),'intemperie (2 meses)',{fs:11.5,w:700,c:'var(--p4)',h:true});
+      s+=`<g class="hl">${ln(K.px(12),K.T,K.px(12),K.B,C.Cr,1.8,'5 3')}${tx(K.px(12)+5,K.T+14,'12 % Cr',{fs:12,w:800,c:C.Cr,h:true})}</g>`;
+      return s; },
+    dyn:(a)=>{ const x=Math.min(30,a/6*30); const v1=val(c1,x), v2=val(c2,x); let s=ln(K.px(x),K.T,K.px(x),K.B,'var(--fg)',1.2);
+      s+=at(K.px(x),K.py(v1),5,'var(--p4)')+at(K.px(x),K.py(v2),5,'var(--p3)');
+      s+=`<rect x="${f1(Math.min(K.px(x)+8,350))}" y="66" width="140" height="${x>=12?52:36}" rx="6" fill="var(--panel)" stroke="var(--line)"/>`;
+      const bx=Math.min(K.px(x)+8,350); s+=tx(bx+8,84,`Cr = ${fx(x,0)} %`,{fs:12.5,w:700});
+      s+=tx(bx+8,100,x<12?'sin película estable':'película pasiva estable',{fs:11.5,c:x<12?C.rust:'var(--a1)',w:700});
+      if (x>=12) s+=tx(bx+8,114,'la corrosión cae de golpe',{fs:11,c:'var(--muted)'});
+      return s; } }; })();
+
+// ===== 6. alfágenos y gamágenos =====
+function cubo(cx,cy,a,tipo,col){ // celda unidad en perspectiva caballera
+  const o=a*0.45, P=(x,y,z)=>[cx+x*a+z*o-a/2-o/2, cy-y*a-z*o+a/2+o/2];
+  const E=[[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1],[1,1,1,0,1,1],[1,1,1,1,0,1],[1,1,1,1,1,0],[1,0,0,1,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[0,1,0,0,1,1],[0,0,1,1,0,1],[0,0,1,0,1,1]];
+  let s=''; for (const e of E){ const A=P(e[0],e[1],e[2]), B=P(e[3],e[4],e[5]); s+=ln(A[0],A[1],B[0],B[1],'var(--muted)',1); }
+  const pts=[]; for (const x of [0,1]) for (const y of [0,1]) for (const z of [0,1]) pts.push([x,y,z,0.13]);
+  if (tipo==='BCC') pts.push([0.5,0.5,0.5,0.15]);
+  if (tipo==='FCC') pts.push([0.5,0.5,0,0.13],[0.5,0.5,1,0.13],[0.5,0,0.5,0.13],[0.5,1,0.5,0.13],[0,0.5,0.5,0.13],[1,0.5,0.5,0.13]);
+  pts.sort((p,q)=>(p[2]-q[2])).reverse().forEach(([x,y,z,r])=>{ const Q=P(x,y,z); s+=at(Q[0],Q[1],a*r,col); }); return s; }
+FIGS.alfagam={ base:()=>{ let s=titulo('Dos equipos de aleantes');
+  s+=`<rect x="22" y="50" width="240" height="300" rx="12" fill="color-mix(in srgb, ${C.fer} 45%, var(--panel))" stroke="var(--line)"/><rect x="278" y="50" width="240" height="300" rx="12" fill="color-mix(in srgb, ${C.aus} 45%, var(--panel))" stroke="var(--line)"/>`;
+  s+=tx(142,76,'ALFÁGENOS',{a:'middle',fs:14,w:800})+tx(142,93,'estabilizan la ferrita α (BCC)',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(398,76,'GAMÁGENOS',{a:'middle',fs:14,w:800})+tx(398,93,'estabilizan la austenita γ (FCC)',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=cubo(142,160,70,'BCC','#d9c48a')+cubo(398,160,70,'FCC','#8fc0e6');
+  const L1=[['Cr','resistencia a la corrosión',C.Cr],['Mo','resistencia al picado',C.Mo],['Si','resistencia a la oxidación a alta T','#7d8793'],['Ti, Nb','evitan la corrosión intergranular',C.Ti]];
+  const L2=[['Ni','promueve la estructura austenítica',C.Ni],['Mn','ductilidad en caliente','#c08a2b'],['N','resistencia mecánica (y al picado)',C.N],['C','resistencia mecánica',C.C]];
+  L1.forEach(([e,t,c],k)=>{ s+=chip(34,236+k*28,e,c,{w:48})+tx(88,241+k*28,t,{fs:11.5}); });
+  L2.forEach(([e,t,c],k)=>{ s+=chip(290,236+k*28,e,c,{w:30})+tx(326,241+k*28,t,{fs:11.5}); });
+  s+=tx(142,236+3*28+30,'Ti y Nb: «otros aleantes» en la cátedra',{a:'middle',fs:10.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== 7. diagrama Fe–Cr =====
+const FC=mkChart({L:70,R:505,T:52,B:345,xa:0,xb:100,ya:500,yb:1900});
+const LOOP=[[0,912],[2,880],[5,855],[7,850],[9,865],[10.8,900],[11.8,960],[12.2,1040],[11.8,1120],[10.5,1210],[8,1290],[5,1340],[2,1375],[0,1394]];
+const LIQ=[[0,1538],[10,1515],[21,1505],[40,1560],[60,1640],[80,1740],[100,1863]], SOL=[[0,1538],[10,1508],[21,1503],[40,1545],[60,1617],[80,1717],[100,1863]];
+const domo=(a,b,Tb,Tt,c0)=>{ const P=[]; for (let k=0;k<=40;k++){ const th=Math.PI*k/40; P.push([c0-a*Math.cos(th), Tb+(Tt-Tb)*Math.sin(th)]); } return P; };
+const SIGA=domo(27,0,500,820,45), SIGB=domo(3.5,0,500,820,45.5);
+function loopTr(kc,Tlow){ const k2=(1394-Tlow)/(1394-850); return suave(LOOP).map(([c,T])=>[c*kc,1394-(1394-T)*k2]); }
+function enLoop(P,c,T){ let ins=false; for (let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if (((yi>T)!==(yj>T)) && (c < (xj-xi)*(T-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+function feCr(o={}){ const K=FC, H=k=>(o.hl||[]).includes(k)?' class="hl"':''; let s='';
+  s+=`<rect x="${K.L}" y="${K.T}" width="${K.R-K.L}" height="${K.B-K.T}" fill="color-mix(in srgb, ${C.fer} 55%, var(--panel))"/>`;
+  const liq=suave(LIQ).map(([c,T])=>[K.px(c),K.py(T)]), sol=suave(SOL).map(([c,T])=>[K.px(c),K.py(T)]);
+  s+=`<polygon points="${pl(liq)} ${K.R},${K.T} ${K.L},${K.T}" fill="color-mix(in srgb, #b9d3ea 70%, var(--panel))"/>`;
+  s+=`<polygon points="${pl(liq)} ${pl(sol.slice().reverse())}" fill="#e7a3a3"/>`;
+  s+=`<g${H('loop')}><polygon points="${pl(suave(LOOP),[K.px,K.py])}" fill="${C.aus}" stroke="#2c6aa0" stroke-width="1.6"/></g>`;
+  s+=`<g${H('sigma')}><polygon points="${pl(SIGA,[K.px,K.py])}" fill="#d48a8a" stroke="${C.sig}" stroke-width="1.4"/><polygon points="${pl(SIGB,[K.px,K.py])}" fill="${C.sig}"/></g>`;
+  s+=K.ejes([0,10,20,30,40,50,60,70,80,90,100],[600,800,1000,1200,1400,1600,1800],'% Cr (en peso)','Temperatura (°C)');
+  s+=tx(K.px(50),K.py(1780),'L (líquido)',{a:'middle',fs:13,w:700});
+  s+=tx(K.px(75),K.py(1150),'α (ferrita, BCC)',{a:'middle',fs:14,w:800});
+  s+=tx(K.px(4.5),K.py(1120),'γ',{a:'middle',fs:16,w:800,c:'#1d4f7a'});
+  s+=tx(K.px(28),K.py(1460),'1500 °C',{fs:11.5,w:700,h:true});
+  s+=tx(K.px(45),K.py(560),'σ',{a:'middle',fs:14,w:800,c:'#fff'})+tx(K.px(30),K.py(640),'α + σ',{a:'middle',fs:11.5,w:700})+tx(K.px(45),K.py(845),'820 °C',{a:'middle',fs:11.5,w:700,h:true});
+  s+=tx(K.L+4,K.py(912)+14,`A${sub('3')} 912`,{fs:10.5,c:'#1d4f7a',w:700})+tx(K.L+4,K.py(1394)-5,`A${sub('4')} 1394`,{fs:10.5,c:'#1d4f7a',w:700});
+  if (o.l12) s+=`<g${H('l12')}>${ln(K.px(12.2),K.T,K.px(12.2),K.B,C.Cr,1.6,'5 3')}${tx(K.px(12.2)+5,K.py(700),'≈ 12 % Cr',{fs:12,w:800,c:C.Cr,h:true})}</g>`;
+  return s; }
+FIGS.fecr={ base:()=>titulo('Diagrama de equilibrio Fe–Cr')+feCr({hl:['loop'],l12:true}) };
+FIGS.fecrS={ base:()=>titulo('Diagrama Fe–Cr: la fase sigma')+feCr({hl:['sigma']})+`<g class="hl">${`<rect x="${FC.L}" y="${f1(FC.py(870))}" width="${FC.R-FC.L}" height="${f1(FC.py(540)-FC.py(870))}" fill="${C.sig}" opacity="0.12"/>`+ln(FC.L,FC.py(870),FC.R,FC.py(870),C.sig,1.2,'4 3')+ln(FC.L,FC.py(540),FC.R,FC.py(540),C.sig,1.2,'4 3')}${tx(FC.R-4,FC.py(870)-5,'870 °C',{a:'end',fs:11.5,w:700,c:C.sig,h:true})}${tx(FC.R-4,FC.py(540)-5,'540 °C',{a:'end',fs:11.5,w:700,c:C.sig,h:true})}</g>` };
+
+// enfriamiento sobre el Fe–Cr: 5 % vs 17 %
+FIGS.fecrcool={ fin:8,
+  base:()=>titulo('¿Se puede templar? Depende de si pasa por γ')+feCr({l12:true})+ln(FC.px(5),FC.py(1300),FC.px(5),FC.py(500),'var(--p1)',1.4,'3 3')+ln(FC.px(17),FC.py(1300),FC.px(17),FC.py(500),'var(--p2)',1.4,'3 3'),
+  dyn:(a)=>{ const u=Math.min(1,a/7), T=1300-u*800; let s='';
+    const caso=(c,col,y,nom)=>{ const g=enLoop(suave(LOOP),c,T); let o=ln(FC.px(c),FC.py(1300),FC.px(c),FC.py(T),col,3)+at(FC.px(c),FC.py(T),6,col,'',{st:'var(--panel)',sw:1.5});
+      o+=`<rect x="330" y="${y}" width="172" height="62" rx="8" fill="var(--panel)" stroke="${col}" stroke-width="1.6"/>`;
+      o+=`<circle cx="356" cy="${y+31}" r="20" fill="${g?C.aus:C.fer}" stroke="#55606d"/>`+tx(356,y+35,g?'γ':'α',{a:'middle',fs:15,w:800,c:'#1b2330'});
+      o+=tx(384,y+20,nom,{fs:12,w:700,c:col})+tx(384,y+37,g?'austenita (FCC)':'ferrita (BCC)',{fs:11.5,w:700})+tx(384,y+52,`T = ${Math.round(T)} °C`,{fs:11,c:'var(--muted)'});
+      return o; };
+    s+=caso(5,'var(--p1)',110,'5 % Cr')+caso(17,'var(--p2)',184,'17 % Cr');
+    if (u>=1){ s+=tx(416,268,'5 %: pasa por γ → templable',{a:'middle',fs:11.5,w:700,c:'var(--p1)',h:true})+tx(416,284,'17 %: siempre α → no templable',{a:'middle',fs:11.5,w:700,c:'var(--p2)',h:true}); }
+    return s; } };
+
+// ===== 8. corrosión por picado =====
+FIGS.picado=(function(){ const L=50,R=490,Y0=170, x0=270;
+  const perfil=(d)=>{ const P=[[L,Y0],[x0-7,Y0]]; const w=8+d*0.38; for (let k=0;k<=24;k++){ const th=Math.PI*k/24; P.push([x0-w*Math.cos(th)*(k<2||k>22?0.8:1), Y0+6+d*Math.sin(th)]); } P.push([x0+7,Y0],[R,Y0]); return P; };
+  return { fin:12,
+    base:()=>titulo('Corrosión por picado','corte de la pieza (esquema)'),
+    dyn:(a)=>{ const st=a<3?0:a<6?1:a<9?2:3; const d=st<3?0:ease((a-9)/3)*130; let s='';
+      const P=perfil(d);
+      s+=`<polygon points="${pl(P)} ${R},345 ${L},345" fill="#c9d1d9" stroke="#55606d"/>`;
+      // película
+      const gap=a<1.5?0:1;
+      s+=ln(L,Y0-2,x0-8*gap-0.01,Y0-2,C.ox,5)+ln(x0+8*gap,Y0-2,R,Y0-2,C.ox,5);
+      if (!gap) s+=ln(x0-8,Y0-2,x0+8,Y0-2,C.ox,5);
+      // solución dentro del pozo
+      if (d>2) s+=`<polygon points="${pl(P.slice(1,P.length-1))}" fill="#bfe6c8" opacity="0.9"/>`;
+      // cloruros
+      const r=rng(4); for (let k=0;k<22;k++){ const bx=L+20+r()*400, ph=r(); let x=bx, y=60+((ph+a*0.12)%1)*100;
+        if (a>1.5){ const g=ease((a-1.5)/3); const sp=10+30*(1-d/130); x=lerp(bx,x0+(r()-0.5)*2*sp,g*(k<12?1:0.3)); y=lerp(y, k<12? Y0-10-(k%3)*9+ Math.min(d,(k/12)*d) : y, g); }
+        s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${C.Cl}"/>`+tx(x,y+3.5,'Cl⁻',{a:'middle',fs:7,w:800,c:'#fff'}); }
+      // O2 que no pueden reparar
+      if (st===2){ const g=(a-6)/3; for (let k=0;k<3;k++){ const x=x0-40+k*40, y=80+g*70; s+=at(x-5,y,5,C.O)+at(x+5,y,5,C.O); } s+=tx(x0+38,Y0-24,'✕',{fs:22,w:800,c:'#c0392b'}); }
+      if (st===3){ s+=arr(x0+60,Y0+20,x0+60,Y0+20+Math.max(10,d*0.8),'#c0392b',2.4,9)+tx(x0+70,Y0+40,'avanza hacia adentro',{fs:12,w:700,c:'#c0392b',h:true});
+        const r2=rng(6); for (let k=0;k<5;k++){ const t=((a*0.6+r2())%1); s+=`<circle cx="${f1(x0+(r2()-0.5)*10)}" cy="${f1(Y0+d*(1-t))}" r="3" fill="#9a6b2f"/>`; } }
+      const E=[['1. Se rompe la película pasivante en un punto','(una imperfección, una inclusión, un golpe)'],['2. Llegan los aniones agresivos: cloruros (Cl⁻)','se concentran justo en ese punto'],['3. La película no logra autorregenerarse','el medio es demasiado agresivo ahí adentro'],['4. El ataque avanza en profundidad','boca chica, cavidad profunda: casi no se ve desde afuera']][st];
+      s+=tx(270,58,E[0],{a:'middle',fs:13.5,w:700,h:true})+tx(270,76,E[1],{a:'middle',fs:12,c:'var(--muted)',h:true});
+      return s; } }; })();
+
+// ===== 9. picado y fatiga =====
+FIGS.fatiga=(function(){ const L=70,R=470,T=130,B=270, x0=270, pd=38;
+  return { fin:9,
+    base:()=>titulo('La picadura actúa como una entalla','concentra tensiones y arranca una fisura por fatiga'),
+    dyn:(a)=>{ const amp=0.5+0.5*Math.sin(a*4.2); const nc=Math.floor(a*4.2/(2*Math.PI)); let s='';
+      const pit=x=>T+pd*Math.exp(-Math.pow((x-x0)/11,2));
+      const top=[]; for (let x=L;x<=R;x+=3) top.push([x,pit(x)]);
+      s+=`<polygon points="${pl(top)} ${R},${B} ${L},${B}" fill="#d5dbe2" stroke="#55606d"/>`;
+      for (let y0=T+10;y0<B;y0+=11){ const P=[]; for (let x=L;x<=R;x+=3){ const sh=(pd+8)*Math.exp(-Math.pow((x-x0)/(16+(y0-T)*0.5),2))*Math.exp(-(y0-T)/38); P.push([x,y0+sh]); }
+        s+=`<polyline points="${pl(P)}" fill="none" stroke="var(--p1)" stroke-width="1.1" opacity="0.7"/>`; }
+      const f=24+amp*30; s+=arr(L-4,200,L-4-f,200,'#c0392b',4,13)+arr(R+4,200,R+4+f,200,'#c0392b',4,13)+arr(L-4,165,L-4-f,165,'#c0392b',4,13)+arr(R+4,165,R+4+f,165,'#c0392b',4,13)+arr(L-4,235,L-4-f,235,'#c0392b',4,13)+arr(R+4,235,R+4+f,235,'#c0392b',4,13);
+      const cr=Math.min(70,Math.max(0,(a-3)*14)); if (cr>0) s+=`<polyline points="${x0},${T+pd} ${x0+2},${f1(T+pd+cr*0.4)} ${x0-1},${f1(T+pd+cr*0.75)} ${x0+1},${f1(T+pd+cr)}" fill="none" stroke="#111" stroke-width="2"/>`;
+      s+=arr(x0+70,T+pd+8,x0+8,T+pd+4,'var(--fg)',1.3,7)+tx(x0+74,T+pd+12,'líneas de fuerza amontonadas:',{fs:11.5,w:700,h:true})+tx(x0+74,T+pd+27,'tensión local mucho mayor',{fs:11.5,h:true});
+      if (cr>0) s+=tx(x0-12,T+pd+cr+16,'fisura de fatiga',{a:'end',fs:12,w:700,h:true});
+      s+=reloj(270,320,`carga variable · ciclo ${nc}`);
+      return s; } }; })();
+
+// ===== 10. IRCP: fórmula y criterios =====
+const CRIT=[[15,20,'Malo','#d9534f'],[20,25,'Regular','#f0ad4e'],[25,30,'Bueno','#8cc152'],[30,50,'Muy bueno','#2f9e5b']];
+function escalaIRCP(x0,x1,y,h,vmin=15,vmax=50){ const px=v=>x0+(v-vmin)/(vmax-vmin)*(x1-x0); let s='';
+  CRIT.forEach(([a,b,n,c])=>{ s+=`<rect x="${f1(px(a))}" y="${y}" width="${f1(px(Math.min(b,vmax))-px(a))}" height="${h}" fill="${c}" opacity="0.85"/>`+tx((px(a)+px(Math.min(b,vmax)))/2,y+h/2+4,n,{a:'middle',fs:11.5,w:700,c:'#fff'}); });
+  for (const v of [15,20,25,30,40,50]) if (v<=vmax) s+=tx(px(v),y+h+14,String(v),{a:'middle',fs:11});
+  return {s,px}; }
+FIGS.ircp={ fin:4,
+  base:()=>{ let s=titulo('Índice de Resistencia a la Corrosión por Picado');
+    s+=tx(270,78,'IRCP = %Cr + %Cu + 3,3·%Mo + 16·%N',{a:'middle',fs:19,w:800});
+    s+=tx(270,108,'¿Cuánto suma 1 % de cada elemento?',{a:'middle',fs:12.5,w:700,c:'var(--muted)'});
+    const E=escalaIRCP(70,500,290,24); s+=tx(70,280,'Criterio de la cátedra',{fs:12,w:700})+E.s;
+    return s; },
+  dyn:(a)=>{ const u=ease(a/3); let s=''; const B=[['Cr',1,C.Cr],['Cu',1,C.Cu],['Mo',3.3,C.Mo],['N',16,C.N]];
+    B.forEach(([e,v,c],k)=>{ const y=128+k*32; s+=chip(70,y+13,e,c,{w:36})+`<rect x="116" y="${y}" width="${f1(u*v/16*360)}" height="20" rx="3" fill="${c}"/>`+tx(116+u*v/16*360+6,y+15,`+${coma(v)}`,{fs:12.5,w:700}); });
+    return s; } };
+
+// ===== 11. ejercicio IRCP =====
+const EJ=[['304',19,0,0,0],['304LN',19,0,0.13,0],['316LN',17,2.5,0.13,0],['2205*',22,3.1,0.17,0]];
+FIGS.ircpej={ fin:9,
+  base:()=>{ let s=titulo('Ejercicio: ¿cuál resiste mejor el picado?','barras: aporte de cada elemento al IRCP');
+    const E=escalaIRCP(120,500,312,20,0,40); s+=E.s.replace(/>0</,'>0<');
+    for (const v of [20,25,30]) s+=ln(E.px(v),62,E.px(v),306,'var(--muted)',1,'4 3');
+    s+=tx(30,368,'* dúplex 2205: composición típica, no está en el ejercicio de la cátedra',{fs:10.5,c:'var(--muted)'});
+    return s; },
+  dyn:(a)=>{ const px=v=>120+v/40*380; let s='';
+    EJ.forEach(([n,cr,mo,ni,cu],k)=>{ const y=78+k*56, g=ease((a-k*1.8)/1.6); if (g<=0) return; const parts=[[cr,C.Cr,'Cr'],[3.3*mo,C.Mo,'Mo'],[16*ni,C.N,'N']]; let x=0;
+      s+=tx(112,y+17,n,{a:'end',fs:13,w:800});
+      parts.forEach(([v,c,lab])=>{ if (v<=0) return; const w=v*g; s+=`<rect x="${f1(px(x))}" y="${y}" width="${f1(px(x+w)-px(x))}" height="26" fill="${c}" stroke="var(--panel)"/>`; if (w>2.4) s+=tx((px(x)+px(x+w))/2,y+17,lab,{a:'middle',fs:11,w:700,c:'#fff'}); x+=w; });
+      const tot=cr+3.3*mo+16*ni; if (g>=1){ const cat=CRIT.find(c=>tot>=c[0]&&tot<c[1])||CRIT[0]; s+=tx(px(tot)+6,y+13,fx(tot),{fs:13,w:800})+tx(px(tot)+6,y+27,cat[2],{fs:11,w:700,c:cat[3]}); } });
+    return s; } };
+
+// ===== 12. sufijos AISI =====
+FIGS.sufijos={ base:()=>{ let s=titulo('Cómo se lee la designación AISI');
+  const P=[['3',C.Ni,'serie 300','austeníticos (Cr-Ni)'],['16',C.Mo,'número de grado','316: el 18-8 con Mo'],['L',C.C,'bajo carbono','C < 0,03 %'],['N',C.N,'nitrógeno agregado','más resistencia']];
+  let x=140; P.forEach(([t,c,a,b],k)=>{ const w=t.length*30+16; s+=`<rect x="${x}" y="80" width="${w}" height="60" rx="8" fill="${c}"/>`+tx(x+w/2,123,t,{a:'middle',fs:38,w:800,c:'#fff'});
+    const yy=180+(3-k)*46; s+=ln(x+w/2,140,x+w/2,yy-4,c,1.6)+ln(x+w/2,yy-4,392,yy-4,c,1.6)+at(x+w/2,yy-4,3,c)+tx(398,yy,a,{fs:13,w:800,c})+tx(398,yy+15,b,{fs:11.5,c:'var(--muted)'}); x+=w+10; });
+  s+=tx(128,112,'AISI',{a:'end',fs:20,w:800,c:'var(--muted)'});
+  s+=tx(270,372,'Otros: S (C < 0,08 %), H (más C), F/Se (corte libre), Cu (más resistencia al picado)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== 13. mapa de familias =====
+FIGS.familias={ base:()=>{ const K=mkChart({L:80,R:500,T:58,B:330,xa:0,xb:25,ya:10,yb:32}); let s=titulo('Las familias según su Cr y su Ni','esquema con los rangos de la cátedra');
+  s+=K.ejes([0,5,10,15,20,25],[10,12,15,20,25,30],'% Ni','% Cr');
+  const box=(a,b,c,d,col,nom,lx,ly,ex)=>`<rect x="${f1(K.px(a))}" y="${f1(K.py(d))}" width="${f1(K.px(b)-K.px(a))}" height="${f1(K.py(c)-K.py(d))}" rx="5" fill="${col}" fill-opacity="0.28" stroke="${col}" stroke-width="2"/>`+tx(lx,ly,nom,{fs:13,w:800,c:col,h:true})+(ex?tx(lx,ly+15,ex,{fs:11,c:'var(--muted)',h:true}):'');
+  s+=box(8,22,16,25,'#2f7fd1','Austeníticos',K.px(14),K.py(17.5),'16–25 Cr · 8–22 Ni');
+  s+=box(2.5,10,18,30,'#8a55c9','Dúplex',K.px(4),K.py(29),'18–30 Cr · 2,5–10 Ni');
+  s+=box(0,1.2,12,27,'#c98a1f','Ferríticos',K.px(1.6),K.py(14.8),'> 12 Cr · sin Ni · muy poco C');
+  s+=`<rect x="${f1(K.px(0)+3)}" y="${f1(K.py(17))}" width="${f1(K.px(1.2)-K.px(0)-6)}" height="${f1(K.py(12)-K.py(17))}" fill="#5b6675" fill-opacity="0.55"/>`;
+  s+=tx(K.px(1.6),K.py(12.4),'Martensíticos: 12–17 Cr pero con más C (0,12–1,2 %)',{fs:11.5,w:700,c:'#4b5563',h:true});
+  s+=ln(K.L,K.py(12),K.R,K.py(12),C.Cr,1.2,'5 3')+tx(K.R-4,K.py(12)+14,'mínimo 12 % Cr',{a:'end',fs:11,w:700,c:C.Cr,h:true});
+  return s; } };
+
+// ===== micrografías de familias =====
+const GF=voronoiN(16,21,70), GA=voronoiN(15,33,70), GM=voronoiN(12,5,70);
+function maclas(G,cx,cy,id){ let s=''; const r=rng(11); G.forEach((q,k)=>{ if (r()<0.45) return; const a=r()*Math.PI, ux=Math.cos(a), uy=Math.sin(a), off=(r()-0.5)*16, w=4+r()*6;
+  s+=`<defs><clipPath id="${id}${k}"><polygon points="${polyS(q.p,cx,cy)}"/></clipPath></defs><g clip-path="url(#${id}${k})"><polygon points="${[[-90,off],[90,off],[90,off+w],[-90,off+w]].map(([x,y])=>`${f1(cx+q.s[0]+x*ux-y*uy)},${f1(cy+q.s[1]+x*uy+y*ux)}`).join(' ')}" fill="#e9f3fb" stroke="#6b7785" stroke-width="0.9"/></g>`; }); return s; }
+function agujas(cx,cy,R,seed,n=60){ const r=rng(seed); let s=''; for (let k=0;k<n;k++){ const x=cx+(r()*2-1)*R, y=cy+(r()*2-1)*R, L=6+r()*18, a=r()*Math.PI; s+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#3d4652" stroke-width="${f1(1.2+L/14)}" stroke-linecap="round"/>`; } return s; }
+function tarjetas(x,y,items){ let s=''; items.forEach(([t,ok],k)=>{ const yy=y+k*27; s+=`<circle cx="${x+8}" cy="${yy-4}" r="${ok==='·'?4:8}" fill="${ok===true?'var(--a1)':ok===false?'#c0392b':ok==='·'?'var(--muted)':'var(--p4)'}"/>`+tx(x+8,yy,ok===true?'✓':ok===false?'✕':ok==='·'?'':'!',{a:'middle',fs:11,w:800,c:'#fff'})+tx(x+22,yy,t,{fs:12.5}); }); return s; }
+FIGS.ferr={ base:()=>{ let s=titulo('Ferríticos (serie 400: 430, 409, 446)');
+  s+=microC('mf',130,150,90,GF.map(q=>({p:q.p.map(([x,y])=>[x*1.29,y*1.29])})),C.fer)+tx(130,258,'ferrita equiaxial (esquema)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=cubo(130,320,40,'BCC','#d9c48a').replace(/^/,'')+tx(185,325,'BCC a toda T',{fs:12,w:700});
+  s+=tarjetas(270,90,[['más de 12 % Cr, muy poco C, sin Ni',true],['estructura BCC (ferrita) siempre',true],['magnéticos',true],['no se templan: no pasan por γ',false],['transición dúctil-frágil (BCC)',false],['más baratos (no llevan Ni)',true],['usos: piletas, tuberías, escapes,','·'],['intercambiadores de calor','·']]);
+  return s; } };
+FIGS.duplex=(function(){ const r=rng(14), isl=[]; for (let k=0;k<26;k++) isl.push([(r()*2-1)*90,(r()*2-1)*90,10+r()*26,4+r()*7,(r()-0.5)*16]);
+  return { base:()=>{ let s=titulo('Dúplex o austeno-ferríticos (ej. 2205)');
+    let ex=isl.map(([x,y,a,b,an])=>`<ellipse cx="${f1(140+x)}" cy="${f1(160+y)}" rx="${f1(a)}" ry="${f1(b)}" transform="rotate(${f1(an)} ${f1(140+x)} ${f1(160+y)})" fill="#eef5fb" stroke="#6b7785" stroke-width="1"/>`).join('');
+    s+=`<defs><clipPath id="cdx"><circle cx="140" cy="160" r="100"/></clipPath></defs><g clip-path="url(#cdx)"><rect x="40" y="60" width="200" height="200" fill="#a9b1bb"/>${ex}</g><circle cx="140" cy="160" r="100" fill="none" stroke="var(--axis)" stroke-width="2.4"/>`;
+    s+=arr(250,92,190,118,'var(--fg)',1.3,7)+tx(252,90,'austenita γ (clara)',{fs:12,w:700})+arr(250,242,200,222,'var(--fg)',1.3,7)+tx(252,252,'ferrita α (gris)',{fs:12,w:700});
+    s+=tx(140,280,'≈ 50 % α + 50 % γ, laminado (esquema)',{a:'middle',fs:11.5,c:'var(--muted)'});
+    s+=tarjetas(292,130,[['18–30 % Cr y 2,5–10 % Ni','·'],['muy alta resistencia mecánica',true],['excelente a corrosión bajo tensión',true],['con cloruros: IRCP > 30',true]]);
+    s+=tarjetas(30,320,[['usos: tanques, tuberías offshore, bombas de agua de mar, rodillos (fatiga)','·']]);
+    return s; } }; })();
+FIGS.tabla={ base:()=>{ let s=titulo('Las familias, lado a lado');
+  const F=['Ferríticos','Martensíticos','Austeníticos','Dúplex'], cols=['#c98a1f','#4b5563','#2f7fd1','#8a55c9'];
+  const R=[['Estructura','BCC (α)','martensita','FCC (γ)','α + γ'],['Magnético',true,true,false,true],['Se templa',false,true,false,false],['Transición D-F',true,true,false,'suave'],['Resist. corrosión','media','baja','alta','muy alta'],['Resist. mecánica','baja','muy alta','media*','alta']];
+  const x0=150, w=95; F.forEach((f,k)=>{ s+=`<rect x="${x0+k*w+2}" y="56" width="${w-4}" height="28" rx="6" fill="${cols[k]}"/>`+tx(x0+k*w+w/2,75,f,{a:'middle',fs:12,w:800,c:'#fff'}); });
+  R.forEach((row,j)=>{ const y=112+j*40; s+=`<rect x="20" y="${y-22}" width="500" height="36" fill="${j%2?'transparent':'var(--soft)'}"/>`+tx(28,y,row[0],{fs:12.5,w:700});
+    row.slice(1).forEach((v,k)=>{ const x=x0+k*w+w/2; if (v===true) s+=tx(x,y+1,'✓ sí',{a:'middle',fs:13,w:800,c:'var(--a1)'}); else if (v===false) s+=tx(x,y+1,'✕ no',{a:'middle',fs:13,w:800,c:'#c0392b'}); else s+=tx(x,y,v,{a:'middle',fs:12.5}); }); });
+  s+=tx(20,372,'* los austeníticos se endurecen mucho por deformación en frío',{fs:11,c:'var(--muted)'});
+  return s; } };
+
+// ===== martensíticos y austeníticos: el lazo γ se agranda =====
+const ZK=mkChart({L:70,R:320,T:58,B:345,xa:0,xb:30,ya:0,yb:1500});
+function zoomFeCr(){ let s=`<rect x="${ZK.L}" y="${ZK.T}" width="${ZK.R-ZK.L}" height="${ZK.B-ZK.T}" fill="color-mix(in srgb, ${C.fer} 55%, var(--panel))"/>`;
+  s+=ZK.ejes([0,10,20,30],[0,300,600,900,1200,1500],'% Cr','Temperatura (°C)'); s+=tx(ZK.px(28),ZK.py(1420),'α',{a:'middle',fs:15,w:800}); return s; }
+function lazo(P,col,fill,da){ const Q=P.map(([c,T])=>[ZK.px(Math.min(c,30)),ZK.py(Math.max(T,0))]); return `<polygon points="${pl(Q)}" fill="${fill}" stroke="${col}" stroke-width="1.8"${da?` stroke-dasharray="${da}"`:''}/>`; }
+FIGS.mart={ fin:8,
+  base:()=>{ let s=titulo('Martensíticos (410, 420, 440C): el carbono permite templar')+zoomFeCr();
+    s+=lazo(loopTr(17/12.2,700),'#2c6aa0',C.aus)+lazo(suave(LOOP),'var(--muted)','none','4 3');
+    s+=tx(ZK.px(9.5),ZK.py(1190),'γ con ≈ 0,3 % C',{a:'middle',fs:11.5,w:700,c:'#1d4f7a',h:true})+tx(ZK.px(15.5),ZK.py(1270),'sin C',{fs:11,c:'var(--muted)',h:true});
+    s+=ln(ZK.px(13),ZK.T,ZK.px(13),ZK.B,'var(--p2)',1.2,'3 3')+tx(ZK.px(13)+4,ZK.T+14,'13 % Cr (AISI 420)',{fs:11.5,w:700,c:'var(--p2)',h:true});
+    return s; },
+  dyn:(a)=>{ let T, fase; if (a<2.5){ T=25+ease(a/2.5)*975; fase=0; } else if (a<4){ T=1000; fase=1; } else if (a<5){ T=1000-ease(a-4)*975; fase=2; } else { T=25; fase=3; }
+    let s=at(ZK.px(13),ZK.py(T),6.5,'var(--p2)','',{st:'var(--panel)',sw:1.5});
+    const g=ease((a-2)/1.5), m=ease((a-4.3)/0.7);
+    let ex=''; if (g<1) ex+=`<g opacity="${f1(1-g)}">`+GM.map(q=>`<circle cx="${f1(430+q.s[0]*0.8)}" cy="${f1(160+q.s[1]*0.8)}" r="2.6" fill="#333"/>`).join('')+'</g>';
+    if (m>0) ex+=`<g opacity="${f1(m)}"><rect x="340" y="70" width="180" height="180" fill="#e3e7ec"/>${agujas(430,160,70,3,70)}</g>`;
+    s+=microC('mm',430,160,80,GM,(q)=>g<0.5?C.fer:C.aus,ex);
+    const lab=m>0.5?['martensita','muy dura: hasta 60 HRC (440C)']:g>0.5?['austenita γ','todo el C se disuelve']:['ferrita + carburos','estado recocido'];
+    s+=tx(430,264,lab[0],{a:'middle',fs:13,w:800})+tx(430,280,lab[1],{a:'middle',fs:11.5,c:'var(--muted)'});
+    s+=tx(430,306,fase===0?'calentando…':fase===1?'austenizado a 1000 °C':fase===2?'¡temple!':'templado',{a:'middle',fs:12.5,w:700,c:'var(--p2)'});
+    s+=tx(430,322,`T = ${Math.round(T)} °C`,{a:'middle',fs:11.5,c:'var(--muted)'});
+    return s; } };
+FIGS.aust={ fin:8,
+  base:()=>titulo('Austeníticos (304, 316, 310): el níquel estabiliza la γ')+zoomFeCr()+ln(ZK.px(18),ZK.T,ZK.px(18),ZK.B,'var(--p1)',1.2,'3 3')+tx(ZK.px(18)+4,ZK.T+14,'18 % Cr',{fs:11.5,w:700,c:'var(--p1)',h:true}),
+  dyn:(a)=>{ const e=ease(a/4); const ni=e*8; const P=loopTr(lerp(1,2.4,e),lerp(850,-260,e)); let s=lazo(P,'#2c6aa0',C.aus);
+    s+=tx(ZK.px(6),ZK.py(1150),'γ',{a:'middle',fs:16,w:800,c:'#1d4f7a'});
+    s+=`<rect x="${ZK.L+8}" y="${ZK.B-34}" width="110" height="24" rx="6" fill="var(--panel)" stroke="var(--line)"/>`+tx(ZK.L+63,ZK.B-17,`Ni = ${fx(ni,1)} %`,{a:'middle',fs:13,w:800,c:C.Ni});
+    const u=ease((a-4.5)/2.5), T=1100-u*1075, g=enLoop(P,18,T);
+    s+=at(ZK.px(18),ZK.py(T),6.5,'var(--p1)','',{st:'var(--panel)',sw:1.5});
+    let ex=''; if (g) ex+=maclas(GA,430,160,'mcA');
+    s+=microC('ma',430,160,80,GA,g?C.aus:C.fer,ex);
+    s+=tx(430,264,g?'austenita γ (FCC)':'ferrita α (BCC)',{a:'middle',fs:13,w:800})+tx(430,280,g?'con maclas, a 25 °C':'sin Ni: siempre α',{a:'middle',fs:11.5,c:'var(--muted)'});
+    if (a>=7.5){ s+=tx(430,304,'no magnético · sin transición D-F',{a:'middle',fs:11.5,w:700,c:'var(--a1)'})+tx(430,320,'no se templa: sólo endurece en frío',{a:'middle',fs:11.5,w:700,c:'var(--p1)'}); }
+    s+=tx(ZK.px(18)+6,ZK.py(T)+4,`${Math.round(T)} °C`,{fs:11,w:700,h:true});
+    return s; } };
+
+// ===== 14. curvas de tracción =====
+const TRAC=[['Martensítico','#1f4fd1',[[0,0],[2.6,700],[4,1100],[6,1160],[9,1170],[12,1140],[14,1060]]],
+            ['Dúplex','#1db33b',[[0,0],[1.5,420],[2.5,560],[6,650],[14,710],[24,740],[32,700],[35,640]]],
+            ['Ferrítico','#d9b400',[[0,0],[1.3,330],[2.2,430],[8,490],[18,530],[26,545],[31,500],[33,460]]],
+            ['Austenítico','#d62828',[[0,0],[1,220],[2.2,300],[10,420],[25,530],[40,590],[50,600],[56,540],[58,470]]]];
+const TK=mkChart({L:80,R:500,T:52,B:330,xa:0,xb:70,ya:0,yb:1400});
+FIGS.traccion={ fin:8,
+  base:()=>titulo('Curvas de tracción por familia')+TK.ejes([0,10,20,30,40,50,60,70],[0,200,400,600,800,1000,1200,1400],'Deformación (%)','Tensión (MPa)'),
+  dyn:(a)=>{ let s=''; TRAC.forEach(([n,c,P],k)=>{ const g=ease((a-k*1.6)/2.2); if (g<=0) return; const S=suave(P,10); const m=Math.max(2,Math.round(g*S.length));
+    s+=`<polyline points="${pl(S.slice(0,m),[TK.px,TK.py])}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    if (g>=1){ const e=P[P.length-1], top=P.reduce((q,p)=>p[1]>q[1]?p:q); const lx=n==='Austenítico'?TK.px(46):n==='Ferrítico'?TK.px(33.5):TK.px(top[0]+3); const ly=n==='Ferrítico'?TK.py(420):TK.py(top[1])-10;
+      s+=tx(lx,ly,n,{a:n==='Austenítico'?'middle':'start',fs:12.5,w:800,c,h:true}); } });
+    return s; } };
+
+// ===== 15. transición dúctil-frágil =====
+const CH=[['Austenítico','#2f7fd1',T=>150+60*(1/(1+Math.exp(-(T+130)/40))),T=>110+100*(1/(1+Math.exp(-(T+150)/45)))+8],
+          ['Dúplex','#8a55c9',T=>205*(1/(1+Math.exp(-(T+55)/13)))+5,T=>190*(1/(1+Math.exp(-(T+35)/12)))],
+          ['Ferrítico','#e8890c',T=>170*(1/(1+Math.exp(-(T+12)/9)))+4,T=>150*(1/(1+Math.exp(-(T-5)/9)))],
+          ['Martensítico','#e256b4',T=>78*(1/(1+Math.exp(-(T-18)/5)))+3,T=>62*(1/(1+Math.exp(-(T-30)/5)))]];
+const CK=mkChart({L:80,R:500,T:52,B:330,xa:-200,xb:100,ya:0,yb:250});
+FIGS.charpy={ fin:9,
+  base:()=>{ let s=titulo('Energía de impacto Charpy vs temperatura')+CK.ejes([-200,-150,-100,-50,0,50,100],[0,50,100,150,200,250],'Temperatura (°C)','Energía absorbida (J)',v=>v>0?'+'+v:String(v));
+    CH.forEach(([n,c,hi,lo])=>{ const A=[],B=[]; for (let T=-200;T<=100;T+=2){ A.push([CK.px(T),CK.py(Math.min(245,hi(T)))]); B.push([CK.px(T),CK.py(Math.max(1,lo(T)))]); }
+      s+=`<polygon points="${pl(A)} ${pl(B.reverse())}" fill="${c}" opacity="0.55"/>`; });
+    s+=tx(CK.px(-196),CK.py(122),'Austenítico',{fs:12.5,w:800,c:'#2f7fd1',h:true})+tx(CK.px(-120),CK.py(70),'Dúplex',{fs:12.5,w:800,c:'#8a55c9',h:true})+tx(CK.px(40),CK.py(110),'Ferrítico',{fs:12.5,w:800,c:'#e8890c',h:true})+tx(CK.px(-15),CK.py(35),'Martensítico',{a:'end',fs:12.5,w:800,c:'#e256b4',h:true});
+    return s; },
+  dyn:(a)=>{ const T=100-ease(a/8)*300; let s=ln(CK.px(T),CK.T,CK.px(T),CK.B,'var(--fg)',1.3);
+    s+=`<rect x="${f1(T>-60?CK.px(T)-150:CK.px(T)+8)}" y="58" width="142" height="84" rx="6" fill="var(--panel)" stroke="var(--line)" opacity="0.94"/>`;
+    const bx=T>-60?CK.px(T)-142:CK.px(T)+16; s+=tx(bx,75,`T = ${Math.round(T)} °C`,{fs:12.5,w:800});
+    CH.forEach(([n,c,hi,lo],k)=>{ const E=(hi(T)+lo(T))/2; s+=at(CK.px(T),CK.py(E),4.5,c)+tx(bx,92+k*14,`${n}: ${Math.round(E)} J`,{fs:11,w:700,c}); });
+    return s; } };
+
+// ===== 16. imán =====
+FIGS.iman={ fin:9,
+  base:()=>titulo('Ensayo rápido de laboratorio: el imán')+`<rect x="60" y="250" width="170" height="26" rx="3" fill="#c9d1d9" stroke="#55606d"/><rect x="310" y="250" width="170" height="26" rx="3" fill="#dde3ea" stroke="#55606d"/>`+tx(145,300,'Muestra A',{a:'middle',fs:13,w:700})+tx(395,300,'Muestra B',{a:'middle',fs:13,w:700}),
+  dyn:(a)=>{ let s=''; const d1=ease(a/2), up=ease((a-2.6)/1.5), d2=ease((a-4.5)/2), up2=ease((a-7)/1.2);
+    const yA=200+d1*48-up*90; s+=iman(145,yA,1.2); if (up>0){ s+=`<rect x="60" y="${f1(250-up*90)}" width="170" height="26" rx="3" fill="#c9d1d9" stroke="#55606d"/>`; s+=tx(145,72,'¡se pega!',{a:'middle',fs:14,w:800,c:'var(--a1)'}); }
+    const yB=200+d2*48-up2*90; s+=iman(395,yB,1.2); if (up2>0) s+=tx(395,72,'no se pega',{a:'middle',fs:14,w:800,c:'#c0392b'});
+    if (a>=8.2){ s+=tx(145,322,'ferrítico (o martensítico)',{a:'middle',fs:12.5,w:800})+tx(145,338,'BCC: magnético',{a:'middle',fs:11.5,c:'var(--muted)'});
+      s+=tx(395,322,'austenítico',{a:'middle',fs:12.5,w:800})+tx(395,338,'FCC: no magnético',{a:'middle',fs:11.5,c:'var(--muted)'}); }
+    return s; } };
+
+// ===== 17. problemas con la temperatura: regla =====
+const BANDAS=[[400,500,'Fragilización a 475 °C','precipitado α′ rico en Cr','#e8890c'],[540,870,'Fase sigma (σ)','intermetálico Fe–Cr duro y frágil',C.sig],[900,950,'Sensibilización','carburos de Cr en bordes de grano','#2a5bd7']];
+function regla(y0,o={}){ const px=T=>60+(T-300)/(1000-300)*440; let s=ln(60,y0,500,y0,'var(--axis)',1.4);
+  for (let T=300;T<=1000;T+=100){ s+=ln(px(T),y0,px(T),y0+6,'var(--axis)',1.2)+tx(px(T),y0+20,String(T),{a:'middle',fs:11}); }
+  s+=tx(280,y0+38,'Temperatura de servicio o de calentamiento (°C)',{a:'middle',fs:12,w:600});
+  BANDAS.forEach(([a,b,n,d,c],k)=>{ const y=o.y?o.y[k]:y0-62*(3-k); const hl=(o.hl||[]).includes(k)?' class="hl"':'';
+    s+=`<g${hl}><rect x="${f1(px(a))}" y="${f1(y)}" width="${f1(Math.max(6,px(b)-px(a)))}" height="${y0-y}" fill="${c}" opacity="0.16"/><rect x="${f1(px(a))}" y="${f1(y)}" width="${f1(Math.max(6,px(b)-px(a)))}" height="22" rx="4" fill="${c}"/>`;
+    const xl=k===2?px(a)-6:px(a)+6; s+=tx(xl,y+15,k===0?'400–500':k===1?'540–870 °C':'900–950',{a:k===2?'end':'start',fs:11.5,w:800,c:k===2?c:'#fff'});
+    s+=tx(k===2?px(a)-6:px(a)+4,y+38,n,{a:k===2?'end':'start',fs:12.5,w:800,c,h:true})+tx(k===2?px(a)-6:px(a)+4,y+53,d,{a:k===2?'end':'start',fs:11,c:'var(--muted)',h:true})+'</g>'; });
+  return {s,px}; }
+FIGS.tempmap={ base:()=>titulo('Tres problemas, tres rangos de temperatura')+regla(310,{y:[90,150,210]}).s };
+FIGS.tempres={ base:()=>{ let s=titulo('Problemas con la temperatura: causa y solución');
+  const D=[['Fragilización a 475 °C','400–500 °C (ferríticos)','Causa: precipitado α′ rico en Cr, coherente: distorsiona la red','Solución: calentar > ~600 °C (590 °C) y enfriar rápido → incoherente','#e8890c'],
+           ['Fase sigma σ','540–870 °C','Causa: intermetálico Fe–Cr duro y frágil, consume Cr','Solución: calentar > 900 °C (se disuelve) y enfriar rápido; periódico','#8f2d3a'],
+           ['Sensibilización','900–950 °C','Causa: carburos de Cr en bordes → bordes sin Cr → corrosión intergranular','Solución: bajo C (grados L) y/o estabilizar con Ti o Nb','#2a5bd7']];
+  D.forEach(([n,r,c1,c2,col],k)=>{ const y=56+k*98; s+=`<rect x="20" y="${y}" width="500" height="88" rx="10" fill="var(--panel)" stroke="${col}" stroke-width="2"/><rect x="20" y="${y}" width="10" height="88" rx="4" fill="${col}"/>`;
+    s+=tx(42,y+22,n,{fs:14,w:800,c:col})+tx(508,y+22,r,{a:'end',fs:12.5,w:700})+tx(42,y+46,c1,{fs:12})+tx(42,y+70,c2,{fs:12,w:700}); });
+  return s; } };
+
+// ===== 18. fragilización a 475 °C (escala atómica) =====
+const RED=(function(){ const nc=18,nr=11,d=16,x0=44,y0=66, r=rng(31); const sites=[]; for (let j=0;j<nr;j++) for (let i=0;i<nc;i++) sites.push([x0+i*d,y0+j*d]);
+  const cen=[[118,130,23],[236,186,23],[262,98,21]]; const isCr=sites.map(()=>r()<0.24);
+  const tgt=[]; cen.forEach(([cx,cy,R])=>{ sites.forEach((p,k)=>{ if (Math.hypot(p[0]-cx,p[1]-cy)<R) tgt.push(k); }); });
+  const crIdx=sites.map((p,k)=>k).filter(k=>isCr[k]); const used=new Set(), mov=[];
+  tgt.forEach(t=>{ let best=-1,bd=1e9; crIdx.forEach(k=>{ if (used.has(k)) return; const dd=Math.hypot(sites[k][0]-sites[t][0],sites[k][1]-sites[t][1]); if (dd<bd){bd=dd;best=k;} }); if (best>=0){ used.add(best); mov.push([best,t]); } });
+  const quietos=crIdx.filter(k=>!used.has(k));
+  return {nc,nr,d,x0,y0,sites,cen,mov,quietos}; })();
+function disp(p,u,cen){ let dx=0,dy=0; for (const [cx,cy,R] of cen){ const vx=p[0]-cx, vy=p[1]-cy, r=Math.hypot(vx,vy)||1; const m=u*4.2*Math.exp(-Math.max(0,r-R*0.6)/22)*(r<R*0.6?r/(R*0.6):1); dx+=vx/r*m; dy+=vy/r*m; } return [p[0]+dx,p[1]+dy]; }
+function red(u,o={}){ const {nc,nr,sites}=RED, cen=o.cen||RED.cen; const P=sites.map(p=>disp(p,u,cen)); let s='';
+  const oc=o.ocultar||(()=>false);
+  for (let j=0;j<nr;j++){ const row=[]; for (let i=0;i<nc;i++){ const k=j*nc+i; if (!oc(sites[k])) row.push(P[k]); else { if (row.length>1) s+=`<polyline points="${pl(row)}" fill="none" stroke="var(--line)" stroke-width="1"/>`; row.length=0; } } if (row.length>1) s+=`<polyline points="${pl(row)}" fill="none" stroke="var(--line)" stroke-width="1"/>`; }
+  for (let i=0;i<nc;i++){ const col=[]; for (let j=0;j<nr;j++){ const k=j*nc+i; if (!oc(sites[k])) col.push(P[k]); else { if (col.length>1) s+=`<polyline points="${pl(col)}" fill="none" stroke="var(--line)" stroke-width="1"/>`; col.length=0; } } if (col.length>1) s+=`<polyline points="${pl(col)}" fill="none" stroke="var(--line)" stroke-width="1"/>`; }
+  P.forEach((p,k)=>{ if (!oc(sites[k])) s+=at(p[0],p[1],5.6,C.Fe,'',{sw:0.5}); });
+  return {s,P}; }
+const PANEL475=()=>at(372,330,6,C.Fe)+tx(384,334,'Fe',{fs:11.5})+at(420,330,6,C.Cr)+tx(432,334,'Cr',{fs:11.5});
+FIGS.f475={ fin:10,
+  base:()=>titulo('Fragilización a 475 °C: ¿qué pasa adentro?','ferrita de un inoxidable ferrítico, escala atómica (esquema)'),
+  dyn:(a)=>{ const u=ease(a/5); const R=red(u); let s=R.s;
+    const {sites,mov,quietos}=RED;
+    quietos.forEach(k=>{ const p=R.P[k]; s+=at(p[0],p[1],5.6,C.Cr,'',{sw:0.5}); });
+    mov.forEach(([k,t])=>{ const A=R.P[k], B=R.P[t]; s+=at(lerp(A[0],B[0],u),lerp(A[1],B[1],u),5.6,C.Cr,'',{sw:0.5}); });
+    if (u>0.9) RED.cen.forEach(([cx,cy,R0])=>{ s+=`<circle cx="${cx}" cy="${cy}" r="${R0+4}" fill="none" stroke="${C.Cr}" stroke-width="1.4" stroke-dasharray="3 3"/>`; });
+    // dislocación
+    if (a>5.5){ const x=Math.min(118-23-14,44+(a-5.5)*40), y=130; s+=`<g stroke="#111" stroke-width="3" stroke-linecap="round"><line x1="${f1(x-8)}" y1="${y}" x2="${f1(x+8)}" y2="${y}"/><line x1="${f1(x)}" y1="${y}" x2="${f1(x)}" y2="${y-14}"/></g>`;
+      if (x>=118-23-14) s+=tx(x-4,y+26,'la dislocación queda trabada',{fs:11.5,w:800,c:'#111',h:true}); }
+    s+=`<rect x="352" y="62" width="176" height="236" rx="10" fill="var(--panel)" stroke="var(--line)"/>`;
+    s+=tx(440,84,'en servicio a 475 °C',{a:'middle',fs:12.5,w:800,c:'#e8890c'})+tx(440,102,`t = ${Math.round(u*500)} h`,{a:'middle',fs:12,w:700});
+    const st=u<0.3?['El Cr está repartido','en la ferrita (BCC)']:u<1?['El Cr se va juntando','en zonas ricas en Cr']:['Se formó α′:','precipitado rico en Cr'];
+    s+=tx(440,134,st[0],{a:'middle',fs:12.5,w:700})+tx(440,150,st[1],{a:'middle',fs:12,c:'var(--muted)'});
+    if (u>=1){ s+=tx(440,180,'COHERENTE: los planos',{a:'middle',fs:11.5,w:800})+tx(440,195,'siguen de largo pero',{a:'middle',fs:11.5})+tx(440,210,'se curvan (distorsión)',{a:'middle',fs:11.5});
+      if (a>8) s+=tx(440,240,'↑ dureza',{a:'middle',fs:13,w:800,c:'#c0392b'})+tx(440,258,'↓ tenacidad → frágil',{a:'middle',fs:13,w:800,c:'#c0392b'}); }
+    s+=PANEL475();
+    return s; } };
+FIGS.dur475=(function(){ const K=mkChart({L:80,R:470,T:60,B:320,xa:300,xb:700,ya:100,yb:350}); const Ts=[300,400,500,600,700];
+  const D=[['16 % Cr',[160,163,160,140,148],'#7ac943'],['20 % Cr',[165,165,223,145,150],'#1b2a5c'],['30 % Cr',[170,175,325,170,170],'#d0390f']];
+  return { fin:6,
+    base:()=>titulo('Dureza tras 500 h a cada temperatura','datos de la figura de la cátedra')+K.ejes(Ts,[100,150,200,250,300,350],'Temperatura de permanencia (°C)','Dureza (HB)')+`<rect x="${K.px(400)}" y="${K.T}" width="${K.px(500)-K.px(400)}" height="${K.B-K.T}" fill="#e8890c" opacity="0.12"/>`+tx(K.px(450),K.T+16,'400–500 °C',{a:'middle',fs:11.5,w:800,c:'#e8890c'}),
+    dyn:(a)=>{ let s=''; D.forEach(([n,v,c],k)=>{ const g=ease((a-k*1.4)/1.6); if (g<=0) return; const P=Ts.map((T,i)=>[K.px(T),K.py(v[i])]); const m=g*(P.length-1); const pts=P.slice(0,Math.floor(m)+1); if (m%1>0){ const i=Math.floor(m); pts.push([lerp(P[i][0],P[i+1][0],m%1),lerp(P[i][1],P[i+1][1],m%1)]); }
+      s+=`<polyline points="${pl(pts)}" fill="none" stroke="${c}" stroke-width="2.6"/>`+pts.map(p=>at(p[0],p[1],3.5,c)).join('');
+      if (g>=1) s+=tx(K.px(700)+6,K.py(v[4])+(k===0?14:k===1?-2:-4),n,{fs:12,w:800,c}); });
+      if (a>5.5) s+=tx(K.px(500)+8,K.py(325)+4,'¡pico a 500 °C!',{fs:12,w:800,c:'#d0390f',h:true});
+      return s; } }; })();
+FIGS.sol475={ fin:9,
+  base:()=>titulo('Solución: calentar por encima de ~600 °C','los precipitados crecen y se vuelven incoherentes'),
+  dyn:(a)=>{ const g=ease((a-1.5)/3.5); const cen2=[[130,140,30],[255,150,36]]; const coh=1-g;
+    const inside=p=>g>0.5 && cen2.some(([cx,cy,R])=>Math.hypot(p[0]-cx,p[1]-cy)<R);
+    const R=red(coh,{ocultar:inside}); let s=R.s;
+    if (g<=0.5){ RED.quietos.forEach(k=>{ const p=R.P[k]; s+=at(p[0],p[1],5.6,C.Cr,'',{sw:0.5}); }); RED.mov.forEach(([k,t])=>{ const B=R.P[t]; s+=at(B[0],B[1],5.6,C.Cr,'',{sw:0.5,op:1-g*2}); }); }
+    else { RED.quietos.forEach(k=>{ const p=R.P[k]; if (!inside(RED.sites[k])) s+=at(p[0],p[1],5.6,C.Cr,'',{sw:0.5,op:0.5}); });
+      cen2.forEach(([cx,cy,Rr],j)=>{ const rr=Rr*lerp(0.7,1,(g-0.5)*2); const an=(j?22:-17)*Math.PI/180; let o=`<clipPath id="ip${j}"><circle cx="${cx}" cy="${cy}" r="${f1(rr)}"/></clipPath><g clip-path="url(#ip${j})"><circle cx="${cx}" cy="${cy}" r="${f1(rr)}" fill="#f7d9d9"/>`;
+        for (let i=-4;i<=4;i++) for (let k=-4;k<=4;k++){ const x=cx+(i*13)*Math.cos(an)-(k*13)*Math.sin(an), y=cy+(i*13)*Math.sin(an)+(k*13)*Math.cos(an); o+=at(x,y,5.4,C.Cr,'',{sw:0.5}); }
+        s+=o+`</g><circle cx="${cx}" cy="${cy}" r="${f1(rr)}" fill="none" stroke="#7a1d22" stroke-width="2.2"/>`; }); }
+    s+=`<rect x="352" y="62" width="176" height="236" rx="10" fill="var(--panel)" stroke="var(--line)"/>`;
+    const T=a<1.5?475:a<6?Math.round(475+ease((a-1.5)/1)*155):Math.round(630-ease((a-6)/0.8)*605);
+    s+=tx(440,84,`T = ${T} °C`,{a:'middle',fs:13,w:800,c:a<6?'#d0390f':'var(--p1)'});
+    const st=a<1.5?['Partimos de α′ coherente','red distorsionada, frágil']:a<6?['Recocido > ~600 °C','α′ crece y pierde coherencia']:['Enfriamiento rápido','para no volver a pasar lento'];
+    s+=tx(440,110,st[0],{a:'middle',fs:12.5,w:700})+tx(440,126,st[1],{a:'middle',fs:11.5,c:'var(--muted)'});
+    if (g>=1){ s+=tx(440,160,'INCOHERENTE: el',{a:'middle',fs:11.5,w:800})+tx(440,175,'precipitado tiene su propia',{a:'middle',fs:11.5})+tx(440,190,'red y un borde (interfaz):',{a:'middle',fs:11.5})+tx(440,205,'la matriz ya no se curva',{a:'middle',fs:11.5});
+      s+=tx(440,236,'↓ dureza',{a:'middle',fs:13,w:800,c:'var(--a1)'})+tx(440,254,'↑ tenacidad recuperada',{a:'middle',fs:13,w:800,c:'var(--a1)'})+tx(440,280,'no vuelve a ser coherente',{a:'middle',fs:11,c:'var(--muted)'}); }
+    s+=PANEL475(); return s; } };
+
+// ===== 19. fase sigma =====
+const GS=voronoiN(13,41,85), TRIP=(function(){ const out=[], seen=new Set(); GS.forEach(q=>q.p.forEach(([x,y])=>{ if (x*x+y*y>78*78) return; const k=Math.round(x/4)+','+Math.round(y/4); if (seen.has(k)) return; seen.add(k); out.push([x,y]); })); return out; })();
+FIGS.sigma=(function(){ const K=mkChart({L:62,R:280,T:62,B:322,xa:0,xb:90,ya:500,yb:950}); return { fin:9,
+  base:()=>{ let s=titulo('Fragilización por fase sigma (σ)');
+    s+=`<rect x="${K.L}" y="${K.T}" width="${K.R-K.L}" height="${K.B-K.T}" fill="color-mix(in srgb, ${C.fer} 55%, var(--panel))"/>`;
+    s+=`<polygon points="${pl(SIGA,[K.px,K.py])}" fill="#d48a8a" stroke="${C.sig}" stroke-width="1.4"/><polygon points="${pl(SIGB,[K.px,K.py])}" fill="${C.sig}"/>`;
+    s+=`<rect x="${K.L}" y="${f1(K.py(870))}" width="${K.R-K.L}" height="${f1(K.py(540)-K.py(870))}" fill="${C.sig}" opacity="0.12"/>`+ln(K.L,K.py(870),K.R,K.py(870),C.sig,1.1,'4 3')+ln(K.L,K.py(540),K.R,K.py(540),C.sig,1.1,'4 3');
+    s+=K.ejes([0,30,60,90],[500,600,700,800,900],'% Cr','T (°C)');
+    s+=tx(K.L+4,K.py(870)-4,'870',{fs:11,w:700,c:C.sig,h:true})+tx(K.L+4,K.py(540)-4,'540',{fs:11,w:700,c:C.sig,h:true});
+    s+=tx(K.px(30),K.py(560),'α+σ',{a:'middle',fs:11.5,w:700})+tx(K.px(72),K.py(900),'α',{a:'middle',fs:14,w:800});
+    s+=at(K.px(27),K.py(700),6,'var(--p2)','',{st:'var(--panel)',sw:1.5})+tx(K.px(27)-8,K.py(700)-10,'27 % Cr a 700 °C',{a:'end',fs:11,w:700,c:'var(--p2)',h:true});
+    return s; },
+  dyn:(a)=>{ const u=ease(a/7); let ex='';
+    TRIP.forEach(([x,y],k)=>{ const g=cl((u-(k%5)*0.08)/0.6,0,1); if (g<=0) return; const r=2+g*7; ex+=`<polygon points="${[0,1,2].map(j=>{ const an=j*2.094+k; return `${f1(410+x+Math.cos(an)*r)},${f1(160+y+Math.sin(an)*r)}`; }).join(' ')}" fill="${C.sig}"/>`; });
+    let s=microC('msg',410,160,85,GS,C.fer,ex);
+    s+=tx(410,64,`en servicio a 700 °C · t = ${Math.round(u*2000)} h`,{a:'middle',fs:12,w:700});
+    const bar=(y,t,v,c)=>tx(322,y,t,{fs:11.5,w:700})+`<rect x="322" y="${y+5}" width="190" height="11" rx="3" fill="var(--soft)" stroke="var(--line)"/><rect x="322" y="${y+5}" width="${f1(190*v)}" height="11" rx="3" fill="${c}"/>`;
+    s+=bar(266,'fase σ (dura y frágil)',u,C.sig)+bar(298,'Cr libre en la matriz',1-u*0.35,C.Cr);
+    return s; } }; })();
+FIGS.solsigma=(function(){ const K=mkChart({L:70,R:500,T:60,B:300,xa:0,xb:1,ya:0,yb:1000});
+  const P=[[0,25],[0.06,700],[0.40,700],[0.46,950],[0.56,950],[0.585,25],[0.62,25],[0.68,700],[1,700]];
+  const Tat=t=>{ for (let i=0;i<P.length-1;i++) if (t<=P[i+1][0]) return lerp(P[i][1],P[i+1][1],(t-P[i][0])/(P[i+1][0]-P[i][0])); return 700; };
+  const sig=t=>t<0.06?0:t<0.40?1-Math.exp(-(t-0.06)/0.12):t<0.46?0.94:t<0.53?0.94*(1-(t-0.46)/0.07):t<0.68?0:0.94*(1-Math.exp(-(t-0.68)/0.3));
+  return { fin:10,
+    base:()=>{ let s=titulo('Solución: disolver la σ y enfriar rápido','y repetirlo cada cierto tiempo (mantenimiento térmico)');
+      s+=`<rect x="${K.L}" y="${f1(K.py(870))}" width="${K.R-K.L}" height="${f1(K.py(540)-K.py(870))}" fill="${C.sig}" opacity="0.13"/>`;
+      s+=K.ejes([],[0,200,400,600,800,1000],'tiempo','T (°C)');
+      s+=ln(K.L,K.py(900),K.R,K.py(900),'var(--a1)',1.4,'5 3')+tx(K.L+4,K.py(900)-5,'900 °C',{fs:11.5,w:800,c:'var(--a1)',h:true})+tx(K.L+4,K.py(870)+16,'540–870 °C: se forma σ',{fs:11.5,w:700,c:C.sig,h:true});
+      return s; },
+    dyn:(a)=>{ const t=Math.min(1,a/9); const pts=[]; for (let k=0;k<=200*t;k++){ const tt=k/200; pts.push([K.px(tt),K.py(Tat(tt))]); } pts.push([K.px(t),K.py(Tat(t))]);
+      let s=`<polyline points="${pl(pts)}" fill="none" stroke="var(--p1)" stroke-width="3" stroke-linejoin="round"/>`+at(K.px(t),K.py(Tat(t)),5.5,'var(--p1)','',{st:'var(--panel)',sw:1.5});
+      const L=[[0.06,'servicio: la σ crece',0.23,740],[0.46,'> 900 °C: se disuelve',0.60,925],[0.585,'enfriamiento rápido',0.60,330],[0.68,'vuelve a servicio: crece otra vez',0.84,740]];
+      L.forEach(([t0,txt,xm,T],j)=>{ if (t>=t0) s+=tx(K.px(xm),K.py(T),txt,{a:j===1?'start':'middle',fs:11.5,w:700,h:true}); });
+      const v=sig(t); s+=`<rect x="370" y="250" width="120" height="12" rx="3" fill="var(--soft)" stroke="var(--line)"/><rect x="370" y="250" width="${f1(120*v)}" height="12" rx="3" fill="${C.sig}"/>`+tx(370,243,'cantidad de σ',{fs:11.5,w:700});
+      return s; } }; })();
+
+// ===== 20. sensibilización =====
+const GSb=voronoiN(9,52,118), ARS=aristas(GSb).filter(([A,B])=>Math.hypot((A[0]+B[0])/2,(A[1]+B[1])/2)<112);
+const ATS=(function(){ const r=rng(17), out=[]; const near=(x,y)=>{ let best=null,bd=1e9; ARS.forEach(([A,B])=>{ const vx=B[0]-A[0], vy=B[1]-A[1], t=cl(((x-A[0])*vx+(y-A[1])*vy)/(vx*vx+vy*vy),0.05,0.95), px=A[0]+t*vx, py=A[1]+t*vy, d=Math.hypot(x-px,y-py); if (d<bd){bd=d;best=[px,py];} }); return [best,bd]; };
+  for (let k=0;k<110;k++){ let x,y; do { x=(r()*2-1)*112; y=(r()*2-1)*112; } while (x*x+y*y>108*108); const tipo=k<70?'Cr':'C'; const [p,d]=near(x,y); const mueve=tipo==='C'||d<34; out.push({x,y,tipo,tx:p[0]+(r()-0.5)*4,ty:p[1]+(r()-0.5)*4,mueve}); } return out; })();
+FIGS.sensib={ fin:10,
+  base:()=>titulo('Sensibilización a alta temperatura (900–950 °C)','puntos rojos: Cr · puntos azules: C (como la figura de la cátedra)'),
+  dyn:(a)=>{ const u=ease(a/6), cx=165, cy=200; let ex='';
+    if (u>0.3) ex+=`<g fill="none" stroke="#f0ad4e" stroke-opacity="0.55" stroke-width="${f1(16*(u-0.3)/0.7)}" stroke-linecap="round">${ARS.map(([A,B])=>ln(cx+A[0],cy+A[1],cx+B[0],cy+B[1],'#f0ad4e',16*(u-0.3)/0.7)).join('')}</g>`;
+    ATS.forEach(q=>{ const m=q.mueve?u:0; const x=cx+lerp(q.x,q.tx,m), y=cy+lerp(q.y,q.ty,m); const op=q.mueve&&u>0.75?1-(u-0.75)/0.25:1; ex+=at(x,y,q.tipo==='Cr'?4:3,C[q.tipo],'',{sw:0.4,op:Math.max(0,op)}); });
+    if (u>0.7) ATS.filter(q=>q.tipo==='C').forEach(q=>{ ex+=`<ellipse cx="${f1(cx+q.tx)}" cy="${f1(cy+q.ty)}" rx="6" ry="3.4" fill="#5a0f17" opacity="${f1((u-0.7)/0.3)}"/>`; });
+    let s=microC('msn',cx,cy,118,GSb,'#5b7fbf',ex);
+    s+=tx(cx,342,u<0.2?'Cr y C repartidos en los granos':u<0.75?'Cr y C migran a los bordes de grano':'carburos de Cr en los bordes',{a:'middle',fs:12.5,w:700});
+    // perfil de Cr libre
+    const L=318,R=520,T=110,B=268, py=v=>B-(v-0)/22*(B-T), pxx=d=>L+(d+1)/2*(R-L);
+    let g=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="none" stroke="var(--axis)"/>`+tx((L+R)/2,T-26,'% Cr libre cerca de un borde',{a:'middle',fs:12,w:700})+tx((L+R)/2,T-11,'(el que puede formar la película)',{a:'middle',fs:11,c:'var(--muted)'});
+    g+=ln(L,py(12),R,py(12),C.Cr,1.2,'4 3')+tx(R-3,py(12)-4,'12 %',{a:'end',fs:11,w:800,c:C.Cr})+ln(pxx(0),T,pxx(0),B,'#6b7785',1.4)+tx(pxx(0),B+14,'borde',{a:'middle',fs:11});
+    const pts=[]; for (let d=-1;d<=1.0001;d+=0.02) pts.push([pxx(d),py(18-u*13*Math.exp(-Math.pow(d/0.22,2)))]);
+    g+=`<polyline points="${pl(pts)}" fill="none" stroke="${C.Cr}" stroke-width="2.6"/>`+tx(L+4,py(18)-5,'18 %',{fs:11,c:'var(--muted)'});
+    if (u>0.6) g+=tx(pxx(0),B+30,'zona empobrecida: < 12 % Cr',{a:'middle',fs:11.5,w:800,c:'#c96f0a'})+tx(pxx(0),B+45,'sin película pasivante',{a:'middle',fs:11.5,c:'#c96f0a'});
+    s+=g; s+=at(330,342,4,C.Cr)+tx(338,346,'Cr',{fs:11})+at(366,342,3,C.C)+tx(374,346,'C',{fs:11})+`<ellipse cx="398" cy="342" rx="6" ry="3.4" fill="#5a0f17"/>`+tx(408,346,'carburo',{fs:11});
+    return s; } };
+// corrosión intergranular en corte
+const GI=voronoiN(44,61,250,1,0.5), ARI=aristas(GI);
+FIGS.intergr={ fin:9,
+  base:()=>titulo('Efecto: corrosión intergranular','corte de una pieza sensibilizada en un medio corrosivo'),
+  dyn:(a)=>{ const cx=270, cy=225, T=110, B=330, dep=ease(a/6)*150; let s=`<rect x="40" y="62" width="460" height="${T-62}" fill="#bfe6c8" opacity="0.7"/>`+tx(54,82,'medio corrosivo',{fs:12,w:700,c:'#1d6b35'});
+    s+=`<defs><clipPath id="cint"><rect x="40" y="${T}" width="460" height="${B-T}"/></clipPath></defs><g clip-path="url(#cint)"><rect x="40" y="${T}" width="460" height="${B-T}" fill="#c9d1d9"/>`;
+    let fuera='';
+    GI.forEach((q,k)=>{ const ys=q.p.map(v=>cy+v[1]); const ymin=Math.min(...ys), ymax=Math.max(...ys); const suelto=ymin<T+4 && ymax<T+dep-4; const lift=suelto?ease((T+dep-4-ymax)/25):0;
+      if (lift>0){ s+=`<polygon points="${polyS(q.p,cx,cy)}" fill="#bfe6c8" stroke="none"/>`; fuera+=`<polygon points="${polyS(q.p,cx,cy-lift*34)}" fill="#d5dbe2" stroke="#6b7785" stroke-width="1" opacity="${f1(1-lift*0.7)}"/>`; }
+      else s+=`<polygon points="${polyS(q.p,cx,cy)}" fill="#d5dbe2" stroke="#6b7785" stroke-width="1"/>`; });
+    s+=`<defs><clipPath id="cdep"><rect x="40" y="${T-30}" width="460" height="${f1(dep+30)}"/></clipPath></defs><g clip-path="url(#cdep)">${ARI.map(([A,B2])=>ln(cx+A[0],cy+A[1],cx+B2[0],cy+B2[1],'#3a2410',3.2)).join('')}</g>`;
+    s+=`</g><rect x="40" y="${T}" width="460" height="${B-T}" fill="none" stroke="#55606d"/><defs><clipPath id="cfu"><rect x="40" y="62" width="460" height="${B-62}"/></clipPath></defs><g clip-path="url(#cfu)">${fuera}</g>`;
+    s+=tx(270,352,a<6?'el ataque entra por los bordes de grano, que no tienen Cr libre':'los granos se sueltan: la pieza se fisura',{a:'middle',fs:12.5,w:700});
+    s+=tx(270,370,'el interior de cada grano sigue pasivo',{a:'middle',fs:11.5,c:'var(--muted)'});
+    return s; } };
+// soluciones
+const G3=voronoiN(7,71,70), A3=aristas(G3).filter(([A,B])=>Math.hypot((A[0]+B[0])/2,(A[1]+B[1])/2)<66);
+FIGS.solsens={ fin:8,
+  base:()=>titulo('Cómo se evita la sensibilización','los tres aceros pasan por 900–950 °C'),
+  dyn:(a)=>{ const u=ease(a/6); let s=''; const P=[[95,'Común (0,08 % C)'],[270,'Grado L (C < 0,03 %)'],[445,'Estabilizado (Ti o Nb)']];
+    P.forEach(([cx,nom],k)=>{ const cy=158; let ex='';
+      if (k===0){ ex+=A3.map(([A,B])=>ln(cx+A[0],cy+A[1],cx+B[0],cy+B[1],'#f0ad4e',10*u)).join('').replace(/stroke="#f0ad4e"/g,'stroke="#f0ad4e" stroke-opacity="0.55"');
+        const r=rng(3); A3.forEach(([A,B])=>{ for (let j=0;j<3;j++){ const t=0.2+0.3*j+r()*0.1; ex+=`<ellipse cx="${f1(cx+lerp(A[0],B[0],t))}" cy="${f1(cy+lerp(A[1],B[1],t))}" rx="${f1(5*u)}" ry="${f1(3*u)}" fill="#5a0f17"/>`; } }); }
+      if (k===1){ const r=rng(5); A3.slice(0,3).forEach(([A,B])=>{ ex+=`<ellipse cx="${f1(cx+lerp(A[0],B[0],0.5))}" cy="${f1(cy+lerp(A[1],B[1],0.5))}" rx="${f1(3*u)}" ry="${f1(2*u)}" fill="#5a0f17"/>`; }); }
+      if (k===2){ const r=rng(8); for (let j=0;j<22;j++){ const x=(r()*2-1)*58, y=(r()*2-1)*58; if (x*x+y*y>60*60) continue; ex+=`<rect x="${f1(cx+x-3*u)}" y="${f1(cy+y-3*u)}" width="${f1(6*u)}" height="${f1(6*u)}" fill="${C.Ti}" stroke="#7a5d00" stroke-width="0.6"/>`; } }
+      s+=microC('ms'+k,cx,cy,72,G3,'#5b7fbf',ex)+tx(cx,76,nom,{a:'middle',fs:12,w:800});
+      const crb=[18-10*u,18-1.2*u,18][k]; s+=tx(cx-70,256,'Cr libre en el borde',{fs:11})+`<rect x="${cx-70}" y="262" width="140" height="11" rx="3" fill="var(--soft)" stroke="var(--line)"/><rect x="${cx-70}" y="262" width="${f1(140*crb/20)}" height="11" rx="3" fill="${crb<12?'#c0392b':'var(--a1)'}"/>`+ln(cx-70+140*12/20,258,cx-70+140*12/20,277,'var(--fg)',1)+tx(cx+70,256,fx(crb,0)+' %',{a:'end',fs:11,w:800});
+      if (u>=1){ const V=[['carburos de Cr','→ corrosión intergranular','#c0392b'],['casi no hay C','para formar carburos','var(--a1)'],['se forman TiC / NbC','y el Cr queda libre','var(--a1)']][k]; s+=tx(cx,298,V[0],{a:'middle',fs:12,w:800,c:V[2]})+tx(cx,314,V[1],{a:'middle',fs:11.5,c:V[2]}); } });
+    return s; } };
+
+// ===== 21. selección =====
+FIGS.seleccion={ base:()=>{ let s=titulo('Guía de selección');
+  const N=[['Costo','#8fb3e0'],['Fabricación','#6f9dd6'],['Propiedades mecánicas','#4f86cc'],['Resistencia a la corrosión','#2f6fbf']];
+  N.forEach(([t,c],k)=>{ const y0=70+k*66, y1=y0+62, w0=14+k*29, w1=14+(k+1)*29; s+=`<polygon points="${140-w0},${y0} ${140+w0},${y0} ${140+w1},${y1} ${140-w1},${y1}" fill="${c}"/>`+tx(140,y0+38,t,{a:'middle',fs:k===3?11.5:12,w:700,c:'#fff'}); });
+  s+=tx(140,355,'se elige de abajo (1.º) hacia arriba',{a:'middle',fs:11.5,c:'var(--muted)'});
+  const L=[['AISI 304','18Cr-8Ni: el punto de partida','IRCP ≈ 19'],['AISI 316','+ 2–3 % Mo: medios con cloruros','IRCP ≈ 25'],['AISI 317 / 309–310','más Mo, o más Cr y Ni','IRCP ≈ 29'],['Dúplex 2205','alta resistencia + cloruros','IRCP ≈ 35'],['Superausteníticos','hasta 27 % Cr y 7 % Mo (grado L)','IRCP > 40']];
+  L.forEach(([n,d,i],k)=>{ const y=78+k*54; s+=`<rect x="300" y="${y}" width="222" height="44" rx="8" fill="var(--panel)" stroke="var(--line)"/>`+tx(310,y+18,n,{fs:13,w:800})+tx(512,y+18,i,{a:'end',fs:11.5,w:700,c:'var(--a1)'})+tx(310,y+35,d,{fs:11.5,c:'var(--muted)'}); if (k<4) s+=arr(411,y+44,411,y+54,'var(--muted)',1.4,6); });
+  s+=tx(300,368,'IRCP con composiciones típicas (aprox.)',{fs:10.5,c:'var(--muted)'});
+  return s; } };
+
+// ===== explorador =====
+const PRE={ '430':{n:'AISI 430',f:'Ferrítico',Cr:17,Mo:0,N:0,Cu:0,C:0.08}, '446':{n:'AISI 446',f:'Ferrítico',Cr:25,Mo:0,N:0,Cu:0,C:0.1},
+  '410':{n:'AISI 410',f:'Martensítico',Cr:12.5,Mo:0,N:0,Cu:0,C:0.15}, '420':{n:'AISI 420',f:'Martensítico',Cr:13,Mo:0,N:0,Cu:0,C:0.3}, '440C':{n:'AISI 440C',f:'Martensítico',Cr:17,Mo:0.5,N:0,Cu:0,C:1.05},
+  '304':{n:'AISI 304',f:'Austenítico',Cr:19,Mo:0,N:0,Cu:0,C:0.08}, '304L':{n:'AISI 304L',f:'Austenítico',Cr:19,Mo:0,N:0,Cu:0,C:0.03}, '304LN':{n:'AISI 304LN',f:'Austenítico',Cr:19,Mo:0,N:0.13,Cu:0,C:0.03},
+  '316':{n:'AISI 316',f:'Austenítico',Cr:17,Mo:2.5,N:0,Cu:0,C:0.08}, '316LN':{n:'AISI 316LN',f:'Austenítico',Cr:17,Mo:2.5,N:0.13,Cu:0,C:0.03},
+  '2205':{n:'Dúplex 2205',f:'Dúplex',Cr:22,Mo:3.1,N:0.17,Cu:0,C:0.03}, 'sup':{n:'Superausténítico 20Cr-25Ni-6Mo-N',f:'Austenítico',Cr:20,Mo:6,N:0.2,Cu:0,C:0.02} };
+PRE.sup.n='Superaustenítico 20Cr-25Ni-6Mo-N';
+const FAM={Ferrítico:['BCC (ferrita)',true,false,'#c98a1f'],Martensítico:['martensita (templado)',true,true,'#4b5563'],Austenítico:['FCC (austenita)',false,false,'#2f7fd1'],Dúplex:['α + γ (50/50)',true,false,'#8a55c9']};
+let EXP={pre:'304'};
+(function(){ const sel=$('selAc'); sel.innerHTML=Object.entries(PRE).map(([k,v])=>`<option value="${k}"${k==='304'?' selected':''}>${v.n} · ${v.f.toLowerCase()}</option>`).join(''); })();
+function cargar(){ const p=PRE[$('selAc').value]; $('sCr').value=p.Cr; $('sMo').value=p.Mo; $('sN').value=p.N; $('sCu').value=p.Cu; if (!cargar.ok){ $('sT').value=25; cargar.ok=true; } }
+FIGS.explora={ base:()=>{ const p=PRE[$('selAc').value], cr=+$('sCr').value, mo=+$('sMo').value, n=+$('sN').value, cu=+$('sCu').value, T=+$('sT').value; const F=FAM[p.f];
+  const I=cr+cu+3.3*mo+16*n, cat=I<15?['Muy malo','#a33']:(CRIT.find(c=>I>=c[0]&&I<c[1])||CRIT[3]).slice(2,4);
+  let s=tx(20,28,p.n,{fs:15,w:800})+chip(20+p.n.length*8.6+10,24,p.f,F[3]);
+  s+=tx(20,64,'IRCP = %Cr + %Cu + 3,3·%Mo + 16·%N',{fs:12.5,w:700,c:'var(--muted)'});
+  const px=v=>40+v/50*460; [[cr,C.Cr,'Cr'],[cu,C.Cu,'Cu'],[3.3*mo,C.Mo,'Mo'],[16*n,C.N,'N']].reduce((x,[v,c,l])=>{ if (v>0){ s+=`<rect x="${f1(px(x))}" y="76" width="${f1(px(x+v)-px(x))}" height="26" fill="${c}" stroke="var(--panel)"/>`; if (v>2.2) s+=tx((px(x)+px(x+v))/2,93,l,{a:'middle',fs:11,w:700,c:'#fff'}); } return x+v; },0);
+  s+=tx(Math.min(px(I)+6,470),94,fx(I),{fs:14,w:800});
+  const E=escalaIRCP(40,500,110,18,0,50); s+=E.s+`<polygon points="${f1(px(I))},108 ${f1(px(I)-6)},100 ${f1(px(I)+6)},100" fill="var(--fg)"/>`;
+  s+=tx(270,162,`Picado: ${cat[0]}`,{a:'middle',fs:14,w:800,c:cat[1]});
+  // tarjetas de familia
+  s+=tarjetas(30,192,[[`estructura: ${F[0]}`,'·'],[F[1]?'magnético':'no magnético',F[1]?'·':'·'],[F[2]?'se templa (hasta 60 HRC el 440C)':'no se templa',F[2]],[p.C<=0.03?`C = ${coma(p.C)} %: protegido contra sensibilización`:`C = ${coma(p.C)} %: riesgo de sensibilización`,p.C<=0.03]]);
+  // regla de temperatura
+  const R=regla(352,{y:[300,300,300]}); s=s+''; const px2=R.px;
+  let rg=ln(60,352,500,352,'var(--axis)',1.4); for (let t=300;t<=1000;t+=100) rg+=ln(px2(t),352,px2(t),358,'var(--axis)',1.1)+tx(px2(t),370,String(t),{a:'middle',fs:10.5});
+  BANDAS.forEach(([a0,b0,nm,d,c])=>{ rg+=`<rect x="${f1(px2(a0))}" y="330" width="${f1(Math.max(6,px2(b0)-px2(a0)))}" height="22" fill="${c}" opacity="0.8"/>`; });
+  const xt=T<300?52:px2(Math.min(T,1000)); rg+=`<polygon points="${f1(xt)},328 ${f1(xt-6)},318 ${f1(xt+6)},318" fill="var(--fg)"/>`+tx(T<300?52:xt,312,T<300?`${T} °C ←`:`${T} °C`,{a:'middle',fs:11.5,w:800,h:true});
+  s+=rg;
+  let av='sin problemas de temperatura';
+  if (T>=400&&T<=500) av=(p.f==='Ferrítico'||p.f==='Dúplex')?'fragilización a 475 °C (α′): recocer > ~600 °C y enfriar rápido':'475 °C: la cátedra lo trata en los ferríticos';
+  if (T>=540&&T<=870) av='riesgo de fase σ: disolver > 900 °C y enfriar rápido (periódico)';
+  if (T>=900&&T<=950) av=p.C<=0.03?'900–950 °C: sensibilización evitada por bajo C':'sensibilización: carburos de Cr → corrosión intergranular';
+  $('lect').innerHTML=`IRCP = <b>${fx(I)}</b> (${cat[0].toLowerCase()}) · a <b>${T} °C</b>: ${av}. Composiciones típicas; esquema.`;
+  return s; } };
+function actualizar(){ if (!actualizar.ok){ cargar(); actualizar.ok=true; }
+  for (const [id,t,d] of [['sCr','tCr',1],['sMo','tMo',1],['sN','tN',2],['sCu','tCu',1]]) $(t).textContent=coma((+$(id).value).toFixed(d))+' %';
+  $('tT').textContent=$('sT').value+' °C';
+  $('base').innerHTML=FIGS.explora.base(); $('dyn').innerHTML=''; }
+$('selAc').onchange=()=>{ cargar(); actualizar(); };
+for (const id of ['sCr','sMo','sN','sCu','sT']) $(id).addEventListener('input',actualizar);
+
+// ================= navegación y animación =================
+let i=0, pausado=false, trans=0, terminado=false, ultimo=null, raf=null;
+const DEL=1.2;
+const barra=$('barra');
+PASOS.forEach((p,k)=>{ const b=document.createElement('button'); b.title='Paso '+(k+1); b.setAttribute('aria-label','Ir al paso '+(k+1)); b.onclick=()=>ir(k); barra.appendChild(b); });
+function caja(cls,t,html){ return html?`<div class="box ${cls}"><b class="t">${t}</b>${html}</div>`:''; }
+function ir(k){
+  i=Math.max(0,Math.min(PASOS.length-1,k)); const p=PASOS[i];
+  $('cont').textContent='Paso '+(i+1)+' de '+PASOS.length;
+  $('titulo').innerHTML=p.titulo; $('texto').innerHTML=p.html;
+  $('boxes').innerHTML=caja('def','Definición para el parcial',p.def)+caja('par','Así lo respondo en el parcial',p.parcial)+caja('ej',p.ejT||'Ejemplo',p.ej);
+  $('exp').hidden=!p.explora;
+  [...barra.children].forEach((b,k)=>{ b.classList.toggle('act',k===i); b.classList.toggle('hecho',k<i); });
+  $('ant').disabled=i===0; $('sig').disabled=i===PASOS.length-1;
+  $('chips').innerHTML=PASOS.slice(0,i+1).map((q,k)=>q.pz?`<span class="chip${k===i?' nuevo':''}">${q.pz}</span>`:'').join('')||'<span class="vacio">Acá se van a ir guardando los resultados de cada paso.</span>';
+  const F=FIGS[p.fig];
+  pausado=false; trans=0; terminado=false; ultimo=null;
+  if (p.explora){ actualizar(); $('play').hidden=true; return; }
+  $('base').innerHTML=F.base(); $('dyn').innerHTML=F.dyn?F.dyn(0):'';
+  $('play').hidden=!F.dyn; $('play').textContent='⏸ Pausar';
+}
+function loop(now){
+  const F=FIGS[PASOS[i].fig];
+  if (F && F.dyn && !PASOS[i].explora){
+    if (ultimo===null) ultimo=now;
+    const dt=Math.min(0.1,(now-ultimo)/1000); ultimo=now;
+    if (!pausado && !terminado){ trans+=dt; if (trans>=DEL+F.fin){ trans=DEL+F.fin; terminado=true; $('play').textContent='↺ Reiniciar'; } }
+    $('dyn').innerHTML=F.dyn(Math.max(0,trans-DEL));
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{ if (terminado){ trans=0; terminado=false; pausado=false; $('play').textContent='⏸ Pausar'; return; }
+  pausado=!pausado; $('play').textContent=pausado?'▶ Reproducir':'⏸ Pausar'; };
+function mostrarFig(){ const r=$('figbox').getBoundingClientRect(); if (window.innerWidth<880 && (r.bottom<60||r.top>window.innerHeight-80)) $('figbox').scrollIntoView({behavior:'smooth',block:'start'}); }
+$('ant').onclick=()=>{ ir(i-1); mostrarFig(); };
+$('sig').onclick=()=>{ ir(i+1); mostrarFig(); };
+document.addEventListener('keydown',e=>{ const t=e.target.tagName; if (t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+  if (e.key==='ArrowRight') ir(i+1); else if (e.key==='ArrowLeft') ir(i-1); });
+ir(0); raf=requestAnimationFrame(loop);
+</script>
+<script src="../assets/pro.js" defer></script>
+</body>
+</html>

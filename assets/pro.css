@@ -1,0 +1,145 @@
+/* Final Aprobado · capa de terminación común: barra superior, logo, tamaño, scroll y animaciones */
+
+:root{--pro-ease:cubic-bezier(.22,.61,.36,1)}
+/* Paleta blanco y negro: el acento pasa a ser el mismo color del texto */
+:root:root:root{--acento:var(--fg);--pro-acento:var(--fg);--link:var(--fg)}
+
+/* ---------- Scroll suave ---------- */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+/* ---------- Altura justa: el pie queda abajo y no sobra scroll ---------- */
+body{min-height:100dvh;box-sizing:border-box}
+body.pro-pag{display:flex;flex-direction:column;padding-top:0!important}
+body.pro-pag>.wrap{flex:1 0 auto;width:100%;padding-top:22px}
+body.pro-pag>.wrap>footer{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- Barra superior con logo ---------- */
+.pro-nav{position:sticky;top:0;z-index:40;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding:0 max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+.pro-nav.pro-sombra{border-bottom-color:var(--line);box-shadow:0 6px 20px -16px rgba(0,0,0,.45)}
+.pro-nav-in{max-width:1080px;margin:0 auto;height:60px;display:flex;align-items:center;gap:18px}
+.pro-marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.pro-logo{width:32px;height:32px;flex:none;display:block}
+.pro-logo{color:var(--fg)}
+.pro-logo .pl-borde,.pro-logo .pl-base{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pro-logo .pl-gorro{fill:currentColor}
+.pro-links{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pro-links::-webkit-scrollbar{display:none}
+.pro-links a{font-family:var(--display);font-weight:600;font-size:14px;color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.pro-links a:hover{color:var(--fg);background:var(--soft)}
+.pro-links a.pro-act{color:var(--fg);background:var(--soft)}
+@media (max-width:600px){.pro-nav-in{height:54px;gap:10px}.pro-marca span{display:none}.pro-links a{padding:6px 10px;font-size:13px}}
+/* El birrete cae suave sobre la base al cargar */
+@media (prefers-reduced-motion: no-preference){
+  .pro-logo .pl-gorro{animation:proBirrete .9s .2s var(--pro-ease) both}
+}
+@keyframes proBirrete{from{opacity:0;transform:translateY(-7px) rotate(-8deg)}to{opacity:1;transform:none}}
+.pro-logo .pl-gorro{transform-origin:20px 17px;transform-box:view-box}
+
+/* ---------- Portada ---------- */
+.pro-hero{position:relative;padding:clamp(28px,9vh,96px) 0 clamp(24px,6vh,64px);display:flex;flex-direction:column;gap:14px}
+body.pro-pag:has(.pro-hero:not([hidden])){background-image:
+  radial-gradient(45% 420px at 12% 120px,color-mix(in srgb,var(--fg) 7%,transparent),transparent 70%),
+  radial-gradient(40% 380px at 92% 40px,color-mix(in srgb,var(--fg) 5%,transparent),transparent 70%);background-repeat:no-repeat}
+body.pro-pag:has(#inicio[hidden]){background-image:none}
+.pro-hero .pro-chip{align-self:flex-start;font-family:var(--display);font-weight:600;font-size:13px;color:var(--pro-acento);
+  border:1px solid color-mix(in srgb,var(--pro-acento) 40%,transparent);background:color-mix(in srgb,var(--pro-acento) 8%,transparent);padding:5px 12px;border-radius:999px}
+.pro-hero h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.03em;line-height:1}
+.pro-hero .lema{font-family:var(--body);font-size:clamp(17px,1.8vw,20px);color:var(--muted);max-width:52ch}
+.pro-hero .autor{font-family:var(--display);font-weight:600;color:var(--fg);font-size:15px}
+.pro-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.pro-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:15px;text-decoration:none;
+  padding:11px 18px;border-radius:10px;border:1.5px solid var(--fg);color:var(--fg);background:transparent;cursor:pointer;transition:transform .2s var(--pro-ease),background .2s,color .2s}
+.pro-btn.prim{background:var(--fg);color:var(--bg)}
+.pro-btn:hover{transform:translateY(-2px)}
+.pro-btn .flecha-baja{display:inline-block;transition:transform .3s var(--pro-ease)}
+.pro-btn:hover .flecha-baja{transform:translateY(3px)}
+.pro-datos{display:flex;gap:clamp(18px,4vw,44px);flex-wrap:wrap;margin-top:18px}
+.pro-datos div{display:flex;flex-direction:column}
+.pro-datos b{font-family:var(--display);font-size:clamp(24px,3vw,32px);line-height:1.1}
+.pro-datos span{font-size:14px;color:var(--muted)}
+.portada:not(.pro-hero){padding-top:clamp(8px,4vh,40px)}
+
+/* ---------- Tarjetas y filas ---------- */
+html a.tarj,html a.fila{border-radius:12px;transition:transform .35s var(--pro-ease),box-shadow .35s ease,border-color .25s ease}
+html a.tarj{padding:22px 22px 20px}
+@media (hover:hover){
+  html a.tarj:hover,html a.fila:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--fg) 45%,var(--line));box-shadow:0 18px 34px -22px rgba(0,0,0,.5)}
+  a.tarj:hover .ir,a.fila:hover .flecha{text-decoration:underline;text-underline-offset:3px}
+}
+html a.tarj:active,html a.fila:active{transform:translateY(-1px)}
+
+/* ---------- Pestañas de las unidades: en el celular se deslizan ---------- */
+@media (max-width:640px){
+  html .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html .tabs::-webkit-scrollbar{display:none}
+  html .tabs a{white-space:nowrap;flex:0 0 auto}
+}
+
+/* ---------- Animación de entrada (lenta y suave, que se note) ---------- */
+body{animation:proAparece .6s ease both}
+@keyframes proSube{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes proDesliza{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes proAparece{from{opacity:0}to{opacity:1}}
+.pro-anim .pro-in{opacity:0}
+.pro-anim .pro-in.pro-vis{animation:proSube .85s var(--pro-ease) both;animation-delay:var(--pro-d,0ms)}
+.pro-panel{animation:proSube .55s var(--pro-ease) both}
+
+/* ---------- Lecciones paso a paso ---------- */
+body>a.pro-volver{position:static!important;display:inline-flex!important;align-items:center;gap:6px;width:max-content;
+  margin:0 0 12px!important;padding:6px 12px!important;border-radius:8px;
+  background:transparent!important;color:var(--fg)!important;border:1.5px solid var(--fg);font-size:14px!important;line-height:1.2;transition:background .2s,color .2s}
+body>a.pro-volver:hover{background:var(--fg)!important;color:var(--panel)!important}
+
+/* Cambio de paso: el texto se desliza desde la derecha */
+.pro-paso{animation:proDesliza .6s var(--pro-ease) both}
+#texto.pro-paso{animation-delay:.06s}#cajas.pro-paso{animation-delay:.14s}
+/* la figura acompaña con un fundido corto */
+.pro-figpaso{animation:proAparece .5s ease both}
+
+/* Botones de los pasos */
+#sig,#ant{transition:transform .15s ease,filter .2s ease,background .2s ease}
+@media (hover:hover){#sig:not(:disabled):hover,#ant:not(:disabled):hover{filter:brightness(1.08)}}
+#sig:not(:disabled):active,#ant:not(:disabled):active{transform:scale(.97)}
+
+/* ===== En la compu: la lección ocupa exactamente la pantalla y NO se mueve =====
+   Solo se desplaza el texto del paso (dentro de su recuadro) si es largo. */
+@media (min-width:900px) and (min-height:500px){
+  html:has(.izq){height:100%;overflow:hidden;scroll-behavior:auto}
+  html:has(.izq) body{margin:0;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-block:14px 16px!important}
+  html:has(.izq) body>div:first-of-type:not(.wrap),html:has(.izq) body>a.pro-volver{flex:none}
+  html:has(.izq) body>div:first-of-type:not(.wrap){width:100%}
+  html:has(.izq) .izq,html:has(.izq) .card,html:has(.izq) .fig,html:has(.izq) .pz{box-sizing:border-box}
+  html:has(.izq) body>.wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:10px}
+  html:has(.izq) body>header,html:has(.izq) .wrap>header{flex:none;margin-bottom:12px;width:100%}
+  html:has(.izq) .wrap>header{margin-bottom:0}
+  html:has(.izq) .grid{flex:1 1 auto;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  html:has(.izq) .izq{position:static!important;top:auto;height:100%;min-height:0;max-height:none;display:flex!important;flex-direction:column}
+  html:has(.izq) .izq>.fig{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  html:has(.izq) .izq>.fig>svg{flex:1 1 0;min-height:0;width:100%;height:auto;max-height:none}
+  html:has(.izq) .izq>.pz{flex:0 0 auto;max-height:32%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  html:has(.izq) .izq>.pz h3{position:sticky;top:-12px;margin:-12px -14px 8px!important;padding:12px 14px 6px;background:var(--panel);z-index:1}
+  html:has(.izq) .grid>.card{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    display:flex;flex-direction:column;scroll-behavior:smooth}
+  html:has(.izq) .grid>.card>*{flex:none}
+  /* Anterior / Siguiente siempre a la vista, abajo del recuadro */
+  html:has(.izq) .pro-navpaso{position:sticky;bottom:-18px;z-index:2;margin-top:auto!important;padding:12px 0 18px;
+    background:linear-gradient(to bottom,transparent,var(--panel) 30%)}
+  /* "Dónde está esto en el libro" va debajo de la lección (ver referencias-libro.css) */
+  html:has(.izq) .card .pro-pista{text-align:center}
+}
+@media (min-width:900px) and (max-height:700px){
+  html:has(.izq) body>header h1,html:has(.izq) .wrap>header h1{font-size:24px}
+  html:has(.izq) .wrap>header p,html:has(.izq) body>header .kick{font-size:12px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  body,.pro-anim .pro-in.pro-vis,.pro-panel,.pro-paso,.pro-figpaso{animation:none!important}
+  .pro-anim .pro-in{opacity:1}
+}
+
+/* Ecuaciones largas: se achican lo justo para entrar en el ancho del recuadro (sin barra de costado) */
+.card .eq svg,.card #ej svg,.card .texto p svg,.card .texto li svg{max-width:100%;height:auto}

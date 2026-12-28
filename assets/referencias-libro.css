@@ -1,0 +1,56 @@
+#libro-refs{max-width:1080px;margin:28px auto 40px;padding:0 max(16px,env(safe-area-inset-left));font-family:var(--serif,'Source Serif 4',Georgia,serif);color:var(--fg,#1f2a30)}
+.lr{border:1.5px solid var(--line,#cfd8dc);border-radius:8px;background:var(--panel,#fff)}
+.lr>summary{cursor:pointer;list-style:none;padding:14px 18px;font:600 16px Archivo,Arial,sans-serif;display:flex;align-items:center;gap:10px}
+.lr>summary::-webkit-details-marker{display:none}
+.lr-cuenta{font:600 12px Archivo,Arial,sans-serif;color:var(--muted,#5f6b72);border:1px solid var(--line,#cfd8dc);border-radius:10px;padding:1px 8px;margin-left:auto}
+.lr-flecha{transition:transform .2s}.lr[open] .lr-flecha{transform:rotate(180deg)}
+.lr-cuerpo{padding:0 18px 16px}.lr-fuente{font-size:15px;margin:0 0 6px}
+.lr-lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lr-lista li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-left:4px solid #E8B908;background:var(--soft,#eef2f4);border-radius:0 6px 6px 0;padding:10px 12px}
+.lr-lista li[hidden]{display:none}
+.lr-pg{font:600 13px Archivo,Arial,sans-serif;white-space:nowrap;padding-top:3px}
+.lr-d{margin:0;font-size:15.5px;line-height:1.5}.lr-ps{margin:4px 0 0;font:600 12px Archivo,Arial,sans-serif;color:var(--muted,#5f6b72)}
+.lr mark{background:rgba(232,185,8,.35);color:inherit;padding:0 2px;border-radius:2px}
+.lr-mas{margin:12px 0 0;font:500 13px Archivo,Arial,sans-serif;color:var(--muted,#5f6b72)}
+.lr-nota{font-size:13px;color:var(--muted,#5f6b72);margin:12px 0 0}
+.lr-nuevo{animation:lrNuevo 1.6s ease-out}
+@keyframes lrNuevo{0%{background:rgba(232,185,8,.45)}100%{background:var(--soft,#eef2f4)}}
+@media (prefers-reduced-motion:reduce){.lr-nuevo{animation:none}}
+@media (max-width:560px){.lr-lista li{grid-template-columns:1fr}.lr-cuerpo{padding:0 12px 14px}.lr>summary{padding:12px 14px;font-size:15px}}
+.lr-no{margin:0;font-size:15px;line-height:1.5;border-left:4px solid var(--line,#cfd8dc);background:var(--soft,#eef2f4);border-radius:0 6px 6px 0;padding:10px 12px}
+
+/* ===== Dos colores en la barra de pasos: teoría del libro / ejemplo o explicación propia ===== */
+:root{--lrL:#D49A0E;--lrP:#1F9E8E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lrL:#E8B53A;--lrP:#3CC2B0}}
+:root[data-theme="dark"]{--lrL:#E8B53A;--lrP:#3CC2B0}
+.barra button.lr-L{background:color-mix(in srgb,var(--lrL) 28%,var(--soft,#e8eef0))}
+.barra button.lr-P{background:color-mix(in srgb,var(--lrP) 28%,var(--soft,#e8eef0))}
+.barra button.lr-L.hecho{background:color-mix(in srgb,var(--lrL) 72%,var(--soft,#e8eef0))}
+.barra button.lr-P.hecho{background:color-mix(in srgb,var(--lrP) 72%,var(--soft,#e8eef0))}
+.barra button.lr-L.act{background:var(--lrL);outline:2px solid var(--fg,#1c2427);outline-offset:1px}
+.barra button.lr-P.act{background:var(--lrP);outline:2px solid var(--fg,#1c2427);outline-offset:1px}
+.lr-card{position:relative}
+.lr-leyenda{position:absolute;right:22px;display:flex;align-items:center;gap:5px;font:600 12px Archivo,Arial,sans-serif;color:var(--muted,#5f6b72);pointer-events:none;line-height:1.35;white-space:nowrap}
+.lr-leyenda i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-left:8px}
+.lr-leyenda i:first-child{margin-left:0}
+.lr-cL{background:var(--lrL)}.lr-cP{background:var(--lrP)}
+@media (max-width:400px){.lr-leyenda{font-size:11px}}
+
+/* Etiqueta del tipo de paso en el recuadro del libro */
+.lr-tipo{font:600 12px Archivo,Arial,sans-serif;border-radius:10px;padding:1px 8px;color:#fff;margin-left:auto}
+.lr-tipo+.lr-cuenta{margin-left:0}
+.lr-tL{background:var(--lrL)}.lr-tP{background:var(--lrP)}
+.lr{border-left:5px solid var(--lrL)}.lr.lr-esP{border-left-color:var(--lrP)}
+.lr-aviso{margin:0 0 10px;font-size:14.5px;line-height:1.45;border-left:4px solid var(--lrP);background:color-mix(in srgb,var(--lrP) 10%,var(--panel,#fff));border-radius:0 6px 6px 0;padding:8px 12px}
+.lr-d svg{overflow:visible}
+.lr mark svg{color:inherit}
+
+/* ===== En la compu: el recuadro queda debajo de la pantalla de la lección; se ve bajando ===== */
+@media (min-width:900px) and (min-height:500px){
+  html:has(.izq):has(body>#libro-refs){overflow-y:auto!important;scrollbar-width:none}
+  html:has(.izq):has(body>#libro-refs)::-webkit-scrollbar{display:none}
+  html:has(.izq):has(body>#libro-refs) .grid>.card{overscroll-behavior-y:auto}
+  html:has(.izq) body>#libro-refs{display:block!important;position:absolute;left:0;right:0;top:100dvh;margin:0 auto;padding-top:18px;padding-bottom:40px;box-sizing:border-box}
+}
+.lr-tipo,.lr-cuenta{white-space:nowrap}
+@media (max-width:560px){.lr>summary{flex-wrap:wrap;row-gap:6px}.lr>summary>span:first-child{flex:1 0 100%}.lr-tipo{margin-left:0}}

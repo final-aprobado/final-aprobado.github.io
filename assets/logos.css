@@ -1,0 +1,62 @@
+/* Logos animados de las materias (64×64). */
+.logo{width:56px;height:56px;color:var(--fg);flex:none;overflow:visible}
+.logo *{transform-box:view-box}
+.tarj-cab{display:flex;align-items:center;gap:14px}
+.tarj-cab>span{display:flex;flex-direction:column;gap:4px}
+.mat-logo-grande .logo{width:96px;height:96px}
+
+.lg-dcl{animation:lg-dcl 5s ease-out infinite}.lg-dcl.d2{animation-delay:.5s}.lg-dcl.d3{animation-delay:1s}.lg-dcl.d4{animation-delay:1.5s}
+@keyframes lg-dcl{0%{transform:scale(0);opacity:0}12%{transform:scale(1);opacity:1}80%{opacity:1;transform:scale(1)}95%,100%{opacity:0;transform:scale(1)}}
+
+.lg-tangente{offset-path:path("M10 46 C22 46 22 14 34 14 C46 14 46 40 58 34");offset-rotate:auto;animation:lg-tan 4.5s ease-in-out infinite alternate}
+@keyframes lg-tan{from{offset-distance:4%}to{offset-distance:96%}}
+
+.lg-burbuja{animation:lg-burb 2.6s ease-in infinite}.lg-burbuja.b2{animation-delay:-.4s}.lg-burbuja.b3{animation-delay:-.9s}.lg-burbuja.b4{animation-delay:-1.4s}.lg-burbuja.b5{animation-delay:-1.8s}.lg-burbuja.b6{animation-delay:-2.2s}
+@keyframes lg-burb{0%{transform:translateY(0);opacity:0}20%{opacity:.95}100%{transform:translateY(-9px);opacity:0}}
+
+.lg-grilla{transform-origin:32px 36px;animation:lg-shear 3.6s ease-in-out infinite alternate}
+@keyframes lg-shear{0%,15%{transform:none}85%,100%{transform:matrix(1,-.25,.45,1,0,0)}}
+
+.lg-nivel{transform-origin:32px 34px;animation:lg-niv 2.7s ease-in-out infinite}.lg-nivel.n2{animation-delay:.45s}.lg-nivel.n3{animation-delay:.9s}
+@keyframes lg-niv{0%,100%{opacity:.35;transform:scale(1)}40%{opacity:1;transform:scale(1.06)}}
+
+.lg-atomo{animation:lg-vib .5s ease-in-out infinite alternate}.lg-atomo.a2{animation-duration:.43s}.lg-atomo.a3{animation-duration:.57s;animation-direction:alternate-reverse}
+@keyframes lg-vib{from{transform:translate(-.9px,.6px)}to{transform:translate(.9px,-.6px)}}
+
+.lg-campo path,.lg-flujo path{stroke-dasharray:3 4;animation:lg-flujo 1s linear infinite}
+@keyframes lg-flujo{to{stroke-dashoffset:-7}}
+
+.lg-barra{transform-origin:0 56px;animation:lg-crece 4s ease-out infinite}
+.lg-barra.r2{animation-delay:.15s}.lg-barra.r3{animation-delay:.3s}.lg-barra.r4{animation-delay:.45s}.lg-barra.r5{animation-delay:.6s}
+@keyframes lg-crece{0%{transform:scaleY(0)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.lg-campana{stroke-dasharray:100;animation:lg-traza 4s ease-in-out infinite}
+@keyframes lg-traza{0%,25%{stroke-dashoffset:100}55%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+
+/* la demanda se corre 12 a la derecha; el equilibrio se mueve (6, −6) sobre la oferta */
+.lg-demanda{animation:lg-dem 3.4s ease-in-out infinite alternate}
+.lg-equilibrio{animation:lg-eq 3.4s ease-in-out infinite alternate}
+@keyframes lg-dem{0%,10%{transform:translateX(-6px)}90%,100%{transform:translateX(6px)}}
+@keyframes lg-eq{0%,10%{transform:translate(-3px,3px)}90%,100%{transform:translate(3px,-3px)}}
+
+
+.lg-corriente{stroke-dasharray:.1 7;animation:lg-flujo 0.7s linear infinite;animation-name:lg-corr}
+@keyframes lg-corr{to{stroke-dashoffset:-7.1}}
+.lg-brillo{transform-origin:54px 32px;animation:lg-bri 1.6s ease-in-out infinite alternate}
+@keyframes lg-bri{from{opacity:.12;transform:scale(.8)}to{opacity:.4;transform:scale(1.1)}}
+
+.lg-ciclo{offset-path:path("M16 12 C24 16 30 21 38 24 C44 32 50 38 56 44 C46 46 36 47 28 48 C22 36 19 24 16 12 Z");offset-rotate:auto;animation:lg-cic 5s linear infinite}
+@keyframes lg-cic{from{offset-distance:0%}to{offset-distance:100%}}
+.lg-area{animation:lg-ar 5s ease-in-out infinite}@keyframes lg-ar{0%,100%{opacity:.12}50%{opacity:.32}}
+
+.lg-viga{transform-origin:0 30px;animation:lg-flex 2.4s ease-in-out infinite alternate}
+@keyframes lg-flex{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.lg-carga{animation:lg-car 2.4s ease-in-out infinite alternate}
+@keyframes lg-car{from{transform:translateY(1.5px)}to{transform:translateY(7.5px)}}
+
+.lg-onda{animation:lg-ond 2.4s linear infinite}@keyframes lg-ond{to{transform:translateX(32px)}}
+.lg-fasor{transform-origin:16px 32px;animation:lg-fas 2.4s linear infinite}@keyframes lg-fas{to{transform:rotate(-360deg)}}
+
+.lg-riem{opacity:0;animation:lg-riem 4.5s linear infinite}.lg-riem.q2{animation-delay:1.5s}.lg-riem.q3{animation-delay:3s}
+@keyframes lg-riem{0%{opacity:0}6%,30%{opacity:1}36%,100%{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){.logo *{animation:none!important}.lg-tangente{offset-distance:50%}.lg-campana{stroke-dashoffset:0}.lg-riem.q2{opacity:1}.lg-ciclo{offset-distance:20%}.lg-viga{transform:none}}

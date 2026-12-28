@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Diagramas TTT</title>
+<link rel="stylesheet" href="../assets/pro.css">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaeef3; --panel:#ffffff; --fg:#1b2330; --muted:#5a6575; --line:#cdd5df; --soft:#e3e8ef;
+  --cur:#a61e22; --a1:#2c7a4b; --ms:#b4505c; --grid:#d9dfe7; --axis:#2a3442;
+  --fe:#f4ead0; --ce:#6b3fa0; --aus:#cfe5f6; --bai:#8a6532; --mar:#4b5563;
+  --pfe:#d9822b; --pce:#7b3fb0; --p1:#1f6fd1; --p2:#d6336c; --p3:#139a7c; --p4:#e8890c;
+  --def:#eef4ff; --defb:#3b6fd8; --ej:#fff6e5; --ejb:#e2a03f; --par:#f1fbf3; --parb:#2f9e5b;
+  --chip:#f3f5f9;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}}
+:root[data-theme="dark"]{
+  --bg:#141a22; --panel:#1d2530; --fg:#e7ecf3; --muted:#9aa6b6; --line:#334052; --soft:#263140;
+  --cur:#ff6b6b; --a1:#5fd08f; --ms:#f08a96; --grid:#2b3644; --axis:#c9d3df;
+  --pfe:#f0a050; --pce:#c08af0; --p1:#5ea2ff; --p2:#ff6b9e; --p3:#3fd1ad; --p4:#ffb347;
+  --def:#1c2a44; --defb:#6f9cff; --ej:#33291a; --ejb:#e2a03f; --par:#18311f; --parb:#4cc77c; --chip:#243041;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55;
+  padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:880px){ .grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)} .izq{position:sticky;top:12px} }
+@media (max-width:879px){ .izq{display:contents} .fig{order:1} .card{order:2} .pz{order:3;margin-top:0} }
+.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Archivo,system-ui,sans-serif;fill:var(--fg)}
+.play{position:absolute;right:12px;bottom:12px;font:600 13px Archivo,system-ui,sans-serif;background:var(--fg);color:var(--panel);
+  border:0;border-radius:20px;padding:6px 12px;cursor:pointer;opacity:.88}
+.play:hover{opacity:1}
+.pz{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.pz h3{font:700 13px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13.5px Archivo,system-ui,sans-serif;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.chip.nuevo{border-color:var(--defb);box-shadow:0 0 0 2px color-mix(in srgb,var(--defb) 25%,transparent)}
+.vacio{color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px}
+#barra{display:flex;gap:3px;margin-bottom:10px}
+#barra button{flex:1;height:7px;border:0;border-radius:4px;background:var(--soft);cursor:pointer;padding:0}
+#barra button.hecho{background:color-mix(in srgb,var(--defb) 45%,var(--soft))}
+#barra button.act{background:var(--defb)}
+#cont{font:600 13px Archivo,system-ui,sans-serif;color:var(--muted);letter-spacing:.03em}
+h2#titulo{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,2.4vw,25px);line-height:1.2;margin:4px 0 10px;text-wrap:pretty}
+#texto p{margin:0 0 10px}
+#texto ul,#texto ol{margin:0 0 10px;padding-left:22px}
+#texto li{margin-bottom:4px}
+.eq{margin:10px 0 12px;overflow-x:auto;text-align:center;animation:aparece .5s ease both}
+.eq + .eq{animation-delay:.25s}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:16px}
+.box .t{display:block;font:700 12.5px Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.def{background:var(--def);border-left:4px solid var(--defb)} .def .t{color:var(--defb)}
+.ej{background:var(--ej);border-left:4px solid var(--ejb)} .ej .t{color:var(--ejb)}
+.par{background:var(--par);border-left:4px solid var(--parb)} .par .t{color:var(--parb)}
+.tb{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 10px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.tb th{font:700 13px Archivo,system-ui,sans-serif;color:var(--muted)}
+dl.glo{margin:0} dl.glo dt{font:700 15px Archivo,system-ui,sans-serif;margin-top:9px} dl.glo dd{margin:2px 0 0 0;font-size:15.5px}
+nav.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+nav.nav button{font:700 15px Archivo,system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+nav.nav button#sig{background:var(--defb);border-color:var(--defb);color:#fff}
+nav.nav button:disabled{opacity:.4;cursor:default}
+.tecla{font:500 12.5px Archivo,system-ui,sans-serif;color:var(--muted);text-align:center;margin-top:8px}
+#exp{margin:6px 0 4px;display:grid;gap:10px}
+#exp label{font:600 14px Archivo,system-ui,sans-serif;display:block}
+#exp .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#exp select,#exp input[type=range]{width:100%}
+#exp select{font:500 15px Archivo,system-ui,sans-serif;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:600 14px Archivo,system-ui,sans-serif;border:0;padding:7px 12px;background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button.on{background:var(--defb);color:#fff}
+.lect{font:500 14.5px Archivo,system-ui,sans-serif;color:var(--muted)}
+.lect b{color:var(--fg)}
+.hl{animation:pulso 1.4s ease-in-out 2}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.18}}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<script>(function(){function f(){for(const s of document.styleSheets){try{if(s.href&&/assets\/estilo\.css/.test(s.href))s.disabled=true}catch(e){}}}f();try{var t=document.querySelector("title:not(:first-of-type)")||[...document.querySelectorAll("title")].pop();if(t&&t.textContent)document.title=t.textContent}catch(e){}document.addEventListener("DOMContentLoaded",f);addEventListener("load",f)})();</script><a href="../materia-ciencia-de-los-materiales.html" style="position:sticky;top:0;z-index:60;display:block;padding:9px 16px;font:600 14px Archivo,Helvetica,Arial,sans-serif;background:#1C2427;color:#fff;text-decoration:none">← Ciencia de los Materiales</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defsG"></defs></svg>
+<div class="wrap">
+<header><h1>Diagramas TTT de los aceros</h1><p>Ciencia de los Materiales · paso a paso, con las definiciones para el parcial</p></header>
+<div class="grid">
+  <div class="izq">
+    <div class="fig" id="figbox">
+      <svg id="svg" viewBox="0 0 540 400" role="img" aria-label="Figura del paso"><g id="base"></g><g id="dyn"></g></svg>
+      <button class="play" id="play" hidden>⏸ Pausar</button>
+    </div>
+    <div class="pz"><h3>Lo que tenemos hasta ahora</h3><div id="chips"></div></div>
+  </div>
+  <section class="card">
+    <div id="barra"></div>
+    <div id="cont"></div>
+    <h2 id="titulo"></h2>
+    <div id="texto"></div>
+    <div id="exp" hidden>
+      <div><label for="selAc">Acero</label>
+        <select id="selAc"><option value="eu">Eutectoide (0,77 % C)</option><option value="hipo">Hipoeutectoide (0,40 % C)</option><option value="hiper">Hipereutectoide (1,2 % C)</option></select></div>
+      <div class="fila"><span class="seg" id="modo"><button data-m="cont" class="on">Enfriamiento continuo</button><button data-m="iso">Isotérmico + agua</button></span></div>
+      <div id="ctlCont"><label for="vel">Velocidad de enfriamiento: <span id="velTxt"></span></label>
+        <input type="range" id="vel" min="0" max="100" step="1" value="40"></div>
+      <div id="ctlIso" hidden>
+        <label for="tIso">Temperatura del baño: <span id="tIsoTxt"></span></label>
+        <input type="range" id="tIso" min="240" max="720" step="5" value="600">
+        <label for="tHold">Tiempo en el baño: <span id="tHoldTxt"></span></label>
+        <input type="range" id="tHold" min="-1" max="5" step="0.05" value="3">
+      </div>
+      <div class="lect" id="lect"></div>
+    </div>
+    <div id="boxes"></div>
+    <nav class="nav"><button id="ant">← Anterior</button><button id="sig">Siguiente →</button></nav>
+    <div class="tecla">También podés usar las flechas ← → del teclado</div>
+  </section>
+</div>
+</div>
+<script>
+const PASOS=[{"fig":"intro","explora":false,"titulo":"¿Por qué el mismo acero puede salir blando o durísimo?","html":"<p>Agarrás dos barras <b>idénticas</b> de acero con 0,77 % de carbono y las calentás a 800 °C. A una la dejás enfriar adentro del horno apagado (lento: horas). A la otra la tirás a un balde de agua (rápido: segundos).</p>\n<p>Mirá la animación: misma composición, mismo punto de partida… y una termina con ≈ 15 HRC y la otra con ≈ 65 HRC.</p><p>La única diferencia fue <b>el tiempo</b> que le dimos al acero para transformarse. El diagrama TTT es el mapa que te dice qué estructura sale según la temperatura y el tiempo.</p>","def":"","ej":"Pensá en ordenar una biblioteca después de una mudanza. Con tiempo, cada libro va a su estante y queda todo prolijo: eso es la <b>perlita</b>, la estructura de equilibrio. Si tenés diez segundos, los libros quedan trabados donde cayeron, todo tensionado: eso es la <b>martensita</b>. En el acero, los «libros» son los átomos de carbono.","ejT":"Para imaginarlo","parcial":"","pz":null},{"fig":"equil","explora":false,"titulo":"Repaso: la austenita y los tres tipos de acero","html":"<p>Por encima de 727 °C (y de A<sub>3</sub> o A<sub>cm</sub>, según el acero) todo el acero es <b>austenita</b> (γ). Si lo enfriás <b>en equilibrio</b> (muy, muy lento), el carbono tiene tiempo de moverse y a temperatura ambiente quedan las estructuras del diagrama hierro–carbono, que dependen del % C:</p>\n<ul><li><b>Hipoeutectoide</b> (&lt; 0,77 % C): ferrita + perlita.</li>\n<li><b>Eutectoide</b> (= 0,77 % C): 100 % perlita.</li>\n<li><b>Hipereutectoide</b> (&gt; 0,77 % C): perlita + cementita.</li></ul>","def":"<b>Austenita (γ):</b> solución sólida intersticial de carbono en hierro γ (red cúbica centrada en las caras). En equilibrio solo existe por encima de A<sub>1</sub>.<br>\n<b>A<sub>1</sub>:</b> temperatura de la transformación eutectoide, 727 °C.<br>\n<b>A<sub>3</sub>:</b> temperatura por encima de la cual un acero hipoeutectoide es 100 % austenita.<br>\n<b>A<sub>cm</sub>:</b> temperatura por encima de la cual un acero hipereutectoide es 100 % austenita.","ej":"«Hipo» es menos (como hipotensión) y «hiper» es más (como hipertensión): menos o más carbono que el eutectoide, que tiene 0,77 %.","ejT":"Para recordarlo","parcial":"","pz":"eutectoide: 0,77 % C · A<sub>1</sub> = 727 °C"},{"fig":"difusion","explora":false,"titulo":"La perlita necesita que el carbono se mueva: difusión","html":"<p>La austenita tiene el carbono repartido parejo (0,77 %). La perlita, en cambio, son láminas alternadas de dos fases muy distintas: <b>ferrita</b> (α), que casi no admite carbono (0,02 %), y <b>cementita</b> (Fe<sub>3</sub>C), que tiene muchísimo (6,67 %).</p><p>Para pasar de una cosa a la otra, cada átomo de carbono tiene que <b>caminar de costado</b> hasta la lámina de cementita más cercana. Ese movimiento de átomos dentro del sólido se llama <b>difusión</b> y lleva tiempo. En la animación, los puntitos (el carbono) se juntan en las láminas oscuras a medida que avanza el frente.</p>","def":"<b>Perlita:</b> microconstituyente laminar formado por láminas alternadas de ferrita y cementita. Es el producto de la transformación eutectoide γ → α + Fe<sub>3</sub>C, que ocurre por difusión del carbono.<br>\n<b>Difusión:</b> movimiento de los átomos dentro del sólido. Necesita tiempo y es más lenta cuanto más baja es la temperatura.","ej":"Es como pedirle a un patio lleno de chicos mezclados que formen filas por color: el orden final existe, pero cada uno tiene que caminar hasta su fila. Si hace mucho frío y se mueven lento, tardan más.","ejT":"Para imaginarlo","parcial":"","pz":"perlita = α + Fe<sub>3</sub>C en láminas (por difusión)"},{"fig":"ejes","explora":false,"titulo":"¿Qué es un diagrama TTT?","html":"<p>En la industria casi nunca se enfría en equilibrio: se enfría más rápido, y el carbono no tiene tiempo de difundir del todo. Para saber qué estructura sale fuera del equilibrio hace falta un diagrama donde aparezca <b>el tiempo</b>.</p>\n<p>Las tres T son <b>Transformación, Tiempo y Temperatura</b>. En el eje vertical va la temperatura; en el horizontal, el tiempo.</p>","def":"<b>Diagrama TTT</b> (Transformación–Tiempo–Temperatura), también llamado <b>diagrama de transformación isotérmica</b>: representación gráfica que muestra las microestructuras que resultan al enfriar la austenita inestable hasta una temperatura determinada y mantenerla a esa temperatura (en forma isotérmica) hasta que completa su transformación.","ej":"Isotérmico = «a temperatura constante» (iso: igual; termo: temperatura). Como poner una olla en el horno a 180 °C fijos e ir mirando cada tanto cómo va.","ejT":"Para entender la palabra","parcial":"","pz":"TTT: T vs. tiempo (log), a T constante"},{"fig":"log","explora":false,"titulo":"El tiempo va en escala logarítmica","html":"<p>En el eje del tiempo cada división vale <b>10 veces</b> más que la anterior: 0,1 s, 1 s, 10 s, 100 s… Eso es una <b>escala logarítmica</b>.</p>\n<p>Hace falta porque las transformaciones del acero van desde menos de un segundo hasta un día entero. En una escala común, todo lo que pasa en los primeros segundos quedaría aplastado contra el eje.</p><p>En una escala logarítmica no existe el cero: el eje arranca en un tiempo chico (acá, 0,1 s). En las láminas de la cátedra el origen se rotula «0» para simplificar.</p>","def":"","ej":"10<sup>3</sup> s = 1000 s ≈ 17 minutos; 10<sup>4</sup> s ≈ 2,8 horas; 10<sup>5</sup> s ≈ 28 horas. De 1 s a 10<sup>5</sup> s hay cinco «saltos por 10».","ejT":null,"parcial":"","pz":"eje del tiempo: cada división ×10"},{"fig":"ensayo","explora":false,"titulo":"Cómo se mide: el ensayo isotérmico","html":"<p>1) Se calienta una probeta chica hasta que es toda austenita. 2) Se la pasa <b>de golpe</b> a un baño (de sales o de plomo fundido) que está, por ejemplo, a 680 °C: por eso la línea baja vertical. 3) Se la deja a esa temperatura <b>constante</b> y se mide cuánta austenita se transformó a medida que pasa el tiempo (línea horizontal).</p><p>Mirá el reloj y el microscopio: durante unos segundos no pasa nada; después empieza a aparecer perlita, y al final está todo transformado. Esos dos instantes, el de inicio y el de fin, son dos puntos del diagrama.</p>","def":"<b>Tiempo de incubación:</b> tiempo durante el cual la austenita inestable permanece sin transformarse antes de que comience la transformación.","ej":"En este diagrama, a 680 °C la transformación empieza a los ≈ 7 s y termina a los ≈ 400 s (≈ 6,6 min).","ejT":null,"parcial":"","pz":"a T constante: incubación → inicio → fin"},{"fig":"curvas","explora":false,"titulo":"Curva de inicio y curva de fin de transformación","html":"<p>Si se repite el ensayo a muchas temperaturas (700, 650, 600 °C…) y se marca siempre el instante de inicio y el de fin, queda una nube de puntos. Uniendo los de inicio sale la <b>curva de inicio</b>; uniendo los de fin, la <b>curva de fin</b>. Las dos tienen forma de <b>C</b>.</p>","def":"<b>Curva de inicio de transformación:</b> une los puntos (temperatura, tiempo) en los que comienza la transformación de la austenita (≈ 1 % transformado).<br>\n<b>Curva de fin de transformación:</b> une los puntos en los que la transformación se completa (≈ 99 %). Entre ambas coexisten la austenita y el producto que se está formando.","ej":"A una temperatura fija leés en horizontal: a la izquierda de la curva de inicio hay solo austenita (γ); entre las dos curvas, γ + lo que se está formando; a la derecha de la curva de fin, todo transformado.","ejT":"Cómo se lee","parcial":"","pz":"izq. de inicio: γ · entre curvas: γ + producto · der. de fin: 100 % producto"},{"fig":"a1","explora":false,"titulo":"A<sub>1</sub>: austenita estable y austenita inestable","html":"<p>Arriba de todo hay una línea horizontal punteada a 727 °C: es A<sub>1</sub>. Por encima, la austenita es <b>estable</b>: podés esperar todo lo que quieras y no se transforma (por eso las curvas nunca cruzan A<sub>1</sub>: se le acercan cada vez más hacia la derecha).</p>\n<p>Por debajo, la austenita ya no es la fase de equilibrio y tiende a transformarse, pero todavía no lo hizo: es <b>austenita inestable</b>.</p>","def":"<b>Austenita inestable:</b> austenita que se encuentra por debajo de A<sub>1</sub> sin haberse transformado todavía. Tiende a transformarse, pero necesita un tiempo (el de incubación) para empezar.","ej":"Como el agua que a veces queda líquida un rato en el freezer por debajo de 0 °C y después se congela de golpe: está «fuera de lugar», pero todavía no cambió.","ejT":"Para imaginarlo","parcial":"","pz":"A<sub>1</sub>: arriba γ estable · abajo γ inestable"},{"fig":"nariz","explora":false,"titulo":"La nariz perlítica N<sub>p</sub>: donde la transformación arranca más rápido","html":"<p>La punta de la C, a ≈ 550 °C, es la <b>nariz perlítica</b> (N<sub>p</sub>). Ahí el tiempo de incubación es el más corto de todo el diagrama: ≈ 1 s en un acero eutectoide al carbono. Arriba o abajo de la nariz, la austenita tarda más en empezar a transformarse.</p>","def":"<b>Nariz perlítica (N<sub>p</sub>):</b> punto de la curva de inicio con el menor tiempo de incubación. Corresponde a la temperatura a la que la austenita empieza a transformarse más rápido.","ej":"La nariz es el punto «peligroso» si querés templar: si tu enfriamiento la toca, se forma perlita en vez de martensita.","ejT":null,"parcial":"","pz":"N<sub>p</sub> ≈ 550 °C, ≈ 1 s"},{"fig":"porque_c","explora":false,"titulo":"¿Por qué la curva tiene forma de C?","html":"<p>Hay dos efectos que tiran para lados opuestos:</p>\n<ul><li><b>Cerca de A<sub>1</sub></b>, la austenita está apenas por debajo de su temperatura de equilibrio: tiene «pocas ganas» de transformarse (poca fuerza impulsora) → tarda.</li>\n<li><b>A baja temperatura</b> las ganas sobran, pero los átomos de carbono se mueven muy despacio (difusión lenta) → también tarda.</li></ul>\n<p>En el medio, ≈ 550 °C, hay suficientes ganas y todavía buena movilidad: ahí está la nariz.</p>","def":"<b>Subenfriamiento:</b> diferencia entre A<sub>1</sub> y la temperatura a la que ocurre la transformación. Más subenfriamiento → más fuerza impulsora, pero difusión más lenta.","ej":"Pedile a un grupo que se mude de un aula a otra. Si el aula vieja está cómoda, nadie se apura (pocas ganas). Si está helada, todos quieren irse, pero están entumecidos y caminan despacio. Con un frío moderado, quieren irse y todavía se mueven rápido: es el caso más veloz.","ejT":"Para imaginarlo","parcial":"","pz":null},{"fig":"pg","explora":false,"titulo":"Perlita gruesa: entre 650 y 727 °C (10–20 HRC)","html":"<p>Si la transformación ocurre cerca de A<sub>1</sub>, hay mucho tiempo y el carbono puede viajar lejos: las láminas de ferrita y cementita quedan <b>anchas y separadas</b>.</p>\n<p>Mirá el ensayo a 700 °C: empieza a los ≈ 22 s y termina pasados los 4000 s (más de una hora). En el microscopio aparecen láminas gruesas.</p>","def":"<b>Perlita gruesa:</b> perlita formada a alta temperatura (650–727 °C), con láminas anchas de ferrita y cementita. Es la más blanda y dúctil: 10 a 20 HRC.","ej":"Es la estructura de un acero <b>recocido</b> (enfriado dentro del horno).","ejT":null,"parcial":"","pz":"perlita gruesa: 650–727 °C · 10–20 HRC"},{"fig":"pf","explora":false,"titulo":"Perlita fina: entre 550 y 650 °C (30–40 HRC)","html":"<p>Más abajo, el carbono difunde más lento y no llega lejos: las láminas quedan <b>finas y muy juntas</b>. Más láminas significa más superficies de separación entre ferrita y cementita, que frenan la deformación: la perlita fina es más dura y resistente.</p>\n<p>A 600 °C la transformación empieza a los ≈ 1,3 s y termina a los ≈ 9 s.</p>","def":"<b>Perlita fina:</b> perlita formada entre 550 y 650 °C, con láminas delgadas e intercaladas (menor espaciado entre láminas). Dureza: 30 a 40 HRC.<br>\n<b>Regla de la cátedra:</b> al aumentar la velocidad de enfriamiento disminuye el espaciado entre las láminas de perlita y aumentan las propiedades mecánicas.","ej":"Es lo que deja un <b>normalizado</b> (enfriado al aire).","ejT":null,"parcial":"","pz":"perlita fina: 550–650 °C · 30–40 HRC"},{"fig":"bs","explora":false,"titulo":"Bainita superior: entre 400 y 550 °C (40–45 HRC)","html":"<p>Debajo de la nariz el producto cambia: ya no se forman láminas, sino <b>bainita</b>. También es ferrita + cementita, pero el carbono difunde tan poco que la cementita queda en partículas, no en láminas.</p>\n<p>Entre 400 y 550 °C la bainita tiene aspecto <b>plumoso</b>, como una pluma o un arbolito. A 480 °C empieza a los ≈ 1,8 s y termina a los ≈ 11 s.</p>","def":"<b>Bainita:</b> microconstituyente formado por ferrita y carburos (cementita) en forma no laminar, que se forma entre la nariz perlítica y M<sub>s</sub>.<br>\n<b>Bainita superior</b> (400–550 °C): aspecto arborescente o plumoso. Dureza: 40 a 45 HRC.","ej":"Fijate en el diagrama: la línea punteada a 550 °C, a la altura de la nariz, separa la zona de la perlita (arriba) de la de la bainita (abajo).","ejT":null,"parcial":"","pz":"bainita superior: 400–550 °C · 40–45 HRC"},{"fig":"bs_zoom","explora":false,"titulo":"Bainita superior de cerca: de los átomos al microscopio","html":"<p>La animación arranca a escala atómica: los puntos celestes son átomos de hierro de la austenita (red cúbica centrada en las caras) y los negros, átomos de carbono en los huecos.</p>\n<ol><li>Desde el borde de grano crece una <b>placa de ferrita</b>: los átomos de hierro se reacomodan en la red de la ferrita (cúbica centrada en el cuerpo).</li>\n<li>La ferrita casi no admite carbono, así que el C sale hacia los <b>costados de la placa</b>. A 400–550 °C se mueve poco: queda amontonado en las películas de austenita entre placas.</li>\n<li>Ahí precipita la <b>cementita</b>, en partículas alargadas <b>entre los listones</b>.</li>\n<li>Después nos alejamos: muchos listones paralelos forman un paquete, y al microscopio el paquete se ve como una pluma.</li></ol>","def":"<b>Bainita superior:</b> listones de ferrita con partículas de cementita ubicadas entre los listones; se forma entre 400 y 550 °C y tiene aspecto plumoso (40–45 HRC).","ej":"El dibujo exagera muchísimo la cantidad de carbono para que se vea: con 0,77 % C, hay aproximadamente un átomo de C cada 28 de Fe.","ejT":null,"parcial":"","pz":null},{"fig":"bi","explora":false,"titulo":"Bainita inferior: entre 215 y 400 °C (50–60 HRC)","html":"<p>Más abajo, la bainita toma forma de <b>agujas</b> (acicular), con carburos muy finos adentro. Es más dura que la superior.</p>\n<p>Fijate que acá la transformación tarda mucho más, porque la difusión es lentísima: a 300 °C empieza a los ≈ 35 s y termina a los ≈ 1000 s.</p>","def":"<b>Bainita inferior</b> (entre M<sub>s</sub> ≈ 215 °C y 400 °C): aspecto acicular (en forma de agujas). Dureza: 50 a 60 HRC.","ej":"Mantener el acero a temperatura constante en esta zona hasta que se transforma todo en bainita es el tratamiento llamado <b>austempering</b> (lo vemos en Tratamientos térmicos).","ejT":null,"parcial":"","pz":"bainita inferior: 215–400 °C · 50–60 HRC"},{"fig":"bi_zoom","explora":false,"titulo":"Bainita inferior de cerca: de los átomos al microscopio","html":"<ol><li>Igual que antes, crece una <b>placa de ferrita</b> desde el borde de grano.</li>\n<li>Pero a 215–400 °C hace tanto frío que el carbono <b>no alcanza a salir</b> de la placa: se junta ahí mismo, en grupitos.</li>\n<li>Esos grupitos forman <b>carburos muy finos adentro de la placa</b>, inclinados ≈ 55–60° respecto de su eje.</li>\n<li>Al alejarnos, cada placa con sus carburos se ve como una <b>aguja</b>, y al microscopio el grano queda lleno de agujas: la imagen de la bainita inferior.</li></ol>","def":"<b>Bainita inferior:</b> placas de ferrita con carburos muy finos precipitados dentro de ellas; se forma entre M<sub>s</sub> y 400 °C y tiene aspecto acicular (50–60 HRC).","ej":"En el esquema del microscopio, cada aguja marrón es una placa de ferrita con sus carburos adentro, y el fondo claro es solo relleno del dibujo. En la realidad las agujas ocupan todo el grano, sin ninguna otra fase entre ellas.","ejT":null,"parcial":"","pz":"bainita superior: Fe<sub>3</sub>C entre listones · inferior: carburos adentro de las placas"},{"fig":"mart","explora":false,"titulo":"Martensita: se forma debajo de M<sub>s</sub> y no depende del tiempo","html":"<p>Si enfriás tan rápido que la austenita llega a M<sub>s</sub> sin transformarse, el carbono queda <b>atrapado</b>: no tiene tiempo de salir. La red cambia de golpe, sin difusión, y queda una estructura distorsionada y muy dura: la <b>martensita</b>.</p><p>En la animación la probeta se detiene a 170 °C: por más que pase el tiempo, el porcentaje de martensita <b>no cambia</b>. Solo vuelve a aumentar cuando sigue bajando la temperatura, y se completa en M<sub>f</sub>.</p>","def":"<b>Martensita:</b> solución sólida sobresaturada de carbono en hierro, de red tetragonal centrada en el cuerpo, que se forma a partir de la austenita sin difusión del carbono. No es una fase de equilibrio (es metaestable). Es muy dura y frágil: 65 a 70 HRC en el eutectoide.<br>\nLa transformación martensítica depende solo de la temperatura, no del tiempo.<br>\n<b>M<sub>s</sub></b> (martensite start): temperatura de inicio de la transformación martensítica. <b>M<sub>f</sub></b> (martensite finish): temperatura a la que termina.","ej":"Entre M<sub>s</sub> y M<sub>f</sub> conviven austenita y martensita («γ + M» en el diagrama). En este diagrama, a 170 °C hay ≈ 53 % de martensita y ≈ 47 % de austenita, y así se queda mientras no baje la temperatura.","ejT":null,"parcial":"","pz":"martensita: M<sub>s</sub> ≈ 215 °C → M<sub>f</sub> ≈ 130 °C · 65–70 HRC"},{"fig":"tabla","explora":false,"titulo":"Resumen: cuanto más abajo transforma, más duro queda","html":"<table class=\"tb\"><thead><tr><th>Temperatura</th><th>Producto</th><th>Aspecto</th><th>HRC</th></tr></thead><tbody>\n<tr><td>650–727 °C</td><td>Perlita gruesa</td><td>láminas anchas</td><td>10–20</td></tr>\n<tr><td>550–650 °C</td><td>Perlita fina</td><td>láminas finas</td><td>30–40</td></tr>\n<tr><td>400–550 °C</td><td>Bainita superior</td><td>plumosa</td><td>40–45</td></tr>\n<tr><td>215–400 °C</td><td>Bainita inferior</td><td>acicular</td><td>50–60</td></tr>\n<tr><td>&lt; M<sub>s</sub></td><td>Martensita</td><td>acicular, sin difusión</td><td>65–70</td></tr></tbody></table>\n<p>Valores de la cátedra para el acero eutectoide (0,77 % C).</p>","def":"<b>Regla general:</b> cuanto menor es la temperatura de transformación, más fina es la estructura y mayores son la dureza y la resistencia (y menor la ductilidad).","ej":"Si en el parcial te preguntan qué microestructura y dureza obtenés manteniendo un eutectoide a 500 °C, ubicás 500 °C en la tabla: bainita superior, 40–45 HRC.","ejT":null,"parcial":"","pz":null},{"fig":"continuo","explora":false,"titulo":"Cómo leer un enfriamiento continuo sobre la TTT","html":"<p>En la práctica casi nunca se mantiene la temperatura fija: la pieza se enfría <b>continuamente</b> en agua, aceite, aire u horno. En el diagrama, ese enfriamiento es una <b>curva que baja</b> hacia la derecha. Para leerla:</p>\n<ol><li>Mientras la curva esté a la izquierda de la curva de inicio, solo hay austenita.</li>\n<li>Si pasa entre las curvas de inicio y fin, se forma el producto de esa zona (perlita, bainita).</li>\n<li>Si cruza la curva de fin, ya no queda austenita.</li>\n<li>La austenita que quede sin transformar al cruzar M<sub>s</sub> se convierte en martensita (completa al llegar a M<sub>f</sub>).</li></ol><p>Esta curva entra en la zona de la perlita, forma algo de perlita fina y de bainita, no llega a la curva de fin, y lo que queda se vuelve martensita.</p>","def":"<b>Enfriamiento continuo:</b> enfriamiento en el que la temperatura disminuye en forma permanente con el tiempo, sin mantenerse en una temperatura fija.","ej":"En rigor, para enfriamientos continuos existe otro diagrama, el de transformación en enfriamiento continuo (CCT), con las curvas un poco corridas hacia abajo y a la derecha. En la materia los enfriamientos se trazan sobre la TTT, y así lo vas a hacer en el parcial.","ejT":"Un detalle","parcial":"","pz":"γ que queda al cruzar M<sub>s</sub> → martensita"},{"fig":"vct","explora":false,"titulo":"Velocidad crítica de temple V<sub>CT</sub>","html":"<p>Si enfriás cada vez más rápido, la curva de enfriamiento se corre a la izquierda. Hay una velocidad justa en la que la curva pasa <b>rozando la nariz</b> sin tocarla: es la velocidad crítica de temple.</p>\n<p>Con esa velocidad, o con una mayor, la austenita no tiene tiempo de formar perlita ni bainita y se transforma toda en martensita.</p>","def":"<b>Velocidad crítica de temple (V<sub>CT</sub>):</b> velocidad mínima de enfriamiento continuo necesaria para pasar justo por delante (por la izquierda) de la nariz perlítica sin tocar la curva de inicio de la transformación. Permite evitar la formación de perlita o bainita, logrando que el 100 % de la austenita inestable se transforme en martensita.","ej":"Si enfriás más lento que V<sub>CT</sub>, la curva toca la nariz, aparece perlita y queda menos martensita: el temple no es completo.","ejT":null,"parcial":"","pz":"V ≥ V<sub>CT</sub> → 100 % martensita"},{"fig":"eu3","explora":false,"titulo":"Tres enfriamientos en el acero eutectoide","html":"<ol><li><b>Horno</b> (muy lento): cruza la zona de la perlita arriba, cerca de A<sub>1</sub> → <b>perlita gruesa</b>.</li>\n<li><b>Aire</b>: cruza la zona más cerca de la nariz → <b>perlita fina</b>.</li>\n<li><b>Agua</b> (más rápido que V<sub>CT</sub>): pasa a la izquierda de la nariz → <b>martensita</b>.</li></ol>\n<p>Las tres curvas arrancan en 800 °C. La del agua parece empezar más abajo porque se enfría tan rápido que, en menos de 0,1 s, ya bajó a ≈ 710 °C. Como el eje logarítmico empieza en 0,1 s (el instante 0 no se puede dibujar), esa primera caída queda como el tramo vertical azul pegado al eje.</p>","def":"","ej":"","ejT":null,"parcial":"<b>Pregunta tipo:</b> «Dibuje la curva TTT de un acero eutectoide, trace tres enfriamientos e indique la microestructura».<br>\n<b>Respuesta:</b> dibujás el diagrama completo, trazás y numerás las tres curvas y escribís: 1 → perlita gruesa (10–20 HRC), porque transforma cerca de A<sub>1</sub>; 2 → perlita fina (30–40 HRC), porque transforma cerca de la nariz; 3 → martensita (65–70 HRC), porque pasa a la izquierda de la nariz sin tocar la curva de inicio y atraviesa M<sub>s</sub> y M<sub>f</sub>.","pz":null},{"fig":"hipo_eq","explora":false,"titulo":"Hipoeutectoide: primero se forma ferrita (ferrita proeutectoide)","html":"<p>Un acero con 0,40 % C tiene <b>menos</b> carbono que el eutectoide. Al enfriarlo lento, a ≈ 800 °C cruza A<sub>3</sub> y, <b>antes</b> de llegar a 727 °C, empieza a formarse ferrita en los bordes de grano de la austenita.</p>\n<p>Como la ferrita casi no admite carbono, ese carbono pasa a la austenita que queda, que se enriquece hasta 0,77 % justo en A<sub>1</sub>. En 727 °C esa austenita, que ahora es eutectoide, se transforma en perlita.</p>\n<p>Seguí los puntos del diagrama: <b><i>a</i></b> todo austenita; <b><i>b</i></b> apenas debajo de A<sub>3</sub> aparecen granitos de ferrita en los bordes de grano; <b><i>c</i></b> justo encima de 727 °C la ferrita ya forma una red alrededor de los granos de austenita; <b><i>d</i></b> debajo de 727 °C esa austenita se volvió perlita.</p><div class=\"eq\"><svg style=\"vertical-align: -1.991ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"36.5ex\" height=\"5.052ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -1353 16132.9 2233\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mi\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(833,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"msub\" transform=\"translate(1000,0)\"><g data-mml-node=\"mi\"><path data-c=\"1D6FC\" d=\"M34 156Q34 270 120 356T309 442Q379 442 421 402T478 304Q484 275 485 237V208Q534 282 560 374Q564 388 566 390T582 393Q603 393 603 385Q603 376 594 346T558 261T497 161L486 147L487 123Q489 67 495 47T514 26Q528 28 540 37T557 60Q559 67 562 68T577 70Q597 70 597 62Q597 56 591 43Q579 19 556 5T512 -10H505Q438 -10 414 62L411 69L400 61Q390 53 370 41T325 18T267 -2T203 -11Q124 -11 79 39T34 156ZM208 26Q257 26 306 47T379 90L403 112Q401 255 396 290Q382 405 304 405Q235 405 183 332Q156 292 139 224T121 120Q121 71 146 49T208 26Z\"></path></g><g data-mml-node=\"TeXAtom\" transform=\"translate(673,-150) scale(0.707)\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mtext\"><path data-c=\"70\" d=\"M36 -148H50Q89 -148 97 -134V-126Q97 -119 97 -107T97 -77T98 -38T98 6T98 55T98 106Q98 140 98 177T98 243T98 296T97 335T97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 61 434T98 436Q115 437 135 438T165 441T176 442H179V416L180 390L188 397Q247 441 326 441Q407 441 464 377T522 216Q522 115 457 52T310 -11Q242 -11 190 33L182 40V-45V-101Q182 -128 184 -134T195 -145Q216 -148 244 -148H260V-194H252L228 -193Q205 -192 178 -192T140 -191Q37 -191 28 -194H20V-148H36ZM424 218Q424 292 390 347T305 402Q234 402 182 337V98Q222 26 294 26Q345 26 384 80T424 218Z\"></path><path data-c=\"72\" d=\"M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z\" transform=\"translate(556,0)\"></path><path data-c=\"6F\" d=\"M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z\" transform=\"translate(948,0)\"></path></g></g></g><g data-mml-node=\"mo\" transform=\"translate(3024.7,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mfrac\" transform=\"translate(4080.4,0)\"><g data-mml-node=\"mrow\" transform=\"translate(220,676)\"><g data-mml-node=\"mn\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(500,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(778,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(2000.2,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(3000.4,0)\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(3500.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(3778.4,0)\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path></g></g><g data-mml-node=\"mrow\" transform=\"translate(220,-686)\"><g data-mml-node=\"mn\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(500,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(778,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(2000.2,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(3000.4,0)\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(3500.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(3778.4,0)\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\" transform=\"translate(500,0)\"></path></g></g><rect width=\"4978.4\" height=\"60\" x=\"120\" y=\"220\"></rect></g><g data-mml-node=\"mo\" transform=\"translate(9521.1,0)\"><path data-c=\"D7\" d=\"M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(10521.3,0)\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(1000,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(12299.1,0)\"><path data-c=\"2248\" d=\"M55 319Q55 360 72 393T114 444T163 472T205 482Q207 482 213 482T223 483Q262 483 296 468T393 413L443 381Q502 346 553 346Q609 346 649 375T694 454Q694 465 698 474T708 483Q722 483 722 452Q722 386 675 338T555 289Q514 289 468 310T388 357T308 404T224 426Q164 426 125 393T83 318Q81 289 69 289Q55 289 55 319ZM55 85Q55 126 72 159T114 210T163 238T205 248Q207 248 213 248T223 249Q262 249 296 234T393 179L443 147Q502 112 553 112Q609 112 649 141T694 220Q694 249 708 249T722 217Q722 153 675 104T555 55Q514 55 468 76T388 123T308 170T224 192Q164 192 125 159T83 84Q80 55 69 55Q55 55 55 85Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(13354.9,0)\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path><path data-c=\"39\" d=\"M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(14354.9,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(14632.9,0)\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(15132.9,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(15299.9,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g></g></g></svg></div>","def":"<b>Constituyente proeutectoide:</b> el que se forma <b>antes</b> de la transformación eutectoide (pro: antes), entre A<sub>3</sub> (o A<sub>cm</sub>) y A<sub>1</sub>. En un acero hipoeutectoide es <b>ferrita proeutectoide</b>; en uno hipereutectoide, <b>cementita proeutectoide</b>. También se los llama ferrita o cementita <b>primaria</b>.","ej":"Con 0,40 % C, justo por encima de 727 °C hay 49,4 % de ferrita proeutectoide y 50,6 % de austenita con 0,77 % C (regla de la palanca, como en la clase de diagrama de fases).","ejT":null,"parcial":"","pz":"hipo: ferrita proeutectoide + perlita (49,4 % α con 0,40 % C)"},{"fig":"hipo_ttt","explora":false,"titulo":"En la TTT del hipoeutectoide aparece una curva nueva","html":"<p>La diferencia en el diagrama es una <b>curva extra</b> a la izquierda de la curva de inicio de la perlita: la <b>curva de inicio de formación de la ferrita proeutectoide</b>. Arranca arriba, en A<sub>3</sub> (≈ 800 °C con 0,40 % C), y baja hasta juntarse con la curva de inicio cerca de la nariz. Entre las dos, la zona es <b>γ + ferrita</b>.</p><p>También cambia la línea de arriba: ahora la austenita es estable recién por encima de A<sub>3</sub>. Entre A<sub>3</sub> y A<sub>1</sub> solo puede formarse ferrita.</p>","def":"<b>Curva de inicio de la ferrita proeutectoide:</b> en la TTT de un acero hipoeutectoide, curva que indica, para cada temperatura, el tiempo al que comienza a formarse ferrita proeutectoide. Está a la izquierda de la curva de inicio de la perlita y se une a ella cerca de la nariz.","ej":"Comparalo con el diagrama del eutectoide: las curvas de inicio y de fin, la nariz, M<sub>s</sub> y M<sub>f</sub> se dibujan igual. Lo nuevo es la línea A<sub>3</sub> y la curva de la ferrita.","ejT":null,"parcial":"","pz":"hipo: curva extra γ → α (desde A<sub>3</sub>)"},{"fig":"hipo_760","explora":false,"titulo":"Entre A<sub>3</sub> y A<sub>1</sub> solo puede formarse ferrita","html":"<p>Si mantenés el acero a 760 °C, por encima de A<sub>1</sub>, cuando la línea horizontal cruza la curva de la ferrita empieza a formarse ferrita… pero <b>nunca perlita</b>, porque por encima de A<sub>1</sub> la perlita no puede formarse.</p>\n<p>La ferrita crece hasta la cantidad que marca el equilibrio a esa temperatura (≈ 34 % a 760 °C) y ahí se frena: el resto queda austenita, aunque esperes un día.</p>","def":"","ej":"Si después de mantenerlo a 760 °C lo templás en agua, esa austenita que quedó se transforma en martensita: obtenés ferrita + martensita.","ejT":null,"parcial":"","pz":null},{"fig":"hipo_680","explora":false,"titulo":"Debajo de A<sub>1</sub>: primero ferrita, después perlita","html":"<p>A 680 °C la línea horizontal cruza primero la curva de la ferrita (se forma ferrita proeutectoide en los bordes de grano) y después la curva de inicio de la perlita: la austenita que queda, ya con 0,77 % C, se transforma en perlita.</p>\n<p>Al cruzar la curva de fin el acero es <b>ferrita proeutectoide + perlita</b>.</p>","def":"","ej":"En este diagrama, a 680 °C se forma ≈ 34 % de ferrita proeutectoide y ≈ 66 % de perlita gruesa. En equilibrio (enfriamiento muy lento) serían 49,4 % y 50,6 %: el siguiente paso explica por qué ahora hay menos ferrita.","ejT":null,"parcial":"","pz":null},{"fig":"hipo_menos","explora":false,"titulo":"Cuanto más abajo, menos ferrita proeutectoide","html":"<p>Las dos curvas (ferrita y perlita) se van acercando a medida que baja la temperatura, hasta juntarse cerca de la nariz. Entonces, cuanto más baja es la temperatura de transformación (o más rápido el enfriamiento), <b>menos tiempo</b> hay para formar ferrita antes de que arranque la perlita, y queda <b>menos ferrita proeutectoide</b>.</p>\n<p>Debajo de la nariz no se forma: la austenita pasa directamente a bainita.</p>","def":"<b>Regla:</b> al aumentar la velocidad de enfriamiento (o bajar la temperatura de transformación), disminuye la cantidad de constituyente proeutectoide y la perlita es más fina.","ej":"Por eso un <b>normalizado</b> (al aire) deja menos ferrita y perlita más fina que un recocido (en horno), y queda más duro y resistente.","ejT":null,"parcial":"","pz":"↓ T de transformación → menos proeutectoide"},{"fig":"hipo_vct","explora":false,"titulo":"V<sub>CT</sub> en el hipoeutectoide: hay que esquivar también la ferrita","html":"<p>En el hipoeutectoide, la curva que queda más a la izquierda por encima de la nariz es la de la ferrita proeutectoide. Para templar al 100 %, la curva de enfriamiento tiene que pasar a la izquierda de <b>esa</b> curva y de la nariz, sin tocarlas.</p>\n<p>Si la toca, aparece ferrita blanda mezclada con la martensita: el temple queda incompleto.</p>","def":"","ej":"","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno mañana:</b> «¿Qué es la velocidad crítica de temple? Dibuje una curva TTT correspondiente a un acero hipoeutectoide y marque la curva correspondiente a la velocidad crítica de temple indicando la microestructura resultante».<br>\n<b>Respuesta:</b> definición de V<sub>CT</sub> (la de la cátedra) + diagrama con A<sub>3</sub>, A<sub>1</sub>, curva de la ferrita proeutectoide, curvas de inicio y fin, nariz, M<sub>s</sub> y M<sub>f</sub>, y una curva de enfriamiento tangente a la nariz por la izquierda. Microestructura: <b>100 % martensita</b>, porque no corta ninguna curva de transformación difusional y atraviesa M<sub>s</sub> y M<sub>f</sub>.","pz":"hipo: V<sub>CT</sub> esquiva la ferrita y la nariz"},{"fig":"hipo_curvas","explora":false,"titulo":"Dos enfriamientos típicos en el hipoeutectoide","html":"<ul><li><b>Curva lenta (roja):</b> cruza la curva de la ferrita bien arriba, se forma mucha ferrita proeutectoide y después perlita → <b>ferrita proeutectoide + perlita</b>.</li>\n<li><b>Curva intermedia (azul):</b> pasa cerca de la nariz: se forma un poco de ferrita, algo de perlita y de bainita, y lo que queda sin transformar al cruzar M<sub>s</sub> se vuelve martensita → <b>ferrita proeutectoide + perlita + bainita + martensita</b>.</li></ul>","def":"","ej":"Fijate el orden: lo primero que se forma siempre es lo que está más arriba y más a la izquierda (la ferrita), después la perlita, después la bainita y al final, abajo de todo, la martensita.","ejT":null,"parcial":"","pz":null},{"fig":"hiper_eq","explora":false,"titulo":"Hipereutectoide: primero se forma cementita (cementita proeutectoide)","html":"<p>Con 1,2 % C pasa lo contrario: el acero tiene <b>más</b> carbono que el eutectoide. Al cruzar A<sub>cm</sub> (≈ 860 °C) empieza a formarse cementita en los bordes de grano. Esa cementita se lleva carbono, así que la austenita que queda se empobrece hasta 0,77 % justo en A<sub>1</sub>, y ahí se transforma en perlita.</p><div class=\"eq\"><svg style=\"vertical-align: -1.991ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"39.024ex\" height=\"5.05ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -1352 17248.4 2232\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mi\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(833,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"msub\" transform=\"translate(1000,0)\"><g data-mml-node=\"mtext\"><path data-c=\"46\" d=\"M128 619Q121 626 117 628T101 631T58 634H25V680H582V676Q584 670 596 560T610 444V440H570V444Q563 493 561 501Q555 538 543 563T516 601T477 622T431 631T374 633H334H286Q252 633 244 631T233 621Q232 619 232 490V363H284Q287 363 303 363T327 364T349 367T372 373T389 385Q407 403 410 459V480H450V200H410V221Q407 276 389 296Q381 303 371 307T348 313T327 316T303 317T284 317H232V189L233 61Q240 54 245 52T270 48T333 46H360V0H348Q324 3 182 3Q51 3 36 0H25V46H58Q100 47 109 49T128 61V619Z\"></path><path data-c=\"65\" d=\"M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z\" transform=\"translate(653,0)\"></path></g><g data-mml-node=\"mn\" transform=\"translate(1130,-150) scale(0.707)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g><g data-mml-node=\"msub\" transform=\"translate(2533.6,0)\"><g data-mml-node=\"mtext\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g><g data-mml-node=\"TeXAtom\" transform=\"translate(755,-150) scale(0.707)\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mtext\"><path data-c=\"70\" d=\"M36 -148H50Q89 -148 97 -134V-126Q97 -119 97 -107T97 -77T98 -38T98 6T98 55T98 106Q98 140 98 177T98 243T98 296T97 335T97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 61 434T98 436Q115 437 135 438T165 441T176 442H179V416L180 390L188 397Q247 441 326 441Q407 441 464 377T522 216Q522 115 457 52T310 -11Q242 -11 190 33L182 40V-45V-101Q182 -128 184 -134T195 -145Q216 -148 244 -148H260V-194H252L228 -193Q205 -192 178 -192T140 -191Q37 -191 28 -194H20V-148H36ZM424 218Q424 292 390 347T305 402Q234 402 182 337V98Q222 26 294 26Q345 26 384 80T424 218Z\"></path><path data-c=\"72\" d=\"M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z\" transform=\"translate(556,0)\"></path><path data-c=\"6F\" d=\"M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z\" transform=\"translate(948,0)\"></path></g></g></g><g data-mml-node=\"mo\" transform=\"translate(4640.2,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mfrac\" transform=\"translate(5696,0)\"><g data-mml-node=\"mrow\" transform=\"translate(470,676)\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(500,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(778,0)\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(1500.2,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(2500.4,0)\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(3000.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(3278.4,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g></g><g data-mml-node=\"mrow\" transform=\"translate(220,-686)\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(500,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(778,0)\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(2000.2,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(3000.4,0)\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(3500.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(3778.4,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g></g><rect width=\"4978.4\" height=\"60\" x=\"120\" y=\"220\"></rect></g><g data-mml-node=\"mo\" transform=\"translate(11136.7,0)\"><path data-c=\"D7\" d=\"M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(12136.9,0)\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(1000,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(13914.7,0)\"><path data-c=\"2248\" d=\"M55 319Q55 360 72 393T114 444T163 472T205 482Q207 482 213 482T223 483Q262 483 296 468T393 413L443 381Q502 346 553 346Q609 346 649 375T694 454Q694 465 698 474T708 483Q722 483 722 452Q722 386 675 338T555 289Q514 289 468 310T388 357T308 404T224 426Q164 426 125 393T83 318Q81 289 69 289Q55 289 55 319ZM55 85Q55 126 72 159T114 210T163 238T205 248Q207 248 213 248T223 249Q262 249 296 234T393 179L443 147Q502 112 553 112Q609 112 649 141T694 220Q694 249 708 249T722 217Q722 153 675 104T555 55Q514 55 468 76T388 123T308 170T224 192Q164 192 125 159T83 84Q80 55 69 55Q55 55 55 85Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(14970.4,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(15470.4,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(15748.4,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(16248.4,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(16415.4,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g></g></g></svg></div><p>La cementita proeutectoide queda como una <b>red</b> fina que rodea los granos de perlita. Como la cementita es dura y frágil, esa red fragiliza al acero.</p>","def":"<b>Cementita proeutectoide (o primaria):</b> cementita que se forma en un acero hipereutectoide entre A<sub>cm</sub> y A<sub>1</sub>, antes de la transformación eutectoide. Se ubica en los bordes de grano de la austenita formando una red.","ej":"Con 1,2 % C, justo por encima de 727 °C hay 7,3 % de cementita proeutectoide y 92,7 % de austenita con 0,77 % C (los mismos números de la clase de diagrama de fases).","ejT":null,"parcial":"","pz":"hiper: red de cementita proeutectoide + perlita (7,3 % con 1,2 % C)"},{"fig":"grano3","explora":false,"titulo":"Repaso: los tres aceros vistos desde un grano de austenita","html":"<p>Mirá un solo grano de austenita de cada acero mientras se enfría lento, como en equilibrio. Los tres arrancan iguales: todo austenita.</p>\n<ul><li><b>Hipoeutectoide (0,40 % C):</b> al cruzar A<sub>3</sub> nace ferrita en el <b>borde del grano</b> y crece hacia adentro. El carbono que la ferrita no admite pasa al centro, que se enriquece hasta 0,77 %.</li>\n<li><b>Eutectoide (0,77 % C):</b> no pasa nada hasta A<sub>1</sub>.</li>\n<li><b>Hipereutectoide (1,2 % C):</b> al cruzar A<sub>cm</sub> se forma una película fina de cementita en el borde del grano, que se lleva carbono: el centro se empobrece hasta 0,77 %.</li></ul><p>En A<sub>1</sub> = 727 °C, en los tres casos, la austenita que queda (con 0,77 % C) se transforma en <b>perlita</b>: colonias de láminas que nacen en el borde y avanzan hacia el centro.</p>\n<p>Después, de 727 °C hasta temperatura ambiente, la microestructura <b>ya no cambia</b>: no queda austenita para transformar, y lo que ves a 25 °C es lo mismo que había apenas debajo de A<sub>1</sub>.</p>","def":"","ej":"El resultado final es el mismo de la lámina de equilibrio: ferrita proeutectoide (≈ 49 %) + perlita; 100 % perlita; perlita rodeada por una red de cementita proeutectoide (≈ 7 %). La perlita siempre aparece adentro, y lo proeutectoide siempre en el borde del grano.","ejT":null,"parcial":"","pz":null},{"fig":"atom_eu","explora":false,"titulo":"Animación completa 1/3: el eutectoide, átomo por átomo","html":"<p>A la izquierda, el diagrama Fe–C con el punto que baja a medida que el acero se enfría. A la derecha, un pedacito del grano visto «de cerca»: cada punto representa átomos de <b>carbono</b> (el hierro es el fondo).</p>\n<p>Con 0,77 % C no pasa nada hasta A<sub>1</sub>: no hay nada proeutectoide. En 727 °C avanza un frente desde el borde de grano y, detrás de él, el carbono se mueve de costado hasta juntarse en las láminas de cementita: eso es la difusión. Lo que queda entre ellas es ferrita, casi sin carbono.</p>","def":"","ej":"Fijate que en este caso toda la austenita ya tiene 0,77 % C desde el principio, así que todo el grano termina siendo perlita.","ejT":null,"parcial":"","pz":"perlita: siempre desde γ con 0,77 % C a 727 °C"},{"fig":"atom_hipo","explora":false,"titulo":"Animación completa 2/3: el hipoeutectoide, átomo por átomo","html":"<ol><li>Arriba de A<sub>3</sub>: todo austenita, con 0,40 % C repartido parejo.</li>\n<li>Al cruzar A<sub>3</sub> (≈ 800 °C) nace <b>ferrita en el borde de grano</b> y crece. La ferrita casi no admite carbono, así que <b>el C se difunde hacia la austenita</b>: mirá cómo los puntos se van amontonando a la derecha. En el diagrama, el punto rosa sobre A<sub>3</sub> marca cuánto C tiene esa austenita: sube de 0,40 a 0,77 %.</li>\n<li>En 727 °C la austenita que queda ya tiene 0,77 % C y se transforma en perlita.</li>\n<li>Hasta temperatura ambiente no cambia nada más.</li></ol>","def":"","ej":"La línea rosa horizontal en el diagrama es la que se usa en la regla de la palanca: une la ferrita (≈ 0,02 % C, a la izquierda) con la austenita (sobre A<sub>3</sub>, a la derecha).","ejT":null,"parcial":"","pz":null},{"fig":"atom_hiper","explora":false,"titulo":"Animación completa 3/3: el hipereutectoide, átomo por átomo","html":"<ol><li>Arriba de A<sub>cm</sub>: todo austenita, con 1,2 % C. Hay muchos más puntos que en los otros dos.</li>\n<li>Al cruzar A<sub>cm</sub> (≈ 860 °C) se forma una capa fina de <b>cementita en el borde de grano</b>, con muchísimo carbono (6,67 %). Para formarla, <b>el C viaja desde la austenita hacia el borde</b>, y la austenita se empobrece: su composición baja por la línea A<sub>cm</sub>, de 1,2 a 0,77 %.</li>\n<li>En 727 °C la austenita, ya con 0,77 % C, se transforma en perlita.</li>\n<li>Hasta temperatura ambiente no cambia nada más.</li></ol>","def":"","ej":"Es el espejo del hipo: allá lo proeutectoide (la ferrita) tiene poco C y empuja el carbono hacia la austenita; acá lo proeutectoide (la cementita) tiene mucho C y se lo saca a la austenita. En los dos casos la austenita termina en 0,77 %.","ejT":null,"parcial":"","pz":null},{"fig":"hiper_ttt","explora":false,"titulo":"En la TTT del hipereutectoide: la curva de la cementita proeutectoide","html":"<p>Igual que en el hipo, aparece una curva extra a la izquierda de la curva de inicio, pero ahora es la de <b>inicio de formación de la cementita proeutectoide</b>. Arranca en A<sub>cm</sub> y baja hasta unirse con la curva de inicio cerca de la nariz. La zona entre ambas es <b>γ + Fe<sub>3</sub>C</b>.</p><table class=\"tb\"><thead><tr><th>Acero</th><th>Línea de arriba</th><th>Curva extra</th></tr></thead><tbody>\n<tr><td>Hipo</td><td>A<sub>3</sub></td><td>inicio de ferrita proeutectoide</td></tr>\n<tr><td>Eutectoide</td><td>A<sub>1</sub></td><td>no tiene</td></tr>\n<tr><td>Hiper</td><td>A<sub>cm</sub></td><td>inicio de cementita proeutectoide</td></tr></tbody></table>","def":"<b>Curva de inicio de la cementita proeutectoide:</b> en la TTT de un acero hipereutectoide, curva que indica, para cada temperatura, el tiempo al que comienza a formarse cementita proeutectoide. Está a la izquierda de la curva de inicio de la perlita y se une a ella cerca de la nariz.","ej":"","ejT":null,"parcial":"","pz":"hiper: curva extra γ → Fe<sub>3</sub>C (desde A<sub>cm</sub>)"},{"fig":"hiper_cpm","explora":false,"titulo":"Pregunta de parcial: cementita primaria + perlita + martensita","html":"<p>Para que queden las tres cosas, la curva de enfriamiento tiene que:</p>\n<ol><li>cruzar la curva de la cementita proeutectoide → se forma <b>cementita primaria</b>;</li>\n<li>entrar en la zona de la perlita por encima de la nariz → se forma <b>perlita</b>;</li>\n<li><b>no</b> llegar a la curva de fin y bajar muy rápido, atravesando la nariz sin quedarse en la zona de la bainita;</li>\n<li>al cruzar M<sub>s</sub> y M<sub>f</sub>, la austenita que queda se transforma en <b>martensita</b>.</li></ol>","def":"","ej":"","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno noche:</b> «Dibuje una curva TTT correspondiente a un acero hiper-eutectoide marcando una curva de enfriamiento que dé como resultado cementita primaria, perlita y martensita. Justifique».<br>\n<b>Justificación modelo:</b> «La curva de enfriamiento corta la curva de inicio de formación de la cementita proeutectoide, por lo que se forma cementita primaria en los bordes de grano. Luego corta la curva de inicio de la transformación perlítica por encima de la nariz y se forma perlita. Como no alcanza la curva de fin de transformación, queda austenita sin transformar, que al atravesar M<sub>s</sub> y M<sub>f</sub> se transforma en martensita».","pz":null},{"fig":"hiper_3","explora":false,"titulo":"Tres enfriamientos en el hipereutectoide","html":"<ol><li><b>Horno:</b> red de cementita proeutectoide + perlita gruesa.</li>\n<li><b>Lento y después rápido:</b> cementita proeutectoide + perlita + martensita (el del paso anterior).</li>\n<li><b>Agua</b> (más rápido que V<sub>CT</sub>): martensita.</li></ol>","def":"","ej":"","ejT":null,"parcial":"<b>Parcial 05/11/2026, turno mañana:</b> «Dibuje una curva TTT correspondiente a un acero hiper-eutectoide marcando tres curvas de enfriamiento diferentes e indicando qué microestructura obtiene». Con estas tres curvas lo tenés: para cada una, nombrás qué curvas corta y qué se forma.<br>\nEn el parcial modelo pidieron, sobre la TTT de un hipereutectoide, un austempering y un recocido de ablandamiento: eso lo vemos en Tratamientos térmicos.","pz":null},{"fig":"ms_c","explora":false,"titulo":"M<sub>s</sub> y M<sub>f</sub> también dependen del carbono","html":"<p>En las láminas de la cátedra M<sub>s</sub> y M<sub>f</sub> se dibujan a la misma altura en los tres aceros, para simplificar. Pero el apunte de Tratamientos térmicos aclara que M<sub>s</sub> depende de la composición química (y no de la velocidad de enfriamiento):</p><div class=\"eq\"><svg style=\"vertical-align: -0.566ex;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"71.631ex\" height=\"2.262ex\" role=\"img\" focusable=\"false\" viewBox=\"0 -750 31661 1000\"><g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"msub\"><g data-mml-node=\"mi\"><path data-c=\"1D440\" d=\"M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z\"></path></g><g data-mml-node=\"mi\" transform=\"translate(1003,-150) scale(0.707)\"><path data-c=\"1D460\" d=\"M131 289Q131 321 147 354T203 415T300 442Q362 442 390 415T419 355Q419 323 402 308T364 292Q351 292 340 300T328 326Q328 342 337 354T354 372T367 378Q368 378 368 379Q368 382 361 388T336 399T297 405Q249 405 227 379T204 326Q204 301 223 291T278 274T330 259Q396 230 396 163Q396 135 385 107T352 51T289 7T195 -10Q118 -10 86 19T53 87Q53 126 74 143T118 160Q133 160 146 151T160 120Q160 94 142 76T111 58Q109 57 108 57T107 55Q108 52 115 47T146 34T201 27Q237 27 263 38T301 66T318 97T323 122Q323 150 302 164T254 181T195 196T148 231Q131 256 131 289Z\"></path></g></g><g data-mml-node=\"mtext\" transform=\"translate(1384.6,0)\"><path data-c=\"A0\" d=\"\"></path></g><g data-mml-node=\"msup\" transform=\"translate(1634.6,0)\"><g data-mml-node=\"mo\"><path data-c=\"5B\" d=\"M118 -250V750H255V710H158V-210H255V-250H118Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(311,413) scale(0.707)\"><path data-c=\"2218\" d=\"M55 251Q55 328 112 386T249 444T386 388T444 249Q444 171 388 113T250 55Q170 55 113 112T55 251ZM245 403Q188 403 142 361T96 250Q96 183 141 140T250 96Q284 96 313 109T354 135T375 160Q403 197 403 250Q403 313 360 358T245 403Z\"></path></g></g><g data-mml-node=\"mtext\" transform=\"translate(2349.2,0)\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(3071.2,0)\"><path data-c=\"5D\" d=\"M22 710V750H159V-250H22V-210H119V710H22Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(3627,0)\"><path data-c=\"3D\" d=\"M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(4682.7,0)\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\" transform=\"translate(500,0)\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(1000,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(6405,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(7405.2,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\" transform=\"translate(500,0)\"></path><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\" transform=\"translate(1000,0)\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(8905.2,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(9072.2,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(9905.2,0)\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g><g data-mml-node=\"mo\" transform=\"translate(10849.4,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(11849.6,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(12849.6,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(13127.6,0)\"><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(13627.6,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(13794.6,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(14627.6,0)\"><path data-c=\"4D\" d=\"M132 622Q125 629 121 631T105 634T62 637H29V683H135Q221 683 232 682T249 675Q250 674 354 398L458 124L562 398Q666 674 668 675Q671 681 683 682T781 683H887V637H854Q814 636 803 634T785 622V61Q791 51 802 49T854 46H887V0H876Q855 3 736 3Q605 3 596 0H585V46H618Q660 47 669 49T688 61V347Q688 424 688 461T688 546T688 613L687 632Q454 14 450 7Q446 1 430 1T410 7Q409 9 292 316L176 624V606Q175 588 175 543T175 463T175 356L176 86Q187 50 261 46H278V0H269Q254 3 154 3Q52 3 37 0H29V46H46Q78 48 98 56T122 69T132 86V622Z\"></path><path data-c=\"6E\" d=\"M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z\" transform=\"translate(917,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(16322.9,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(17323.1,0)\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"39\" d=\"M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(18323.1,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(18601.1,0)\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(19101.1,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(19268.1,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(20101.1,0)\"><path data-c=\"4E\" d=\"M42 46Q74 48 94 56T118 69T128 86V634H124Q114 637 52 637H25V683H232L235 680Q237 679 322 554T493 303L578 178V598Q572 608 568 613T544 627T492 637H475V683H483Q498 680 600 680Q706 680 715 683H724V637H707Q634 633 622 598L621 302V6L614 0H600Q585 0 582 3T481 150T282 443T171 605V345L172 86Q183 50 257 46H274V0H265Q250 3 150 3Q48 3 33 0H25V46H42Z\"></path><path data-c=\"69\" d=\"M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z\" transform=\"translate(750,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(21351.3,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(22351.5,0)\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(23351.5,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(23629.5,0)\"><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(24129.5,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(24296.5,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(25129.5,0)\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path><path data-c=\"72\" d=\"M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z\" transform=\"translate(722,0)\"></path></g><g data-mml-node=\"mo\" transform=\"translate(26465.7,0)\"><path data-c=\"2212\" d=\"M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z\"></path></g><g data-mml-node=\"mn\" transform=\"translate(27466,0)\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\" transform=\"translate(500,0)\"></path></g><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\" transform=\"translate(28466,0)\"><g data-mml-node=\"mo\"><path data-c=\"2C\" d=\"M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z\"></path></g></g><g data-mml-node=\"mn\" transform=\"translate(28744,0)\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path></g><g data-mml-node=\"mstyle\" transform=\"translate(29244,0)\"><g data-mml-node=\"mspace\"></g></g><g data-mml-node=\"mi\" transform=\"translate(29411,0)\"><path data-c=\"25\" d=\"M465 605Q428 605 394 614T340 632T319 641Q332 608 332 548Q332 458 293 403T202 347Q145 347 101 402T56 548Q56 637 101 693T202 750Q241 750 272 719Q359 642 464 642Q580 642 650 732Q662 748 668 749Q670 750 673 750Q682 750 688 743T693 726Q178 -47 170 -52Q166 -56 160 -56Q147 -56 142 -45Q137 -36 142 -27Q143 -24 363 304Q469 462 525 546T581 630Q528 605 465 605ZM207 385Q235 385 263 427T292 548Q292 617 267 664T200 712Q193 712 186 709T167 698T147 668T134 615Q132 595 132 548V527Q132 436 165 403Q183 385 203 385H207ZM500 146Q500 234 544 290T647 347Q699 347 737 292T776 146T737 0T646 -56Q590 -56 545 0T500 146ZM651 -18Q679 -18 707 24T736 146Q736 215 711 262T644 309Q637 309 630 306T611 295T591 265T578 212Q577 200 577 146V124Q577 -18 647 -18H651Z\"></path></g><g data-mml-node=\"mtext\" transform=\"translate(30244,0)\"><path data-c=\"4D\" d=\"M132 622Q125 629 121 631T105 634T62 637H29V683H135Q221 683 232 682T249 675Q250 674 354 398L458 124L562 398Q666 674 668 675Q671 681 683 682T781 683H887V637H854Q814 636 803 634T785 622V61Q791 51 802 49T854 46H887V0H876Q855 3 736 3Q605 3 596 0H585V46H618Q660 47 669 49T688 61V347Q688 424 688 461T688 546T688 613L687 632Q454 14 450 7Q446 1 430 1T410 7Q409 9 292 316L176 624V606Q175 588 175 543T175 463T175 356L176 86Q187 50 261 46H278V0H269Q254 3 154 3Q52 3 37 0H29V46H46Q78 48 98 56T122 69T132 86V622Z\"></path><path data-c=\"6F\" d=\"M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z\" transform=\"translate(917,0)\"></path></g></g></g></svg></div><p>Más carbono → M<sub>s</sub> más baja. En los aceros de alto carbono M<sub>f</sub> puede quedar por debajo de la temperatura ambiente, y parte de la austenita no llega a transformarse: queda <b>austenita retenida</b> (por eso a los aceros para herramientas se les hace doble o triple revenido).</p>\n<p>La <b>dureza de la martensita</b> también depende del % C: hace falta cierto contenido de carbono para lograr la dureza buscada.</p>","def":"","ej":"Solo con el término del carbono: 0,40 % C → M<sub>s</sub> ≈ 537 − 361·0,40 ≈ 393 °C; 0,77 % C → ≈ 259 °C; 1,2 % C → ≈ 104 °C. Las fórmulas son aproximadas: por eso el gráfico de la cátedra marca ≈ 215 °C para el eutectoide.","ejT":null,"parcial":"","pz":"↑ %C → ↓ M<sub>s</sub> y M<sub>f</sub> → austenita retenida"},{"fig":"aleantes","explora":false,"titulo":"Elementos de aleación: corren las curvas hacia la derecha","html":"<p>Los elementos de aleación (Cr, Mo, Ni, Mn, V, W…) hacen más lenta la difusión, así que la austenita tarda más en transformarse: <b>las curvas TTT se corren hacia la derecha</b>.</p>\n<p>Consecuencia: la nariz queda más lejos, la V<sub>CT</sub> es <b>menor</b> y se puede obtener martensita enfriando más despacio (en aceite o incluso al aire), y también en el centro de piezas más gruesas.</p>","def":"<b>Efecto de los aleantes (cátedra):</b> afectan la velocidad de difusión haciéndola más lenta; por lo tanto, a mayor cantidad de aleantes, las curvas TTT se corren hacia la derecha.<br>\n<b>Templabilidad:</b> propiedad que determina la penetración de la dureza desde la superficie hacia el núcleo, es decir, la posible profundidad y distribución de dureza producida por el temple.","ej":"IRAM 1040 (0,40 % C, acero al carbono) e IRAM 4340 (0,40 % C con Cr, Ni y Mo): tienen el mismo carbono, pero la TTT del 4340 está mucho más a la derecha, así que templa más profundo. Esto conecta con la próxima unidad: templabilidad y ensayo Jominy.","ejT":null,"parcial":"","pz":"aleantes → curvas a la derecha → ↓ V<sub>CT</sub> → ↑ templabilidad"},{"fig":"trat","explora":false,"titulo":"Adelanto: los tratamientos térmicos dibujados en la TTT","html":"<ul><li><b>Recocido:</b> enfriamiento en horno → perlita gruesa (+ proeutectoide en hipo/hiper).</li>\n<li><b>Normalizado:</b> enfriamiento al aire → perlita fina.</li>\n<li><b>Temple:</b> enfriamiento más rápido que V<sub>CT</sub> → martensita (después se hace un revenido).</li>\n<li><b>Austempering:</b> se enfría rápido esquivando la nariz hasta la zona de la bainita, y se mantiene a temperatura constante hasta cruzar la curva de fin → bainita.</li>\n<li><b>Martempering:</b> se enfría rápido hasta justo arriba de M<sub>s</sub> y se mantiene lo necesario para igualar la temperatura entre la superficie y el núcleo, sin tocar la curva de inicio; después se enfría a través de M<sub>s</sub> y M<sub>f</sub> → martensita con menos tensiones y deformaciones.</li></ul>","def":"","ej":"Esto es solo para que veas que todos los tratamientos son «caminos» sobre el mismo mapa. Lo desarrollamos completo en la unidad de Tratamientos térmicos.","ejT":null,"parcial":"","pz":null},{"fig":"dibujar","explora":false,"titulo":"Cómo dibujar la TTT en el parcial","html":"<ol><li><b>Ejes:</b> temperatura (°C) vertical; tiempo (s) horizontal en escala logarítmica.</li>\n<li><b>A<sub>1</sub></b> = 727 °C, y además <b>A<sub>3</sub></b> (hipo) o <b>A<sub>cm</sub></b> (hiper). Rotulá «austenita estable» e «inestable».</li>\n<li>En hipo o hiper, la <b>curva del proeutectoide</b> (ferrita o cementita), saliendo de A<sub>3</sub> o A<sub>cm</sub> y uniéndose a la curva de inicio cerca de la nariz.</li>\n<li><b>Curvas de inicio y de fin</b> en forma de C, con la <b>nariz</b> a ≈ 550 °C.</li>\n<li><b>Zonas:</b> γ, γ + P, γ + B, P (gruesa/fina), B (superior/inferior).</li>\n<li><b>M<sub>s</sub> y M<sub>f</sub></b> horizontales, con «γ + M» entre ellas y «M» abajo.</li>\n<li><b>Curvas de enfriamiento</b> numeradas, con la microestructura final y la justificación: qué curvas corta cada una.</li></ol>","def":"","ej":"La justificación es lo que más suma: no alcanza con poner «martensita», hay que decir «porque pasa a la izquierda de la nariz sin cortar la curva de inicio y atraviesa M<sub>s</sub> y M<sub>f</sub>».","ejT":null,"parcial":"","pz":null},{"fig":"glosario","explora":false,"titulo":"Todas las definiciones juntas","html":"<dl class=\"glo\">\n<dt>Diagrama TTT</dt><dd>Representación gráfica que muestra las microestructuras resultantes al enfriar la austenita inestable hasta una temperatura determinada y mantenerla isotérmicamente hasta que completa su transformación.</dd>\n<dt>Austenita estable / inestable</dt><dd>Estable: por encima de A<sub>1</sub> (o de A<sub>3</sub>/A<sub>cm</sub>). Inestable: por debajo de A<sub>1</sub>, todavía sin transformar.</dd>\n<dt>Tiempo de incubación</dt><dd>Tiempo durante el cual la austenita inestable permanece sin transformarse antes de que comience la transformación.</dd>\n<dt>Curva de inicio / de fin</dt><dd>Lugar de los puntos en los que comienza (≈ 1 %) o termina (≈ 99 %) la transformación.</dd>\n<dt>Nariz perlítica</dt><dd>Punto de la curva de inicio con el menor tiempo de incubación (≈ 550 °C, ≈ 1 s en el eutectoide).</dd>\n<dt>Perlita</dt><dd>Láminas alternadas de ferrita y cementita, formadas por difusión. Gruesa: 650–727 °C, 10–20 HRC. Fina: 550–650 °C, 30–40 HRC.</dd>\n<dt>Bainita</dt><dd>Ferrita y carburos en forma no laminar, formada entre la nariz y M<sub>s</sub>. Superior (400–550 °C): plumosa, 40–45 HRC. Inferior (215–400 °C): acicular, 50–60 HRC.</dd>\n<dt>Martensita</dt><dd>Solución sólida sobresaturada de C en Fe, tetragonal centrada en el cuerpo, formada sin difusión; depende solo de la temperatura. 65–70 HRC en el eutectoide.</dd>\n<dt>M<sub>s</sub> / M<sub>f</sub></dt><dd>Temperaturas de inicio y de fin de la transformación martensítica. Dependen de la composición química, no de la velocidad.</dd>\n<dt>Velocidad crítica de temple</dt><dd>Velocidad mínima de enfriamiento continuo que pasa por la izquierda de la nariz sin tocar la curva de inicio, logrando 100 % de martensita.</dd>\n<dt>Constituyente proeutectoide</dt><dd>El que se forma antes de la transformación eutectoide: ferrita (hipo) o cementita (hiper), en los bordes de grano.</dd>\n<dt>Efecto de los aleantes</dt><dd>Hacen más lenta la difusión: las curvas se corren a la derecha, baja la V<sub>CT</sub> y aumenta la templabilidad.</dd>\n<dt>Templabilidad</dt><dd>Propiedad que determina la penetración de la dureza desde la superficie hacia el núcleo, es decir, la posible profundidad y distribución de dureza producida por el temple.</dd></dl>","def":"","ej":"Leelas en voz alta y después tapalas y escribilas vos: así es como te las van a pedir.","ejT":null,"parcial":"","pz":null},{"fig":"explora","explora":true,"titulo":"Probalo vos","html":"<p>Elegí el acero y el tipo de enfriamiento. En <b>continuo</b>, mové la velocidad (de agua a horno); en <b>isotérmico</b>, elegí la temperatura del baño y cuánto tiempo lo mantenés antes de enfriarlo en agua. Mirá qué curvas corta el camino y qué queda en el microscopio.</p>","def":"","ej":"Buscá, en cada acero, la velocidad más lenta que todavía da 100 % de martensita: es la V<sub>CT</sub>. Después, en el hipo, probá un baño a 760 °C y fijate que nunca aparece perlita. Las proporciones son de un modelo esquemático: sirven para ver tendencias, no como datos exactos.","ejT":"Probá esto","parcial":"","pz":null}];
+// ===== Modelo esquemático de las curvas TTT (forma de las láminas de la cátedra) =====
+// Tiempo en log10(s). Temperaturas en °C.
+const A1 = 727, TA = 25;
+const S_TAB = [[727,9],[726,5.6],[725,4.3],[720,2.6],[710,1.9],[700,1.35],[680,0.85],[650,0.45],[620,0.2],[600,0.1],[575,0.03],[550,0],[525,0.05],[500,0.15],[450,0.4],[400,0.65],[350,1.05],[300,1.55],[260,2.0],[240,2.25],[228,2.38]];
+const F_TAB = [[727,9],[725,6.6],[720,5.0],[710,4.3],[700,3.6],[680,2.6],[650,1.75],[620,1.2],[600,0.95],[575,0.78],[550,0.7],[525,0.75],[500,0.9],[450,1.3],[400,1.75],[350,2.35],[300,3.0],[260,3.6],[235,4.15],[222,4.5]];
+const PRO_HIPO = [[800,9],[798,4.6],[795,3.6],[790,3.0],[780,2.4],[760,1.8],[740,1.35],[727,1.1],[700,0.75],[680,0.55],[650,0.3],[620,0.15],[600,0.08],[575,0.03]];
+const PRO_HIPER = [[862,9],[860,4.6],[857,3.6],[852,3.0],[830,2.3],[800,1.7],[760,1.2],[727,0.9],[700,0.65],[680,0.5],[650,0.3],[620,0.15],[600,0.08],[575,0.03]];
+
+// interpolación cúbica monótona (Fritsch–Carlson) de log t en función de T
+function mkInterp(tab){
+  const p = tab.slice().sort((a,b)=>a[0]-b[0]);
+  const x = p.map(q=>q[0]), y = p.map(q=>q[1]), n = x.length;
+  const d = [], m = new Array(n);
+  for (let i=0;i<n-1;i++) d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for (let i=1;i<n-1;i++) m[i] = (d[i-1]*d[i]<=0) ? 0 : (d[i-1]+d[i])/2;
+  for (let i=0;i<n-1;i++){
+    if (d[i]===0){ m[i]=0; m[i+1]=0; continue; }
+    const a=m[i]/d[i], b=m[i+1]/d[i], s=a*a+b*b;
+    if (s>9){ const t=3/Math.sqrt(s); m[i]=t*a*d[i]; m[i+1]=t*b*d[i]; }
+  }
+  const f = T => {
+    if (T<x[0] || T>=x[n-1]) return Infinity;
+    let i=0; while (i<n-2 && T>x[i+1]) i++;
+    const h=x[i+1]-x[i], t=(T-x[i])/h, t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*y[i] + (t3-2*t2+t)*h*m[i] + (-2*t3+3*t2)*y[i+1] + (t3-t2)*h*m[i+1];
+  };
+  f.Tmin = x[0]; f.Tmax = x[n-1];
+  return f;
+}
+const S = mkInterp(S_TAB), F = mkInterp(F_TAB);
+
+const ACEROS = {
+  eu:   { id:'eu',   nom:'Eutectoide (0,77 % C)',      C:0.77, Tsup:727, T0:800, pro:null, Ms:215, Mf:130 },
+  hipo: { id:'hipo', nom:'Hipoeutectoide (0,40 % C)',  C:0.40, Tsup:800, T0:850, pro:'fe', P:mkInterp(PRO_HIPO),  feq:0.494, Ms:215, Mf:130 },
+  hiper:{ id:'hiper',nom:'Hipereutectoide (1,2 % C)',  C:1.20, Tsup:862, T0:900, pro:'ce', P:mkInterp(PRO_HIPER), feq:0.073, Ms:215, Mf:130 },
+};
+
+function zona(T){ return T>=650?'PG':T>=550?'PF':T>=400?'BS':'BI'; }
+// Fe–C: composición de la austenita sobre A3 y Acm
+const A3_PTS=[[0,912],[0.2,845],[0.4,800],[0.6,760],[0.77,727]];
+function A3T(C){ for (let i=0;i<A3_PTS.length-1;i++){ const [c0,t0]=A3_PTS[i],[c1,t1]=A3_PTS[i+1]; if (C<=c1) return t0+(t1-t0)*(C-c0)/(c1-c0);} return 727; }
+function CgA3(T){ for (let i=0;i<A3_PTS.length-1;i++){ const [c0,t0]=A3_PTS[i],[c1,t1]=A3_PTS[i+1]; if (T>=t1) return c0+(c1-c0)*(t0-T)/(t0-t1);} return 0.77; }
+const AcmT = C => 727+314.2*(C-0.77), CgAcm = T => 0.77+(T-727)/314.2;
+function capPro(ac,T){
+  if (!ac.pro) return 0;
+  if (T>=ac.Tsup) return 0;
+  if (T>=A1){
+    if (ac.pro==='fe'){ const c=CgA3(T); return Math.max(0,(c-ac.C)/(c-0.02)); }
+    const c=CgAcm(T); return Math.max(0,(ac.C-c)/(6.67-c));
+  }
+  if (T<=575) return 0;
+  return ac.feq*(T-575)/(A1-575);
+}
+const sm = q => q>=1?1:q<=0?0:q*q*(3-2*q);
+
+// Simula un camino [[logt,T],...] (logt no decreciente). Devuelve estados muestreados.
+function simular(ac, camino, cada){
+  const sh = ac.shift||0;
+  const st = { pro:0, q:0, R0:null, g:0, AM:null, fM:0, PG:0,PF:0,BS:0,BI:0,M:0, orden:[] };
+  const marca = k => { if (!st.orden.includes(k)) st.orden.push(k); };
+  const hist = [];
+  const foto = (l,T)=>{ const A=Math.max(0,1-st.pro-st.PG-st.PF-st.BS-st.BI-st.M);
+    hist.push({l,T,pro:st.pro,PG:st.PG,PF:st.PF,BS:st.BS,BI:st.BI,M:st.M,A,orden:st.orden.slice()}); };
+  foto(camino[0][0], camino[0][1]);
+  for (let k=0;k<camino.length-1;k++){
+    const [l0,T0]=camino[k], [l1,T1]=camino[k+1];
+    const nsub = Math.max(1, Math.ceil(Math.max(Math.abs(l1-l0)/0.004, Math.abs(T1-T0)/1)));
+    for (let j=0;j<nsub;j++){
+      const la=l0+(l1-l0)*j/nsub, lb=l0+(l1-l0)*(j+1)/nsub;
+      const Ta=T0+(T1-T0)*j/nsub, Tb=T0+(T1-T0)*(j+1)/nsub;
+      const lm=(la+lb)/2, Tm=(Ta+Tb)/2, dl=lb-la;
+      // 1) constituyente proeutectoide (crece hacia su máximo; lo formado no desaparece)
+      if (ac.pro && st.q===0 && Tm<ac.Tsup && Tm>575){
+        const P=ac.P(Tm)+sh, Sx=(Tm>=A1)?Infinity:S(Tm)+sh;
+        if (lm>P && lm<Sx){
+          const w=(Tm>=A1)?1.5:(Sx-P), obj=capPro(ac,Tm)*sm((lm-P)/w);
+          if (obj>st.pro){ st.pro=obj; marca('pro'); }
+        }
+      }
+      // 2) perlita / bainita (difusionales)
+      if (Tm<A1 && Tm>ac.Ms && st.q<1 && dl>0){
+        const Sx=S(Tm)+sh, Fx=F(Tm)+sh;
+        let qn=st.q;
+        if (lm>=Fx) qn=1; else if (lm>Sx) qn=st.q+dl/(Fx-Sx);
+        if (qn>st.q){
+          if (st.R0===null) st.R0=1-st.pro;
+          const gn=Math.min(qn,1), z=zona(Tm), inc=st.R0*(gn-st.g);
+          if (inc>0){ st[z]+=inc; marca(z); }
+          st.g=gn; st.q=Math.min(qn,1);
+        }
+      }
+      // 3) martensita (atérmica: depende solo de T)
+      if (Tb<ac.Ms){
+        if (st.AM===null) st.AM=Math.max(0,1-st.pro-st.PG-st.PF-st.BS-st.BI);
+        const fm = st.AM*Math.min(1,Math.max(0,(ac.Ms-Tb)/(ac.Ms-ac.Mf)));
+        if (fm>st.M){ st.M=fm; if (fm>1e-4) marca('M'); }
+      }
+      if (cada) foto(lb,Tb);
+    }
+    if (!cada) foto(l1,T1);
+  }
+  return hist;
+}
+
+// Caminos
+function newton(T0, tau, lmin=-1, lmax=5, n=500){
+  // arranca en T0 sobre el borde izquierdo: en escala log el instante t = 0 no existe,
+  // así que lo que la pieza se enfría antes de 0,1 s se dibuja como un tramo vertical
+  const c=[[lmin,T0]];
+  for (let i=0;i<=n;i++){ const l=lmin+(lmax-lmin)*i/n, t=Math.pow(10,l); c.push([l, TA+(T0-TA)*Math.exp(-t/tau)]); }
+  return c;
+}
+function dosEtapas(T0, tau1, Tsw, tau2, n=700){
+  // enfriamiento lento (tau1) hasta Tsw y después rápido (tau2)
+  const tsw = tau1*Math.log((T0-TA)/(Tsw-TA)), c=[];
+  for (let i=0;i<=n;i++){ const l=-1+6*i/n, t=Math.pow(10,l);
+    const T = t<=tsw ? TA+(T0-TA)*Math.exp(-t/tau1) : TA+(Tsw-TA)*Math.exp(-(t-tsw)/tau2);
+    c.push([l,T]); }
+  return c;
+}
+function isoterm(T0, Ti, lfin){ return [[-1,T0],[-1,Ti],[lfin,Ti]]; }
+
+function tauCritica(ac){
+  let lo=0.05, hi=2000;
+  for (let it=0;it<60;it++){
+    const mid=Math.sqrt(lo*hi), h=simular(ac,newton(ac.T0,mid)), e=h[h.length-1];
+    if (e.pro+e.PG+e.PF+e.BS+e.BI>1e-4) hi=mid; else lo=mid;
+  }
+  return lo;
+}
+
+if (typeof module!=='undefined') module.exports={A3T,CgA3,AcmT,CgAcm,A1,TA,S,F,ACEROS,simular,newton,isoterm,dosEtapas,tauCritica,zona,capPro,S_TAB,F_TAB};
+
+// ================= utilidades de dibujo =================
+const $=id=>document.getElementById(id);
+const X=l=>58+(l+1)*48.667, Y=T=>356-T*0.3495;
+const f1=v=>Math.round(v*10)/10;
+const sub=t=>`<tspan baseline-shift="sub" font-size="72%">${t}</tspan>`;
+const sup=t=>`<tspan baseline-shift="super" font-size="70%">${t}</tspan>`;
+const coma=v=>String(v).replace('.',',');
+function tx(x,y,s,o={}){ const a=o.a||'start', fs=o.fs||12, w=o.w||400, c=o.c?`fill:${o.c};`:'', it=o.it?'font-style:italic;':'';
+  const hal=o.h?'paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;':'';
+  const rot=o.rot?` transform="rotate(${o.rot} ${f1(x)} ${f1(y)})"`:''; const cls=o.cls?` class="${o.cls}"`:'';
+  return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${w};${c}${it}${hal}"${rot}${cls}>${s}</text>`; }
+function ln(x1,y1,x2,y2,c,w=1,da=''){ return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; }
+function fmtT(l){ const t=Math.pow(10,l);
+  if (t<10) return coma(t.toFixed(1))+' s';
+  if (t<120) return Math.round(t)+' s';
+  if (t<7200) return coma((t/60).toFixed(1))+' min';
+  return coma((t/3600).toFixed(1))+' h'; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ================= ejes del TTT =================
+function ejesTTT(o={}){
+  let s='';
+  s+=`<rect x="${X(-1)}" y="${Y(950)}" width="${X(5)-X(-1)}" height="${Y(0)-Y(950)}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+  for (let T=100;T<=900;T+=100) s+=ln(X(-1),Y(T),X(5),Y(T),'var(--grid)',0.7);
+  for (let l=0;l<=4;l++) s+=ln(X(l),Y(0),X(l),Y(950),'var(--grid)',0.7);
+  for (let T=0;T<=900;T+=100) s+=tx(X(-1)-5,Y(T)+4,String(T),{a:'end',fs:11});
+  const lab=['0,1','1','10',`10${sup(2)}`,`10${sup(3)}`,`10${sup(4)}`,`10${sup(5)}`];
+  for (let l=-1;l<=5;l++) s+=tx(X(l),Y(0)+15,lab[l+1],{a:'middle',fs:11});
+  s+=tx(16,Y(475),'Temperatura (°C)',{a:'middle',fs:12,w:600,rot:-90});
+  s+=tx(X(2),392,o.xlab||'Tiempo (s) · escala logarítmica',{a:'middle',fs:12,w:600});
+  return s;
+}
+function curva(fn,Tlo,Thi,sh=0){
+  const pts=[]; for (let T=Thi;T>=Tlo-1e-9;T-=0.5){ const l=fn(T)+sh; if (isFinite(l)&&l<=5.0) pts.push(`${f1(X(l))},${f1(Y(T))}`); }
+  return pts.length?'M'+pts.join(' L'):'';
+}
+function polyCam(c){ return c.filter(p=>p[0]<=5.0001).map(p=>`${f1(X(p[0]))},${f1(Y(Math.max(p[1],0)))}`).join(' '); }
+
+// opciones: ini, fin, pro, a1, sup, ms, np, zonas, hrc, band, lbl, hl:[...], dots, faint, sh
+function ttt(ac,o={}){
+  const hl=o.hl||[], H=k=>hl.includes(k)?' class="hl"':'';
+  const sh=o.sh||0; let s=ejesTTT(o);
+  // sombreado de zonas a la derecha de la curva de inicio
+  if (o.band||o.fill){
+    const bandas={PG:[650,726.5,'#c9b8e6'],PF:[550,650,'#a990d3'],BS:[400,550,'#e3c896'],BI:[ac.Ms,400,'#c7a46a']};
+    for (const k in bandas){ if (o.band && o.band!==k && !o.fill) continue;
+      const [a,b,col]=bandas[k]; const pts=[];
+      for (let T=b;T>=a;T-=1){ const l=Math.min(5,S(T)+sh); pts.push(`${f1(X(l))},${f1(Y(T))}`); }
+      pts.push(`${f1(X(5))},${f1(Y(a))}`,`${f1(X(5))},${f1(Y(b))}`);
+      s+=`<g${H('band')}><polygon points="${pts.join(' ')}" fill="${col}" opacity="${o.band===k?0.55:0.32}"/></g>`; }
+  }
+  if (o.a1!==false){ s+=`<g${H('a1')}>${ln(X(-1),Y(727),X(5),Y(727),'var(--a1)',1.6,'3 3')}${tx(X(-1)+6,Y(727)-5,`A${sub('1')} = 727 °C`,{fs:11.5,w:700,c:'var(--a1)',h:true})}</g>`; }
+  if (o.sup && ac.pro){ const nm=ac.pro==='fe'?`A${sub('3')}`:`A${sub('cm')}`;
+    s+=`<g${H('sup')}>${ln(X(-1),Y(ac.Tsup),X(5),Y(ac.Tsup),'var(--a1)',1.4,'1.5 3')}${tx(X(-1)+6,Y(ac.Tsup)-5,`${nm} ≈ ${Math.round(ac.Tsup/10)*10} °C`,{fs:11.5,w:700,c:'var(--a1)',h:true})}</g>`; }
+  if (o.zonas){ s+=ln(X(-1),Y(550),X(5),Y(550),'var(--muted)',0.8,'1.5 2.5')+ln(X(-1),Y(400),X(5),Y(400),'var(--muted)',0.8,'1.5 2.5')+ln(X(0.8),Y(650),X(5),Y(650),'var(--muted)',0.6,'1.5 3'); }
+  const op=o.faint?' opacity="0.35"':'';
+  if (o.ini!==false) s+=`<g${H('ini')}${op}><path d="${curva(S,228,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.3"/></g>`;
+  if (o.fin!==false) s+=`<g${H('fin')}${op}><path d="${curva(F,222,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.3"/></g>`;
+  if (o.pro && ac.pro) s+=`<g${H('pro')}${op}><path d="${curva(ac.P,575,ac.Tsup-0.01,sh)}" fill="none" stroke="${ac.pro==='fe'?'var(--pfe)':'var(--pce)'}" stroke-width="2.3"/></g>`;
+  if (o.ms!==false){ s+=`<g${H('ms')}>${ln(X(-1),Y(ac.Ms),X(4.7),Y(ac.Ms),'var(--ms)',1.6)}${ln(X(-1),Y(ac.Mf),X(4.7),Y(ac.Mf),'var(--ms)',1.6)}`
+      +tx(X(-1)+5,Y(ac.Ms)-4,`M${sub('s')}`,{fs:12,w:700,c:'var(--ms)'})+tx(X(-1)+5,Y(ac.Mf)-4,`M${sub('f')}`,{fs:12,w:700,c:'var(--ms)'})+`</g>`; }
+  if (o.np){ s+=`<g${H('np')}><circle cx="${X(0+sh)}" cy="${Y(550)}" r="4.5" fill="var(--cur)"/>${tx(X(0+sh)-7,Y(550)-6,`N${sub('p')}`,{a:'end',fs:13,w:800,c:'var(--cur)',h:true})}</g>`; }
+  if (o.dots){ for (const T of o.dots){ s+=`<circle cx="${X(S(T))}" cy="${Y(T)}" r="3.3" fill="var(--panel)" stroke="var(--cur)" stroke-width="1.6"/><circle cx="${X(Math.min(5,F(T)))}" cy="${Y(T)}" r="3.3" fill="var(--panel)" stroke="var(--cur)" stroke-width="1.6"/>`; } }
+  if (o.lbl){
+    const L=[]; const add=(l,T,t,op={})=>L.push(tx(X(l),Y(T),t,Object.assign({a:'middle',fs:11.5,h:true},op)));
+    const der=(T,t1,t2)=>{ L.push(tx(X(5)-5,Y(T),t1,{a:'end',fs:11.5,w:700,h:true})); if (t2) L.push(tx(X(5)-5,Y(T)+12,t2,{a:'end',fs:10.5,c:'var(--muted)',h:true})); };
+    const est = ac.pro? ac.Tsup : 727;
+    add(2.3,Math.min(925,est+35),'Austenita estable',{fs:12,w:600});
+    add(-0.62,470,'Austenita inestable',{rot:-90,fs:11,c:'var(--muted)'});
+    add(-0.3,640,'γ',{fs:14}); add(-0.3,320,'γ',{fs:14});
+    add(0.75,618,'γ+P',{fs:11.5}); add(1.0,425,'γ+B',{fs:11.5});
+    if (ac.pro==='fe') add(3.3,750,'γ + ferrita',{fs:12,w:600,c:'var(--pfe)'});
+    if (ac.pro==='ce') add(3.2,790,`γ + Fe${sub('3')}C`,{fs:12,w:600,c:'var(--pce)'});
+    const h=o.hrc;
+    der(652,'Perlita gruesa',h?'10–20 HRC':''); der(588,'Perlita fina',h?'30–40 HRC':'');
+    der(462,'Bainita superior',h?'40–45 HRC':''); der(318,'Bainita inferior',h?'50–60 HRC':'');
+    add(2.0,(ac.Ms+ac.Mf)/2-4,'γ + martensita',{fs:11.5});
+    add(2.0,ac.Mf-40,'Martensita'+(h?' · 65–70 HRC':''),{fs:12,w:600});
+    s+=`<g${H('lbl')}>${L.join('')}</g>`;
+  }
+  return s;
+}
+
+// ================= micrografía esquemática =================
+const R0=66; const GR=(function(){
+  const r=rng(7), N=17; let seeds=[];
+  while (seeds.length<N){ const x=(r()*2-1)*R0, y=(r()*2-1)*R0; if (x*x+y*y<R0*R0*0.95) seeds.push([x,y]); }
+  const circ=[]; for (let i=0;i<72;i++){ const a=i/72*2*Math.PI; circ.push([R0*1.08*Math.cos(a),R0*1.08*Math.sin(a)]); }
+  const clipP=(poly,a,b,c)=>{ const out=[]; for (let i=0;i<poly.length;i++){ const P=poly[i],Q=poly[(i+1)%poly.length];
+      const fp=a*P[0]+b*P[1]-c, fq=a*Q[0]+b*Q[1]-c; if (fp<=0) out.push(P);
+      if ((fp<0&&fq>0)||(fp>0&&fq<0)){ const t=fp/(fp-fq); out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]); } } return out; };
+  const vor=sd=>sd.map((s0,i)=>{ let p=circ; sd.forEach((t,j)=>{ if(i===j) return; p=clipP(p,t[0]-s0[0],t[1]-s0[1],(t[0]*t[0]+t[1]*t[1]-s0[0]*s0[0]-s0[1]*s0[1])/2); }); return p; });
+  let polys;
+  for (let it=0;it<3;it++){ polys=vor(seeds); seeds=polys.map(p=>{ let cx=0,cy=0; p.forEach(q=>{cx+=q[0];cy+=q[1];}); return [cx/p.length*0.95,cy/p.length*0.95]; }); }
+  polys=vor(seeds);
+  const area=p=>{ let a=0; for (let i=0;i<p.length;i++){ const P=p[i],Q=p[(i+1)%p.length]; a+=P[0]*Q[1]-Q[0]*P[1]; } return Math.abs(a)/2; };
+  const per=p=>{ let a=0; for (let i=0;i<p.length;i++){ const P=p[i],Q=p[(i+1)%p.length]; a+=Math.hypot(Q[0]-P[0],Q[1]-P[1]); } return a; };
+  const g=polys.map((p,i)=>({p, c:seeds[i], A:area(p), ang:r()*180, rr:r}));
+  const L=g.reduce((a,q)=>a+per(q.p),0)/2;
+  const orden=g.map((q,i)=>i).sort(()=>r()-0.5);
+  return {g, L, orden};
+})();
+(function defs(){
+  let d=`<clipPath id="cCirc"><circle r="${R0}"/></clipPath>`;
+  GR.g.forEach((q,i)=>{ d+=`<clipPath id="gr${i}"><polygon points="${q.p.map(v=>v.map(f1).join(',')).join(' ')}"/></clipPath>`; });
+  $('defsG').innerHTML=d;
+})();
+const COL={pro_fe:'#f3e1ad',pro_ce:'#6b3fa0',PG:'#b9a5d6',PF:'#8f73bd',BS:'#d1ac6c',BI:'#9c7a3c',M:'#6b7785',A:'#a9d3f0'};
+const NOM={PG:'Perlita gruesa',PF:'Perlita fina',BS:'Bainita superior',BI:'Bainita inferior',M:'Martensita',A:'Austenita'};
+const nomPro=ac=>ac&&ac.pro==='ce'?`Fe${sub('3')}C proeutectoide`:'Ferrita proeutectoide';
+const TEX=(function(){
+  const out=GR.g.map((q,i)=>{
+    const r=rng(100+i), [cx,cy]=q.c, D=60, t={};
+    const lines=(sp,ang,col,w,da)=>{ const a=ang*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), nx=-uy, ny=ux; let s='';
+      for (let k=-D;k<=D;k+=sp){ const px=cx+nx*k, py=cy+ny*k; s+=`<line x1="${f1(px-ux*D)}" y1="${f1(py-uy*D)}" x2="${f1(px+ux*D)}" y2="${f1(py+uy*D)}" stroke="${col}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`; } return s; };
+    const bg=c=>`<rect x="-80" y="-80" width="160" height="160" fill="${c}"/>`;
+    t.A=bg('var(--aus)');
+    t.PG=bg('#f4ead0')+lines(6.5,q.ang,'#5b3d8a',2.1);
+    t.PF=bg('#efe3c4')+lines(2.9,q.ang,'#5b3d8a',1.05);
+    t.BS=bg('#ecdcb9')+lines(4.6,q.ang,'#c49a52',2.2)+lines(4.6,q.ang,'#5a3d16',1.1,'1.6 2.6');
+    let bi=bg('#eadbb9'); for (let k=0;k<16;k++){ const x=cx+(r()*2-1)*24, y=cy+(r()*2-1)*24, L=7+r()*9, a=(q.ang+(r()<0.5?0:60)+(r()-0.5)*10)*Math.PI/180;
+      bi+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#6a4a1c" stroke-width="2.3" stroke-linecap="round"/>`; }
+    t.BI=bi;
+    let m=bg('#e3e7ec'); for (let k=0;k<20;k++){ const x=cx+(r()*2-1)*24, y=cy+(r()*2-1)*24, L=5+r()*17, a=r()*Math.PI;
+      m+=`<line x1="${f1(x-Math.cos(a)*L/2)}" y1="${f1(y-Math.sin(a)*L/2)}" x2="${f1(x+Math.cos(a)*L/2)}" y2="${f1(y+Math.sin(a)*L/2)}" stroke="#3d4652" stroke-width="${f1(1.2+L/14)}" stroke-linecap="round"/>`; }
+    t.M=m;
+    return t;
+  });
+  return out;
+})();
+const NUC=(function(){ const r=rng(77), seen=new Set(), out=[];
+  GR.g.forEach(q=>{ const P=q.p; for (let i=0;i<P.length;i++){ const A=P[i],B=P[(i+1)%P.length], L=Math.hypot(B[0]-A[0],B[1]-A[1]), n=Math.max(1,Math.round(L/11));
+    for (let j=0;j<n;j++){ const t=(j+0.5)/n, x=A[0]+(B[0]-A[0])*t, y=A[1]+(B[1]-A[1])*t; if (x*x+y*y>R0*R0) continue;
+      const key=Math.round(x/3)+','+Math.round(y/3); if (seen.has(key)) continue; seen.add(key); out.push([x+(r()-0.5)*2,y+(r()-0.5)*2,0.65+r()*0.7]); } } });
+  return out; })();
+const bordes=GR.g.map(q=>`<polygon points="${q.p.map(v=>v.map(f1).join(',')).join(' ')}"/>`).join('');
+// fr: {pro,PG,PF,BS,BI,M,A,orden}
+function micro(fr,ac,cx,cy,r,etq){
+  const prods=(fr.orden||[]).filter(k=>k!=='pro'&&fr[k]>1e-4);
+  const inter=Math.max(1e-6,1-(fr.pro||0));
+  const segs=[]; let acc=0; for (const k of prods){ const w=fr[k]/inter; segs.push([k,acc,acc+w]); acc+=w; }
+  const Atot=GR.g.reduce((a,q)=>a+q.A,0);
+  let s=`<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${(r/R0).toFixed(4)})"><g clip-path="url(#cCirc)"><circle r="${R0}" fill="var(--aus)"/>`;
+  let c0=0;
+  for (const i of GR.orden){ const q=GR.g[i], w=q.A/Atot, a=c0, b=c0+w; c0=b;
+    let gs=TEX[i].A;
+    for (const [k,s0,s1] of segs){ const ov=Math.max(0,Math.min(b,s1)-Math.max(a,s0)); if (ov>0) gs+=`<g opacity="${Math.min(1,ov/w*1.02).toFixed(3)}">${TEX[i][k]}</g>`; }
+    s+=`<g clip-path="url(#gr${i})">${gs}</g>`; }
+  s+=`<g fill="none" stroke="#7d8a99" stroke-width="0.9">${bordes}</g>`;
+  if (fr.pro>1e-3 && ac && ac.pro==='fe'){ // ferrita: granos que nacen en los bordes y crecen hasta unirse
+    const w=Math.min(26,fr.pro*Math.PI*R0*R0/GR.L), f=fr.pro;
+    const rb = f<0.1 ? Math.sqrt(f*R0*R0/NUC.length)*1.1 : w*0.5;
+    if (f>=0.1) s+=`<g fill="none" stroke="${COL.pro_fe}" stroke-width="${f1(w*0.8)}" stroke-linejoin="round">${bordes}</g>`;
+    s+=`<g fill="${COL.pro_fe}">`+NUC.map(([x,y,k])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rb*k)}"/>`).join('')+`</g>`;
+    s+=`<g fill="none" stroke="#b99a55" stroke-width="0.5" opacity="0.7">`+NUC.filter((q,j)=>j%2===0).map(([x,y,k])=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rb*k)}"/>`).join('')+`</g>`; }
+  else if (fr.pro>1e-3 && ac && ac.pro){ const w=Math.min(26,fr.pro*Math.PI*R0*R0/GR.L);
+    s+=`<g fill="none" stroke="${ac.pro==='fe'?COL.pro_fe:COL.pro_ce}" stroke-width="${f1(w)}" stroke-linejoin="round">${bordes}</g>`; }
+  s+=`</g><circle r="${R0}" fill="none" stroke="var(--axis)" stroke-width="2.5"/></g>`;
+  if (etq) s+=tx(cx,cy-r-7,etq,{a:'middle',fs:11.5,w:700});
+  return s;
+}
+function leyenda(fr,ac,x,y,w){
+  const items=[]; if (fr.pro>0.004) items.push([nomPro(ac),fr.pro,ac.pro==='fe'?COL.pro_fe:COL.pro_ce]);
+  for (const k of (fr.orden||[])) if (k!=='pro' && fr[k]>0.004) items.push([NOM[k],fr[k],COL[k]]);
+  if (fr.A>0.004) items.push([NOM.A,fr.A,COL.A]);
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="13" rx="3" fill="var(--soft)" stroke="var(--line)"/>`; let acc=0;
+  for (const [n,v,c] of items){ s+=`<rect x="${f1(x+acc*w)}" y="${y}" width="${f1(Math.max(0,v*w))}" height="13" fill="${c}"/>`; acc+=v; }
+  let yy=y+30;
+  for (const [n,v,c] of items){ const p=v*100, pt=p<1?'<1':Math.round(p);
+    s+=`<rect x="${x}" y="${yy-9}" width="10" height="10" rx="2" fill="${c}" stroke="var(--line)"/>`+tx(x+15,yy,n,{fs:11})+tx(x+w,yy,`${pt} %`,{a:'end',fs:11,w:700}); yy+=17; }
+  return s;
+}
+
+// ================= animación de caminos =================
+function prepCam(ac,cam){ const h=simular(ac,cam,true); const w=[0];
+  for (let i=1;i<h.length;i++) w.push(w[i-1]+Math.abs(h[i].l-h[i-1].l)/6+Math.abs(h[i].T-h[i-1].T)/950*0.7);
+  return {h,w,tot:w[w.length-1]}; }
+function idxArco(P,u){ const target=u*P.tot; let lo=0,hi=P.h.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if (P.w[m]<=target) lo=m; else hi=m-1; } return lo; }
+function idxLog(P,u){ const l=-1+6*u; let lo=0,hi=P.h.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if (P.h[m].l<=l+1e-9) lo=m; else hi=m-1; } return lo; }
+function trazo(P,k,col,w=2.6){ const pts=[]; const step=Math.max(1,Math.floor(P.h.length/700));
+  for (let i=0;i<=k;i+=step){ const q=P.h[i]; if (q.l<=5) pts.push(`${f1(X(q.l))},${f1(Y(Math.max(0,q.T)))}`); }
+  const q=P.h[k]; if (q.l<=5) pts.push(`${f1(X(q.l))},${f1(Y(Math.max(0,q.T)))}`);
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; }
+function resumenTxt(fr,ac,u=0.06){ const r=[]; if (fr.pro>0.01) r.push(ac.pro==='fe'?'ferrita proeut.':'cementita proeut.');
+  for (const k of fr.orden) if (k!=='pro'&&fr[k]>u) r.push(NOM[k].toLowerCase()); if (fr.A>u) r.push('austenita'); return r.join(' + '); }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// anima un camino (con micro) o varios (con tarjetas de resultado)
+function animCam(ac,cams,op={}){
+  const modo=op.modo||'log', D=op.D||9, cols=op.cols||['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+  let PP=null; const prep=()=>{ if(!PP) PP=cams.map(c=>prepCam(ac,c.cam)); return PP; };
+  return {
+    fin:D,
+    base:()=>ttt(ac,op.t||{}) + cams.map((c,i)=>`<polyline points="${polyCam(c.cam)}" fill="none" stroke="${cols[i]}" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.45"/>`).join('')
+      + cams.map((c,i)=>{ const q=c.cam; if (q.length<2||q[0][0]!==-1||q[1][0]!==-1||q[0][1]-q[1][1]<30) return '';
+          const y0=Y(q[0][1]), y1=Y(q[1][1]); return `<line x1="${X(-1)+3}" y1="${f1(y0)}" x2="${X(-1)+3}" y2="${f1(y1)}" stroke="${cols[i]}" stroke-width="3.5"/>`; }).join('')
+      + (op.extraBase?op.extraBase():''),
+    dyn:(a)=>{ const P=prep(), u=Math.min(1,a/D); let s='';
+      P.forEach((p,i)=>{ const k=modo==='arco'?idxArco(p,u):idxLog(p,u), q=p.h[k];
+        s+=trazo(p,k,cols[i]);
+        if (q.l<=5) s+=`<circle cx="${f1(X(q.l))}" cy="${f1(Y(Math.max(0,q.T)))}" r="5" fill="${cols[i]}" stroke="var(--panel)" stroke-width="1.5"/>`;
+        if (cams.length>1){ const yb=40+i*78, lab=cams[i].lab;
+          s+=`<circle cx="377" cy="${yb-4}" r="8" fill="${cols[i]}"/>`+tx(377,yb,String(i+1),{a:'middle',fs:11,w:800,c:'#fff'})+tx(391,yb,lab,{fs:12,w:700});
+          if (u>=1 || q.T<60){ const e=p.h[p.h.length-1]; const t=cap(resumenTxt(e,ac));
+            const words=t.split(' '); let line='', yy=yb+17; const out=[];
+            for (const wd of words){ if ((line+' '+wd).trim().length>26){ out.push(line.trim()); line=wd; } else line+=' '+wd; } out.push(line.trim());
+            out.forEach((L,j)=>{ s+=tx(377,yy+j*14,L,{fs:11.5,c:'var(--muted)'}); }); }
+        }
+        if (cams.length===1){ s+=micro(q,ac,452,92,62,'Microscopio (esquema)')+leyenda(q,ac,374,172,156)+tx(452,318,`t = ${fmtT(q.l)}`,{a:'middle',fs:13,w:700})+tx(452,335,`T = ${Math.round(q.T)} °C`,{a:'middle',fs:12,c:'var(--muted)'}); }
+      });
+      if (op.marcas && cams.length===1){ const p=P[0]; const tot=q=>1-q.A-0; let i1=-1,i2=-1; const k=modo==='arco'?idxArco(p,u):idxLog(p,u);
+        for (let i=0;i<=k;i++){ const tr=1-p.h[i].A; if (i1<0&&tr>=0.01) i1=i; if (i2<0&&tr>=0.99) i2=i; }
+        for (const [ii,lab] of [[i1,'inicio'],[i2,'fin']]) if (ii>=0){ const q=p.h[ii]; s+=`<circle cx="${f1(X(q.l))}" cy="${f1(Y(q.T))}" r="5.5" fill="none" stroke="var(--cur)" stroke-width="2.2"/>`+tx(X(q.l),Y(q.T)-10,`${lab} (${fmtT(q.l)})`,{a:'middle',fs:11,w:700,c:'var(--cur)'}); }
+      }
+      if (op.extraDyn) s+=op.extraDyn(a,P,u);
+      return s; }
+  };
+}
+
+// ================= figuras =================
+const AC=ACEROS;
+const EU=AC.eu, HIPO=AC.hipo, HIPER=AC.hiper;
+const tcEU=tauCritica(EU), tcHIPO=tauCritica(HIPO), tcHIPER=tauCritica(HIPER);
+const FIGS={};
+
+// --- intro: dos barras
+FIGS.intro={ fin:6.5,
+  base:()=>{ let s='';
+    s+=`<rect x="22" y="70" width="230" height="170" rx="10" fill="#8a4b3a" opacity="0.85"/><rect x="34" y="84" width="206" height="142" rx="6" fill="#3a2a26"/>`;
+    s+=tx(137,52,'Horno apagado: lento',{a:'middle',fs:15,w:700});
+    s+=`<path d="M300 120 L300 238 Q300 250 312 250 L500 250 Q512 250 512 238 L512 120" fill="none" stroke="var(--axis)" stroke-width="3"/><rect x="302" y="150" width="208" height="98" fill="#7fb8e6" opacity="0.55"/>`;
+    s+=tx(406,52,'Balde con agua: rápido',{a:'middle',fs:15,w:700});
+    s+=tx(270,388,'Mismo acero (0,77 % C), misma temperatura inicial: 800 °C',{a:'middle',fs:12.5,c:'var(--muted)'});
+    return s; },
+  dyn:(a)=>{ const glow=T=>{ if (T<450) return '#7c8794'; const u=Math.min(1,(T-450)/350); const r=Math.round(150+105*u), g=Math.round(60+130*u*u), b=Math.round(40*u); return `rgb(${r},${g},${b})`; };
+    const Tl=25+775*Math.exp(-a/2.2), Tr=a<0.6?800:25+775*Math.exp(-(a-0.6)/0.18);
+    const yb=a<0.6?100+a/0.6*90:190;
+    let s=`<rect x="62" y="140" width="150" height="26" rx="4" fill="${glow(Tl)}" stroke="#222" stroke-width="1"/>`;
+    s+=`<rect x="331" y="${f1(yb-13)}" width="150" height="26" rx="4" fill="${glow(Tr)}" stroke="#222" stroke-width="1"/>`;
+    if (a>0.6 && Tr>120){ for (let k=0;k<7;k++){ const x=340+k*21, y=180-((a*60+k*13)%40); s+=`<circle cx="${x}" cy="${f1(y)}" r="${2+k%3}" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`; } }
+    s+=tx(137,262,`${Math.round(Tl)} °C`,{a:'middle',fs:14,w:700})+tx(406,272,`${Math.round(Tr)} °C`,{a:'middle',fs:14,w:700});
+    s+=tx(137,280,a<6?'(horas…)':'',{a:'middle',fs:11,c:'var(--muted)'});
+    if (a>=6.5){ s+=micro({PG:1,orden:['PG'],A:0,pro:0},EU,137,330,34)+tx(137,388-20,'',{});
+      s+=tx(190,320,'Perlita gruesa',{fs:12.5,w:700})+tx(190,337,'≈ 15 HRC: blando',{fs:12.5,c:'var(--muted)'});
+      s+=micro({M:1,orden:['M'],A:0,pro:0},EU,406,330,34)+tx(446,320,'Martensita',{fs:12.5,w:700})+tx(446,337,'≈ 65 HRC',{fs:12.5,c:'var(--muted)'})+tx(446,352,'durísimo',{fs:12.5,c:'var(--muted)'}); }
+    return s; } };
+
+// --- Fe–C (zoom de aceros)
+const XC=c=>58+c*146, YC=T=>356-(T-500)*0.664;
+function feC(o={}){
+  let s=`<rect x="${XC(0)}" y="${YC(1000)}" width="${XC(2)-XC(0)}" height="${YC(500)-YC(1000)}" fill="none" stroke="var(--axis)" stroke-width="1.2"/>`;
+  for (let T=600;T<=900;T+=100) s+=ln(XC(0),YC(T),XC(2),YC(T),'var(--grid)',0.7);
+  for (let T=500;T<=1000;T+=100) s+=tx(XC(0)-5,YC(T)+4,String(T),{a:'end',fs:11});
+  for (const c of [0,0.5,1,1.5,2]) s+=tx(XC(c),YC(500)+15,coma(c),{a:'middle',fs:11});
+  s+=tx(16,YC(750),'Temperatura (°C)',{a:'middle',fs:12,w:600,rot:-90})+tx(XC(1),392,'% de carbono',{a:'middle',fs:12,w:600});
+  const a3=A3_PTS.map(p=>`${f1(XC(p[0]))},${f1(YC(p[1]))}`).join(' ');
+  s+=`<polyline points="${a3}" fill="none" stroke="var(--a1)" stroke-width="2.2"/>`;
+  s+=ln(XC(0.77),YC(727),XC(0.77+273/314.2),YC(1000),'var(--a1)',2.2);
+  s+=ln(XC(0.02),YC(727),XC(2),YC(727),'var(--a1)',2.2);
+  s+=`<polyline points="${f1(XC(0))},${f1(YC(912))} ${f1(XC(0.02))},${f1(YC(727))}" fill="none" stroke="var(--a1)" stroke-width="1.5"/>`;
+  s+=tx(XC(0.55),YC(800),`A${sub('3')}`,{fs:12,w:700,c:'var(--a1)'})+tx(XC(1.45),YC(860),`A${sub('cm')}`,{fs:12,w:700,c:'var(--a1)'})+tx(XC(1.62),YC(727)-5,`A${sub('1')} = 727 °C`,{fs:12,w:700,c:'var(--a1)'});
+  s+=tx(XC(1.0),YC(950),'γ (austenita)',{a:'middle',fs:13.5,w:700,h:true});
+  s+=tx(XC(0.15),YC(752),'α + γ',{a:'middle',fs:11.5,h:true})+tx(XC(1.5),YC(780),`γ + Fe${sub('3')}C`,{a:'middle',fs:12});
+  s+=tx(XC(0.38),YC(620),'ferrita + perlita',{a:'middle',fs:11.5,c:'var(--muted)'})+tx(XC(1.45),YC(620),'perlita + cementita',{a:'middle',fs:11.5,c:'var(--muted)'});
+  s+=`<circle cx="${XC(0.77)}" cy="${YC(727)}" r="3.5" fill="var(--a1)"/>`;
+  for (const [c,n] of (o.vert||[])){ s+=ln(XC(c),YC(1000),XC(c),YC(500),'var(--p1)',1.6,'4 3')+tx(XC(c),YC(500)-6,n,{a:'middle',fs:11,w:700,c:'var(--p1)',h:true}); }
+  return s;
+}
+FIGS.equil={ base:()=>{ let s=feC({vert:[[0.4,'0,40'],[0.77,'0,77'],[1.2,'1,2']]});
+  s+=micro({pro:0.494,PG:0.506,orden:['PG'],A:0},HIPO,452,66,38,'Hipo: α + P');
+  s+=micro({PG:1,orden:['PG'],A:0,pro:0},EU,452,190,38,'Eutectoide: 100 % P');
+  s+=micro({pro:0.073,PG:0.927,orden:['PG'],A:0},HIPER,452,314,38,`Hiper: P + Fe${sub('3')}C`);
+  return s; } };
+
+function eqAnim(ac){
+  const Ttop=ac.pro==='fe'?880:930, D=8;
+  const est=a=>{ // T y fracciones según tiempo
+    let T,fr; const t1=4.6, t2=6.0;
+    if (a<t1) T=Ttop-(Ttop-727)*a/t1; else if (a<t2) T=727; else T=727-(a-t2)/(D-t2)*80;
+    const cap=T>=A1?capPro(ac,T):ac.feq; const pro=T>=ac.Tsup?0:Math.max(0,cap);
+    let PG=0; if (a>=t1) PG=(1-ac.feq)*Math.min(1,(a-t1)/(t2-t1));
+    fr={pro, PG, orden:['PG'], A:Math.max(0,1-pro-PG)}; return {T,fr}; };
+  return { fin:D,
+    base:()=>{ let s=feC({vert:[[ac.C,ac.pro==='fe'?'0,40 % C':'1,2 % C']]});
+      [[Ttop-25,'a'],[ac.Tsup-28,'b'],[737,'c'],[705,'d']].forEach(([T,l])=>{ s+=`<circle cx="${XC(ac.C)}" cy="${f1(YC(T))}" r="3.2" fill="var(--fg)"/>`+tx(XC(ac.C)-8,YC(T)+4,l,{a:'end',fs:13,w:700,it:true,h:true}); });
+      return s; },
+    dyn:(a)=>{ const {T,fr}=est(Math.min(a,D)); let s='';
+      if (T<ac.Tsup && T>=727){ const cg=ac.pro==='fe'?CgA3(T):CgAcm(T), xa=ac.pro==='fe'?0.02:Math.min(2,6.67);
+        s+=ln(XC(ac.pro==='fe'?0.02:cg),YC(T),XC(ac.pro==='fe'?cg:2),YC(T),'var(--p2)',1.6);
+        s+=`<circle cx="${XC(cg)}" cy="${YC(T)}" r="4" fill="var(--p2)"/>`+tx(XC(cg)+(ac.pro==='fe'?6:-6),YC(T)-7,`γ: ${coma(cg.toFixed(2))} % C`,{a:ac.pro==='fe'?'start':'end',fs:11,w:700,c:'var(--p2)'}); }
+      s+=`<circle cx="${XC(ac.C)}" cy="${YC(T)}" r="5.5" fill="var(--p1)" stroke="var(--panel)" stroke-width="1.5"/>`;
+      s+=micro(fr,ac,452,92,62,'Microscopio (esquema)')+leyenda(fr,ac,374,172,156)+tx(452,318,`T = ${Math.round(T)} °C`,{a:'middle',fs:13,w:700});
+      return s; } };
+}
+FIGS.hipo_eq=eqAnim(HIPO); FIGS.hiper_eq=eqAnim(HIPER);
+
+// --- difusión del carbono
+FIGS.difusion=(function(){ const r=rng(3), N=150, dots=[]; for (let i=0;i<N;i++) dots.push([40+r()*460, 92+r()*204]);
+  const bands=[]; for (let y=98;y<300;y+=24) bands.push(y);
+  const D=8, xf=a=>34+472*Math.min(1,a/7);
+  return { fin:D,
+    base:()=>{ let s=`<rect x="34" y="86" width="472" height="216" fill="var(--aus)" stroke="var(--axis)"/>`;
+      s+=tx(270,40,'Cada punto es un átomo de carbono',{a:'middle',fs:14,w:700})+tx(270,60,'Para formar las láminas tiene que moverse de costado: difusión',{a:'middle',fs:12.5,c:'var(--muted)'});
+      return s; },
+    dyn:(a)=>{ const x=xf(a); let s=`<rect x="34" y="86" width="${f1(x-34)}" height="216" fill="#f4ead0"/>`;
+      for (const y of bands) s+=`<rect x="34" y="${y-3}" width="${f1(x-34)}" height="6" fill="#5b3d8a"/>`;
+      s+=ln(x,80,x,308,'var(--p2)',2.2);
+      for (const [dx,dy] of dots){ let yy=dy; if (x>dx){ const yb=bands.reduce((b,c)=>Math.abs(c-dy)<Math.abs(b-dy)?c:b,bands[0]); const t=Math.min(1,(x-dx)/45); yy=dy+(yb-dy)*t; }
+        s+=`<circle cx="${f1(dx)}" cy="${f1(yy)}" r="2.3" fill="#1b2330"/>`; }
+      if (a<7.2){ for (const y of [122,170,218,266]){ s+=`<path d="M${f1(x+10)} ${y-8} L${f1(x+10)} ${y-3}" stroke="var(--p2)" stroke-width="1.6"/>`; } }
+      s+=tx(Math.min(x,470),78,'frente →',{a:'middle',fs:12,w:700,c:'var(--p2)'});
+      s+=`<rect x="34" y="312" width="12" height="12" fill="#f4ead0" stroke="var(--line)"/>`+tx(52,322,'ferrita α: 0,02 % C',{fs:12});
+      s+=`<rect x="190" y="312" width="12" height="12" fill="#5b3d8a"/>`+tx(208,322,`cementita Fe${sub('3')}C: 6,67 % C`,{fs:12});
+      s+=`<rect x="380" y="312" width="12" height="12" fill="var(--aus)" stroke="var(--line)"/>`+tx(398,322,'austenita γ: 0,77 % C',{fs:12});
+      s+=tx(270,352,a>=8?`Resultado: perlita (láminas de α y Fe${sub('3')}C)`:'',{a:'middle',fs:13,w:700});
+      return s; } };
+})();
+
+// --- ejes y escala log
+FIGS.ejes={ base:()=>{ let s=ejesTTT();
+  s+=tx(452,80,'T',{a:'middle',fs:40,w:800,c:'var(--cur)'})+tx(452,102,'Transformación',{a:'middle',fs:13,w:600});
+  s+=tx(452,170,'T',{a:'middle',fs:40,w:800,c:'var(--p1)'})+tx(452,192,'Tiempo',{a:'middle',fs:13,w:600});
+  s+=tx(452,260,'T',{a:'middle',fs:40,w:800,c:'var(--a1)'})+tx(452,282,'Temperatura',{a:'middle',fs:13,w:600});
+  s+=`<g class="hl">${tx(X(2),Y(500),'¿qué estructura sale',{a:'middle',fs:14,c:'var(--muted)'})}${tx(X(2),Y(500)+18,'a cada temperatura y tiempo?',{a:'middle',fs:14,c:'var(--muted)'})}</g>`;
+  return s; } };
+FIGS.log={ base:()=>{ let s=ejesTTT();
+  s+='<g class="hl">'; for (let l=-1;l<5;l++){ const xm=(X(l)+X(l+1))/2; s+=`<path d="M${f1(X(l)+6)} ${Y(950)+22} Q${f1(xm)} ${Y(950)+4} ${f1(X(l+1)-6)} ${Y(950)+22}" fill="none" stroke="var(--p1)" stroke-width="1.6"/>`+tx(xm,Y(950)+14,'×10',{a:'middle',fs:11,w:700,c:'var(--p1)'}); } s+='</g>';
+  const filas=[['1 s','1 s'],['10 s','10 s'],[`10${sup(2)} s`,'≈ 1,7 min'],[`10${sup(3)} s`,'≈ 17 min'],[`10${sup(4)} s`,'≈ 2,8 h'],[`10${sup(5)} s`,'≈ 28 h']];
+  s+=tx(452,60,'Equivalencias',{a:'middle',fs:13,w:700}); filas.forEach((f,i)=>{ s+=tx(392,90+i*28,f[0],{fs:13,w:700})+tx(512,90+i*28,f[1],{a:'end',fs:13,c:'var(--muted)'}); });
+  return s; } };
+
+// --- ensayo, curvas, A1, nariz, porqué C
+FIGS.ensayo=animCam(EU,[{cam:isoterm(800,680,4.2)}],{modo:'arco',D:9,marcas:true,t:{ini:false,fin:false,a1:true,ms:false}});
+FIGS.curvas={ base:()=>ttt(EU,{dots:[700,650,600,550,500,450,400,350,300,250],hl:['ini','fin'],ms:false})
+  +tx(X(S(470))-8,Y(470)+4,'curva de inicio',{a:'end',fs:12,w:700,c:'var(--cur)',h:true})+tx(X(F(470))+8,Y(470)+4,'curva de fin',{fs:12,w:700,c:'var(--cur)',h:true}) };
+FIGS.a1={ base:()=>ttt(EU,{hl:['a1','lbl'],lbl:true,ms:false}).replace(/(Perlita gruesa|Perlita fina|Bainita superior|Bainita inferior|γ \+ martensita|Martensita)(<\/text>)/g,'$2') };
+FIGS.nariz={ base:()=>ttt(EU,{np:true,hl:['np'],ms:false})+ln(X(-1),Y(550),X(0),Y(550),'var(--cur)',1,'2 2')+ln(X(0),Y(550),X(0),Y(0),'var(--cur)',1,'2 2')
+  +tx(X(0)+6,Y(30),'≈ 1 s',{fs:12,w:700,c:'var(--cur)'})+tx(X(-1)+4,Y(550)+15,'≈ 550 °C',{fs:11,w:700,c:'var(--cur)',h:true}) };
+FIGS.porque_c={ base:()=>{ let s=ttt(EU,{np:true,ms:false});
+  s+=`<g class="hl"><path d="M${X(1.0)} ${Y(790)} L${X(1.3)} ${Y(712)}" stroke="var(--p2)" stroke-width="2.2"/>`
+   +tx(X(0.2),Y(800),`cerca de A${sub('1')}: pocas ganas`,{fs:11.5,w:700,c:'var(--p2)',h:true})
+   +`<path d="M${X(2.2)} ${Y(330)} L${X(1.4)} ${Y(330)}" stroke="var(--p1)" stroke-width="2.4"/>`
+   +tx(X(2.3),Y(330)+4,'difusión lenta',{fs:11.5,w:700,c:'var(--p1)'})
+   +tx(X(0.3),Y(550)+4,'← ganas y movilidad',{fs:11.5,w:700,c:'var(--cur)'})+`</g>`;
+  s+=tx(452,70,'Arriba: tarda',{a:'middle',fs:13,w:700,c:'var(--p2)'})+tx(452,88,'no hay apuro',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(452,170,'En la nariz: rápido',{a:'middle',fs:13,w:700,c:'var(--cur)'})+tx(452,188,'≈ 550 °C',{a:'middle',fs:12,c:'var(--muted)'});
+  s+=tx(452,270,'Abajo: tarda',{a:'middle',fs:13,w:700,c:'var(--p1)'})+tx(452,288,'el C se mueve lento',{a:'middle',fs:12,c:'var(--muted)'});
+  return s; } };
+
+// --- productos isotérmicos
+FIGS.pg=animCam(EU,[{cam:isoterm(800,700,5)}],{modo:'arco',D:9,t:{band:'PG',zonas:true}});
+FIGS.pf=animCam(EU,[{cam:isoterm(800,600,3)}],{modo:'arco',D:8,t:{band:'PF',zonas:true}});
+FIGS.bs=animCam(EU,[{cam:isoterm(800,480,3)}],{modo:'arco',D:8,t:{band:'BS',zonas:true}});
+FIGS.bi=animCam(EU,[{cam:isoterm(800,300,4.2)}],{modo:'arco',D:9,t:{band:'BI',zonas:true}});
+FIGS.mart=animCam(EU,[{cam:[[-1,800],[-1,170],[1.6,170],[1.6,40],[2.2,40]]}],{modo:'arco',D:10,t:{hl:['ms']}});
+FIGS.tabla={ base:()=>ttt(EU,{fill:true,zonas:true,lbl:true,hrc:true,np:true}) };
+
+// --- enfriamiento continuo
+FIGS.continuo=animCam(EU,[{cam:newton(EU.T0,5)}],{D:9,t:{lbl:false,zonas:true,np:true}});
+function rotVct(c,T){ const q=c.find(p=>p[1]<T)||c[c.length-1]; return tx(X(q[0])+8,Y(T)+4,'V',{fs:14,w:800,c:'var(--p1)'})+tx(X(q[0])+18,Y(T)+8,'CT',{fs:10,w:800,c:'var(--p1)'}); }
+FIGS.vct=animCam(EU,[{cam:newton(EU.T0,tcEU*0.995)}],{D:8,t:{np:true,hl:['np']},extraBase:()=>rotVct(newton(EU.T0,tcEU*0.995),420)});
+FIGS.eu3=animCam(EU,[{cam:newton(EU.T0,1000),lab:'Horno'},{cam:newton(EU.T0,30),lab:'Aire'},{cam:newton(EU.T0,0.8),lab:'Agua'}],{D:9,cols:['var(--p2)','var(--p4)','var(--p1)'],t:{np:true}});
+
+// --- hipo
+FIGS.hipo_ttt={ base:()=>ttt(HIPO,{pro:true,sup:true,lbl:true,np:true,hl:['pro','sup']})+tx(X(HIPO.P(765))-6,Y(765)+4,'inicio ferrita',{a:'end',fs:11,w:700,c:'var(--pfe)',h:true}) };
+FIGS.hipo_760=animCam(HIPO,[{cam:isoterm(850,760,5)}],{modo:'arco',D:9,t:{pro:true,sup:true,np:true}});
+FIGS.hipo_680=animCam(HIPO,[{cam:isoterm(850,680,4.2)}],{modo:'arco',D:9,t:{pro:true,sup:true,np:true}});
+FIGS.hipo_menos={ base:()=>{ let s=ttt(HIPO,{pro:true,sup:true,np:true});
+  const Ts=[720,680,640,600,560]; s+=tx(452,46,'Ferrita proeutectoide',{a:'middle',fs:13,w:700})+tx(452,63,'(máxima, a cada T)',{a:'middle',fs:11.5,c:'var(--muted)'});
+  Ts.forEach((T,i)=>{ const c=capPro(HIPO,T), yy=95+i*48; if (isFinite(HIPO.P(T))) s+=ln(X(HIPO.P(T)),Y(T),X(Math.min(5,S(T))),Y(T),'var(--pfe)',3);
+    s+=tx(380,yy,`${T} °C`,{fs:12,w:700})+`<rect x="380" y="${yy+6}" width="${f1(110*c/0.494)}" height="12" fill="${COL.pro_fe}" stroke="#c9a55a"/>`+tx(380+110*c/0.494+6,yy+16,`≈ ${Math.round(c*100)} %`,{fs:11.5,w:700}); });
+  s+=tx(452,350,'debajo de la nariz: 0 %',{a:'middle',fs:12,c:'var(--muted)'});
+  return s; } };
+FIGS.hipo_vct=animCam(HIPO,[{cam:newton(HIPO.T0,tcHIPO*0.995)}],{D:8,t:{pro:true,sup:true,np:true,hl:['pro']},extraBase:()=>rotVct(newton(HIPO.T0,tcHIPO*0.995),420)});
+FIGS.hipo_curvas=animCam(HIPO,[{cam:newton(HIPO.T0,1000),lab:'Lenta (roja)'},{cam:newton(HIPO.T0,5),lab:'Intermedia (azul)'}],{D:9,cols:['var(--p2)','var(--p1)'],t:{pro:true,sup:true,np:true}});
+
+// --- hiper
+FIGS.hiper_ttt={ base:()=>ttt(HIPER,{pro:true,sup:true,lbl:true,np:true,hl:['pro','sup']})+tx(X(HIPER.P(805))-6,Y(805)+4,`inicio Fe${sub('3')}C`,{a:'end',fs:11,w:700,c:'var(--pce)',h:true}) };
+const camCPM=dosEtapas(HIPER.T0,4,580,0.08);
+FIGS.hiper_cpm=animCam(HIPER,[{cam:camCPM}],{D:9,t:{pro:true,sup:true,np:true}});
+FIGS.hiper_3=animCam(HIPER,[{cam:newton(HIPER.T0,1000),lab:'Horno'},{cam:camCPM,lab:'Lento y después rápido'},{cam:newton(HIPER.T0,0.8),lab:'Agua'}],{D:9,cols:['var(--p2)','var(--p4)','var(--p1)'],t:{pro:true,sup:true,np:true}});
+
+// --- repaso: un grano de cada acero
+FIGS.grano3=(function(){ const D=12.5, R=72, cxs=[92,270,448], cy=178;
+  const hexa=(cx,k)=>Array.from({length:6},(_,j)=>{ const a=(j*60+30)*Math.PI/180; return [cx+R*k*Math.cos(a), cy+R*k*Math.sin(a)]; });
+  const pts=P=>P.map(v=>v.map(f1).join(',')).join(' ');
+  const acs=[HIPO,EU,HIPER], nombres=['Hipoeutectoide','Eutectoide','Hipereutectoide'], subt=['0,40 % C','0,77 % C','1,2 % C'];
+  const Tde=(ac,a)=>{ const top=ac.pro==='fe'?880:ac.pro==='ce'?930:800; return a<5?top-(top-727)*a/5:a<8.5?727:a<11.5?727-(727-25)*(a-8.5)/3:25; };
+  const lam=(cx,ang,sp)=>{ const r=Math.PI*ang/180, ux=Math.cos(r), uy=Math.sin(r); let s='';
+    for (let k=-110;k<=110;k+=sp){ const px=cx-uy*k, py=cy+ux*k; s+=`<line x1="${f1(px-ux*110)}" y1="${f1(py-uy*110)}" x2="${f1(px+ux*110)}" y2="${f1(py+uy*110)}" stroke="#5b3d8a" stroke-width="2"/>`; } return s; };
+  return { fin:D,
+    base:()=>{ let s=tx(270,24,'Un grano de austenita de cada acero, enfriando lento',{a:'middle',fs:14,w:700});
+      cxs.forEach((cx,i)=>{ s+=tx(cx,62,nombres[i],{a:'middle',fs:13,w:700})+tx(cx,77,subt[i],{a:'middle',fs:11.5,c:'var(--muted)'});
+        hexa(cx,1).forEach(([x,y])=>{ const dx=x-cx, dy=y-cy; s+=ln(x,y,cx+dx*1.22,cy+dy*1.22,'#7d8a99',1.2); }); });
+      const L=[['var(--aus)','austenita'],[COL.pro_fe,'ferrita proeutectoide'],[COL.pro_ce,`cementita (Fe${sub('3')}C)`],['#f4ead0','perlita (láminas α + Fe₃C)']];
+      L[3][1]='perlita (α + Fe'+sub('3')+'C)';
+      L.forEach(([c,n],j)=>{ const x=[22,112,262,402][j]; s+=`<rect x="${x}" y="338" width="12" height="12" fill="${c}" stroke="var(--line)"/>`+(j===3?ln(x+3,338,x+3,350,'#5b3d8a',1.5)+ln(x+8,338,x+8,350,'#5b3d8a',1.5):'')+tx(x+17,348,n,{fs:11}); });
+      return s; },
+    dyn:(a)=>{ let s='';
+      acs.forEach((ac,i)=>{ const cx=cxs[i], T=Tde(ac,a);
+        const f=ac.pro? (T>=ac.Tsup?0:T>727?capPro(ac,T):ac.feq) : 0;
+        const k=Math.sqrt(Math.max(0,1-f)), out=hexa(cx,1), inn=hexa(cx,k);
+        const proCol=ac.pro==='fe'?COL.pro_fe:COL.pro_ce;
+        s+=`<polygon points="${pts(out)}" fill="${f>0?proCol:'var(--aus)'}"/>`;
+        s+=`<polygon points="${pts(inn)}" fill="var(--aus)"/>`;
+        // perlita: dos colonias que nacen en vértices opuestos del borde
+        if (a>5){ const u=Math.min(1,(a-5)/3.5), r=u*R*2.05, v1=inn[0], v2=inn[3], id='g3'+i;
+          s+=`<defs><clipPath id="${id}a"><polygon points="${pts(inn)}"/></clipPath><clipPath id="${id}b"><circle cx="${f1(v1[0])}" cy="${f1(v1[1])}" r="${f1(r)}"/></clipPath>`
+            +`<mask id="${id}m"><rect x="${cx-R-5}" y="${cy-R-5}" width="${2*R+10}" height="${2*R+10}" fill="#000"/><circle cx="${f1(v2[0])}" cy="${f1(v2[1])}" r="${f1(r)}" fill="#fff"/><circle cx="${f1(v1[0])}" cy="${f1(v1[1])}" r="${f1(r)}" fill="#000"/></mask></defs>`;
+          s+=`<g clip-path="url(#${id}a)"><g clip-path="url(#${id}b)"><circle cx="${cx}" cy="${cy}" r="${R+5}" fill="#f4ead0"/>${lam(cx,25,6.5)}</g>`
+            +`<g mask="url(#${id}m)"><circle cx="${cx}" cy="${cy}" r="${R+5}" fill="#f4ead0"/>${lam(cx,120,6.5)}</g></g>`; }
+        s+=`<polygon points="${pts(out)}" fill="none" stroke="#5f6b7a" stroke-width="2"/>`;
+        // carbono: flechas que muestran hacia dónde se va
+        if (ac.pro && f>0.002 && a<5){ const dir=ac.pro==='fe'?-1:1; for (let j=0;j<6;j+=2){ const [x,y]=inn[j], mx=cx+(x-cx)*0.62, my=cy+(y-cy)*0.62;
+          const [x1,y1,x2,y2]= dir<0?[x,y,mx,my]:[mx,my,x,y]; s+=ln(x1,y1,x2,y2,'var(--p2)',1.6)+`<circle cx="${f1(x2)}" cy="${f1(y2)}" r="2.6" fill="var(--p2)"/>`; } }
+        s+=tx(cx,282,`T = ${Math.round(T)} °C`,{a:'middle',fs:13,w:700});
+        let est;
+        if (a<=5){ est= f>0.002? (ac.pro==='fe'?['se forma ferrita en el borde;','el C se va al centro']:['película de Fe₃C en el borde;','el C sale del centro']) : ['austenita',T>727?'(esperando A₁)':'']; }
+        else if (a<8.5) est=['A₁: la austenita que','queda (0,77 % C) → perlita'];
+        else if (a<11.5) est=['ya no queda austenita:','al enfriar no cambia nada'];
+        else est= ac.pro==='fe'?['ferrita proeutectoide','(≈ 49 %) + perlita']: ac.pro==='ce'?['perlita + red de','cementita (≈ 7 %)']:['100 % perlita',''];
+        est=est.map(t=>t.replace('Fe₃C',`Fe${sub('3')}C`).replace('A₁',`A${sub('1')}`));
+        s+=tx(cx,304,est[0],{a:'middle',fs:11.5,w:a>=11.5?700:400})+tx(cx,320,est[1],{a:'middle',fs:11.5,w:a>=11.5?700:400,c:a>=11.5?'var(--fg)':'var(--muted)'});
+      });
+      if (a<5 && a>0.3) s+=tx(30,378,'flechas: hacia dónde se mueve el carbono',{fs:11.5,c:'var(--p2)'});
+      return s; } };
+})();
+
+// --- diagrama Fe–C + vista de los átomos de carbono
+function atomAnim(ac){
+  const D=16, BX=292, BY=58, W=236, H=192, t1=1, t2=6, t3=10, t4=13;
+  const top=ac.pro==='fe'?880:ac.pro==='ce'?930:800;
+  const N=Math.round(ac.C*100), r=rng(11+N), dots=[];
+  for (let k=0;k<N;k++) dots.push({u:r(), v:r(), ph:r()*6.28, cv:r(), cu:r()});
+  const orden=dots.map((d,k)=>k).sort((a,b)=>dots[a].u-dots[b].u); orden.forEach((k,j)=>dots[k].rk=j);
+  const ffin=ac.pro?ac.feq:0;
+  const bands=[]; for (let y=BY+11;y<BY+H;y+=22) bands.push(y);
+  const Tde=a=>a<t1?top:a<t2?top-(top-727)*(a-t1)/(t2-t1):a<t3?727:a<t4?727-(702)*(a-t3)/(t4-t3):25;
+  const fpro=T=>!ac.pro||T>=ac.Tsup?0:T>727?capPro(ac,T):ac.feq;
+  const Cg=T=>!ac.pro||T>=ac.Tsup?ac.C:T>727?(ac.pro==='fe'?CgA3(T):CgAcm(T)):0.77;
+  const G='translate(4 18) scale(0.76)';
+  return { fin:D,
+    base:()=>{ let s=`<g transform="${G}">${feC({vert:[[ac.C,coma(ac.C===0.4?'0.40':ac.C)+' % C']]})}</g>`;
+      s+=tx(BX+W/2,24,'Vista de los átomos de carbono',{a:'middle',fs:13,w:700})+tx(BX+W/2,40,'(esquema: cada punto = átomos de C)',{a:'middle',fs:10.5,c:'var(--muted)'});
+      s+=tx(BX-4,BY+H/2,'borde de grano',{a:'middle',fs:10,c:'var(--muted)',rot:-90});
+      return s; },
+    dyn:(a)=>{ const T=Tde(a), f=fpro(T), cg=Cg(T); let s='';
+      // --- Fe–C: punto, línea de reparto y composición de la austenita
+      let g='';
+      if (ac.pro && T<ac.Tsup && T>727){ const x2=ac.pro==='fe'?cg:2;
+        g+=ln(XC(ac.pro==='fe'?0.02:cg),YC(T),XC(ac.pro==='fe'?cg:2),YC(T),'var(--p2)',2)+`<circle cx="${f1(XC(cg))}" cy="${f1(YC(T))}" r="5" fill="var(--p2)"/>`; }
+      const Tp=Math.max(T,505);
+      g+=`<circle cx="${XC(ac.C)}" cy="${f1(YC(Tp))}" r="6.5" fill="var(--p1)" stroke="var(--panel)" stroke-width="2"/>`;
+      if (T<505) g+=tx(XC(ac.C)+(ac.C>1?-10:10),YC(545),'↓ sigue bajando hasta 25 °C',{a:ac.C>1?'end':'start',fs:13,w:700,c:'var(--p1)',h:true});
+      s+=`<g transform="${G}">${g}</g>`;
+      // --- caja de átomos
+      const wf=f*W, xp0=BX+wf; // ancho del proeutectoide
+      const fase3=a>=t2, pr=Math.min(1,Math.max(0,(a-t2)/(t3-t2))), xfront=xp0+(BX+W-xp0)*pr;
+      s+=`<rect x="${BX}" y="${BY}" width="${W}" height="${H}" fill="var(--aus)"/>`;
+      if (wf>0.5) s+=`<rect x="${BX}" y="${BY}" width="${f1(wf)}" height="${H}" fill="${ac.pro==='fe'?COL.pro_fe:'#b79ad8'}"/>`;
+      if (fase3){ s+=`<rect x="${f1(xp0)}" y="${BY}" width="${f1(xfront-xp0)}" height="${H}" fill="#f4ead0"/>`;
+        for (const y of bands) s+=`<rect x="${f1(xp0)}" y="${y-2.5}" width="${f1(xfront-xp0)}" height="5" fill="#9b7fc8"/>`;
+        if (pr<1) s+=ln(xfront,BY-4,xfront,BY+H+4,'var(--p2)',2); }
+      // posiciones de los átomos
+      const nC = ac.pro==='ce' ? Math.round(f*6.67*100) : 0;
+      const jit=k=>Math.sin(a*3+dots[k].ph)*1.2;
+      dots.forEach((d,k)=>{ let x,y=BY+4+d.v*(H-8);
+        if (ac.pro==='ce' && d.rk<nC){ x=BX+1.5+d.cu*Math.max(1,wf-3); y=BY+3+d.cv*(H-6); }
+        else { const rest=ac.pro==='ce'?(d.rk-nC)/Math.max(1,N-nC):d.u; x=xp0+2+rest*(W-wf-4);
+          if (ac.pro==='fe' && f>0 && d.rk===0){ x=BX+wf*0.5; }
+          if (fase3 && x<xfront){ const yb=bands.reduce((b,c)=>Math.abs(c-y)<Math.abs(b-y)?c:b,bands[0]); const t=Math.min(1,(xfront-x)/28); y=y+(yb-y)*t; } }
+        const jj=a<t4?jit(k):0; s+=`<circle cx="${f1(x+jj)}" cy="${f1(y-jj*0.6)}" r="2.6" fill="#1b2330"/>`; });
+      // flechas de difusión del C durante el proeutectoide
+      if (ac.pro && f>0.003 && T>727){ for (const yy of [BY+40,BY+96,BY+152]){ const x0=xp0, dx=ac.pro==='fe'?14:-14;
+        s+=`<path d="M${f1(x0+(ac.pro==='fe'?-6:8))} ${yy} l${dx} 0 m${-dx*0.35} -4 l${dx*0.35} 4 l${-dx*0.35} 4" fill="none" stroke="var(--p2)" stroke-width="2"/>`; } }
+      s+=`<rect x="${BX}" y="${BY}" width="${W}" height="${H}" fill="none" stroke="var(--axis)" stroke-width="1.4"/>`+ln(BX,BY,BX,BY+H,'#5f6b7a',3.5);
+      // etiquetas de regiones
+      if (wf>40) s+=tx(BX+wf/2,BY+H+13,ac.pro==='fe'?'ferrita (≈ 0,02 % C)':'',{a:'middle',fs:10.5,w:700});
+      if (ac.pro==='ce' && wf>2) s+=tx(BX+wf+3,BY+H+13,`← Fe${sub('3')}C (6,67 % C)`,{fs:10.5,w:700});
+      // textos de estado
+      s+=tx(BX+W/2,BY+H+33,`T = ${Math.round(T)} °C`,{a:'middle',fs:14,w:700});
+      let e1,e2;
+      if (a<t1){ e1='Todo austenita: el C repartido parejo'; e2=`(${coma(ac.C===0.4?'0.40':ac.C)} % C en todo el grano)`; }
+      else if (a<t2){ if (ac.pro==='fe' && f>0.003){ e1='Nace ferrita en el borde y crece:'; e2=`el C pasa a la austenita → ${coma(cg.toFixed(2))} % C`; }
+        else if (ac.pro==='ce' && f>0.003){ e1='Se forma cementita en el borde:'; e2=`le saca C a la austenita → ${coma(cg.toFixed(2))} % C`; }
+        else { e1='Todavía austenita'; e2=ac.pro?'(esperando la línea '+(ac.pro==='fe'?'A₃':'A_cm')+')':'(no pasa nada hasta A₁)'; } }
+      else if (a<t3){ e1='A₁ = 727 °C: la austenita (0,77 % C)'; e2='se transforma en perlita por difusión'; }
+      else if (a<t4){ e1='Ya no queda austenita:'; e2='al seguir enfriando no cambia nada'; }
+      else { e1= ac.pro==='fe'?'Ferrita proeutectoide (≈ 49 %) + perlita':ac.pro==='ce'?'Red de cementita (≈ 7 %) + perlita':'100 % perlita'; e2='a temperatura ambiente'; }
+      const fx=t=>t.replace('A₃',`A${sub('3')}`).replace('A_cm',`A${sub('cm')}`).replace('A₁',`A${sub('1')}`);
+      s+=tx(BX+W/2,BY+H+52,fx(e1),{a:'middle',fs:11.5,w:700})+tx(BX+W/2,BY+H+68,fx(e2),{a:'middle',fs:11.5,c:'var(--muted)'});
+      return s; } };
+}
+FIGS.atom_eu=atomAnim(EU); FIGS.atom_hipo=atomAnim(HIPO); FIGS.atom_hiper=atomAnim(HIPER);
+
+// --- bainita: de los átomos al microscopio
+function zoomBainita(tipo){
+  const D=20, s=16, X0=34, Y0=46, NC=30, NR=18, bandA=[4,7], bandB=[10,13];
+  const yRow=r=>Y0+r*s, xCol=c=>X0+c*s;
+  const inBand=(y,b)=>y>=yRow(b[0])-8&&y<=yRow(b[1])+8;
+  const r=rng(tipo==='BS'?41:43), C=[];
+  for (let k=0;k<64;k++){ const x=X0+8+Math.floor(r()*(NC-1))*s, y=Y0+8+Math.floor(r()*(NR-1))*s; C.push({x,y,ph:r()*6.28}); }
+  const front=(t,del)=>X0+(NC*s)*Math.min(1,Math.max(0,(t-2-del)/5.5));
+  const rodsX=[]; for (let x=X0+20;x<X0+NC*s;x+=46) rodsX.push(x);
+  const ang=Math.PI/3;
+  // destino de cada C
+  C.forEach(c=>{ const A=inBand(c.y,bandA), B=inBand(c.y,bandB); c.band=A?'A':B?'B':null; c.tx=c.x; c.ty=c.y;
+    if (!c.band) return;
+    if (tipo==='BS'){ const b=A?bandA:bandB, up=yRow(b[0])-8, dn=yRow(b[1])+8; c.ty=(Math.abs(c.y-up)<Math.abs(c.y-dn))?up:dn; c.tx=c.x+(r()-0.5)*6; }
+    else { const b=A?bandA:bandB, cy=(yRow(b[0])+yRow(b[1]))/2; let best=null,bd=1e9;
+      for (const rx of rodsX){ const ux=Math.cos(ang), uy=Math.sin(ang); const tproj=Math.max(-20,Math.min(20,(c.x-rx)*ux+(c.y-cy)*uy)); const px=rx+ux*tproj, py=cy+uy*tproj; const d=Math.hypot(px-c.x,py-c.y); if (d<bd){bd=d;best=[px,py];} }
+      c.tx=best[0]; c.ty=best[1]; } });
+  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+  const zDe=t=>2*ease((t-11.5)/6.5);
+  function atomico(t){ let g=`<rect x="${X0-8}" y="${Y0-8}" width="${NC*s}" height="${NR*s}" fill="#e9f1f8"/>`;
+    const fA=front(t,0), fB=front(t,0.7);
+    for (let rI=0;rI<NR;rI++){ const y=yRow(rI), bA=rI>=bandA[0]&&rI<=bandA[1], bB=rI>=bandB[0]&&rI<=bandB[1];
+      if (bA||bB){ const f=bA?fA:fB; g+=`<rect x="${X0-8}" y="${y-8}" width="${f1(Math.max(0,f-X0))}" height="16" fill="#f3e6c4"/>`; }
+      for (let cI=0;cI<NC;cI++){ let x=xCol(cI); const fe=(bA&&x<fA)||(bB&&x<fB); if (fe&&rI%2) x+=8;
+        g+=`<circle cx="${x}" cy="${y}" r="4.3" fill="${fe?'#c9a95f':'#93abc4'}"/>`; } }
+    if (fA>X0&&fA<X0+NC*s) g+=ln(fA,yRow(bandA[0])-10,fA,yRow(bandA[1])+10,'#d6336c',2);
+    if (fB>X0&&fB<X0+NC*s) g+=ln(fB,yRow(bandB[0])-10,fB,yRow(bandB[1])+10,'#d6336c',2);
+    const ca=ease((t-8)/2.5);
+    if (ca>0){ if (tipo==='BS'){ for (const yy of [yRow(bandA[0])-8,yRow(bandA[1])+8,yRow(bandB[0])-8,yRow(bandB[1])+8]) for (const [a,b] of [[48,120],[150,236],[262,334],[362,440],[466,500]]) g+=`<rect x="${a}" y="${yy-4}" width="${b-a}" height="8" rx="4" fill="#5a3d16" opacity="${ca.toFixed(2)}"/>`; }
+      else { for (const b of [bandA,bandB]){ const cy=(yRow(b[0])+yRow(b[1]))/2; for (const rx of rodsX){ g+=`<line x1="${f1(rx-Math.cos(ang)*22)}" y1="${f1(cy-Math.sin(ang)*22)}" x2="${f1(rx+Math.cos(ang)*22)}" y2="${f1(cy+Math.sin(ang)*22)}" stroke="#5a3d16" stroke-width="6" stroke-linecap="round" opacity="${ca.toFixed(2)}"/>`; } } } }
+    for (const c of C){ let x=c.x,y=c.y; if (c.band){ const f=c.band==='A'?fA:fB; if (f>c.x){ const u=ease((f-c.x)/90); x=c.x+(c.tx-c.x)*u; y=c.y+(c.ty-c.y)*u; } }
+      const j=t<11.5?Math.sin(t*4+c.ph)*0.8:0; g+=`<circle cx="${f1(x+j)}" cy="${f1(y-j)}" r="2.6" fill="#111" opacity="${(1-0.6*ca).toFixed(2)}"/>`; }
+    return g; }
+  function placasBI(){ let g=`<rect x="90" y="70" width="360" height="230" fill="#efe2c2"/>`; const rr=rng(5);
+    const P=[[270,185,0],[200,150,0],[340,220,0],[180,240,60],[360,130,60],[260,110,-55],[300,265,-55],[140,180,85],[410,200,85],[220,205,30],[330,165,-25]];
+    for (const [cx,cy,an] of P){ const L=110, W=22, ar=an*Math.PI/180, ux=Math.cos(ar), uy=Math.sin(ar);
+      g+=`<ellipse cx="${cx}" cy="${cy}" rx="${L/2}" ry="${W/2}" transform="rotate(${an} ${cx} ${cy})" fill="#f6eed8" stroke="#c9b48a" stroke-width="0.8"/>`;
+      for (let k=-40;k<=40;k+=10){ const px=cx+ux*k, py=cy+uy*k, a2=ar+Math.PI/3; g+=`<line x1="${f1(px-Math.cos(a2)*6)}" y1="${f1(py-Math.sin(a2)*6)}" x2="${f1(px+Math.cos(a2)*6)}" y2="${f1(py+Math.sin(a2)*6)}" stroke="#5a3d16" stroke-width="2.2" stroke-linecap="round"/>`; } }
+    return g; }
+  function listones(){ if (tipo==='BI') return placasBI(); let g=`<rect x="120" y="85" width="300" height="200" fill="#f3e6c4"/>`; const n=8, h=20, gap=5;
+    for (let k=0;k<n;k++){ const y=88+k*(h+gap); g+=`<rect x="124" y="${y}" width="292" height="${h}" rx="10" fill="#f3e9cf" stroke="#c9b48a" stroke-width="0.8"/>`;
+      if (tipo==='BS' && k<n-1) g+=`<line x1="130" y1="${y+h+2.5}" x2="410" y2="${y+h+2.5}" stroke="#5a3d16" stroke-width="3.5" stroke-dasharray="14 6" stroke-linecap="round"/>`;
+      if (tipo==='BI') for (let x=136;x<410;x+=14) g+=`<line x1="${x}" y1="${y+h-4}" x2="${x+7}" y2="${y+4}" stroke="#5a3d16" stroke-width="2.2" stroke-linecap="round"/>`; }
+    g+=ln(120,85,120,285,'#4a4a46',3);
+    return g; }
+  const titulos=['Escala atómica (≈ nanómetros)',tipo==='BS'?'Escala de los listones (≈ micrones)':'Escala de las placas (≈ micrones)','Microscopio óptico (≈ 50 micrones)'];
+  return { fin:D,
+    base:()=>`<defs><clipPath id="zbv"><rect x="26" y="38" width="488" height="292"/></clipPath></defs>`,
+    dyn:(a)=>{ const t=a, z=zDe(t); let s2='';
+      const capa=(contenido,k,op)=>{ if (op<=0.01) return ''; return `<g opacity="${op.toFixed(3)}" transform="translate(270 185) scale(${k.toFixed(4)}) translate(-270 -185)">${contenido}</g>`; };
+      const k0=Math.pow(10,-0.505*Math.min(z,1.2)), k1= z<=1 ? 3.2*k0 : Math.pow(10,-1.2*(z-1)), k2=Math.pow(10,1.2*(2-z));
+      const op0=1-ease((z-0.35)/0.4), op1=ease((z-0.3)/0.4)*(1-ease((z-1.3)/0.4)), op2=ease((z-1.3)/0.4);
+      s2+=`<g clip-path="url(#zbv)">`;
+      s2+=capa(listones(),k1,op1);
+      s2+=capa(atomico(Math.min(t,11.5)),k0,op0);
+      if (op2>0.01) s2+=capa(micro({[tipo]:1,orden:[tipo],A:0,pro:0},EU,270,185,128),k2,op2);
+      s2+=`</g><rect x="26" y="38" width="488" height="292" fill="none" stroke="var(--line)"/>`;
+      const nivel=z<0.5?0:z<1.5?1:2;
+      s2+=tx(270,26,titulos[nivel],{a:'middle',fs:14,w:700});
+      // texto de estado
+      let e1,e2;
+      if (t<2){ e1='Austenita (Fe en red FCC, el C en los huecos)'; e2=`T = ${tipo==='BS'?480:300} °C, por debajo de la nariz`; }
+      else if (t<8){ e1='Crece una placa de ferrita (Fe en red BCC) desde el borde'; e2= tipo==='BS'?'la ferrita no admite C: el C sale hacia los costados de la placa':'el C casi no se mueve: queda atrapado adentro de la placa'; }
+      else if (t<11.5){ e1= tipo==='BS'?'El C acumulado entre las placas forma cementita':'Adentro de cada placa precipitan carburos finos'; e2= tipo==='BS'?'partículas alargadas ENTRE los listones':'inclinados ≈ 55–60° respecto de la placa'; }
+      else if (z<1.5){ e1= tipo==='BS'?'Alejándonos: muchos listones paralelos = un paquete':'Alejándonos: muchas placas con carburos adentro'; e2= tipo==='BS'?'con cementita entre ellos':'cada placa se ve como una aguja'; }
+      else { e1= tipo==='BS'?'Al microscopio: bainita superior (aspecto plumoso)':'Al microscopio: bainita inferior (aspecto acicular)'; e2= tipo==='BS'?'40–45 HRC':'50–60 HRC · las agujas ocupan todo el grano'; }
+      s2+=tx(270,352,e1,{a:'middle',fs:12.5,w:700})+tx(270,369,e2,{a:'middle',fs:12,c:'var(--muted)'});
+      if (z<0.5){ const L=[['#93abc4','Fe (austenita, FCC)'],['#c9a95f','Fe (ferrita, BCC)'],['#111','C'],['#5a3d16','cementita']];
+        L.forEach(([c,n],j)=>{ const x=[34,172,300,346][j]; s2+=`<circle cx="${x+5}" cy="389" r="5" fill="${c}"/>`+tx(x+14,393,n,{fs:11}); }); }
+      return s2; } };
+}
+FIGS.bs_zoom=zoomBainita('BS'); FIGS.bi_zoom=zoomBainita('BI');
+
+// --- Ms vs %C
+FIGS.ms_c={ base:()=>{ const XX=c=>70+c*300, YY=T=>350-T*0.5; let s='';
+  s+=`<rect x="${XX(0)}" y="${YY(600)}" width="${XX(1.4)-XX(0)}" height="${YY(0)-YY(600)}" fill="none" stroke="var(--axis)"/>`;
+  for (let T=0;T<=600;T+=100){ s+=ln(XX(0),YY(T),XX(1.4),YY(T),'var(--grid)',0.7)+tx(XX(0)-5,YY(T)+4,String(T),{a:'end',fs:11}); }
+  for (const c of [0,0.2,0.4,0.6,0.8,1,1.2,1.4]) s+=tx(XX(c),YY(0)+15,coma(c),{a:'middle',fs:11});
+  s+=tx(22,YY(300),`M${sub('s')} (°C)`,{a:'middle',fs:12,w:600,rot:-90})+tx(XX(0.7),390,'% de carbono',{a:'middle',fs:12,w:600});
+  s+=`<g class="hl">${ln(XX(0),YY(537),XX(1.4),YY(537-361*1.4),'var(--ms)',2.6)}</g>`;
+  s+=ln(XX(0),YY(25),XX(1.4),YY(25),'var(--p1)',1.4,'4 3')+tx(XX(1.38),YY(25)-5,'temperatura ambiente',{a:'end',fs:11,c:'var(--p1)'});
+  for (const c of [0.4,0.77,1.2]){ const m=537-361*c; s+=`<circle cx="${XX(c)}" cy="${YY(m)}" r="4.5" fill="var(--ms)"/>`+tx(XX(c)+8,YY(m)-8,`${c===0.4?'0,40':coma(c)} % C → ≈ ${Math.round(m)} °C`,{fs:12,w:700,h:true}); }
+  s+=`<circle cx="${XX(0.77)}" cy="${YY(215)}" r="4.5" fill="none" stroke="var(--ms)" stroke-width="2"/>`+tx(XX(0.77)+8,YY(215)+4,'gráfico de la cátedra: ≈ 215 °C',{fs:11.5,c:'var(--muted)'});
+  s+=tx(XX(0.7),28,`M${sub('s')} ≈ 537 − 361·%C (solo el término del C)`,{a:'middle',fs:13,w:700});
+  return s; } };
+
+// --- aleantes
+FIGS.aleantes=(function(){ const D=6, shMax=1.3; const acS={...EU,shift:shMax}; const tcS=tauCritica(acS);
+  return { fin:D,
+    base:()=>ttt(EU,{faint:true,ms:true,a1:true}) + tx(452,60,'Acero al carbono',{a:'middle',fs:12.5,w:700,c:'var(--muted)'}),
+    dyn:(a)=>{ const u=Math.min(1,a/4), sh=shMax*u*u*(3-2*u); let s='';
+      s+=`<path d="${curva(S,228,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.4"/><path d="${curva(F,222,726.99,sh)}" fill="none" stroke="var(--cur)" stroke-width="2.4"/>`;
+      s+=`<circle cx="${X(sh)}" cy="${Y(550)}" r="4.5" fill="var(--cur)"/>`;
+      s+=`<polyline points="${polyCam(newton(800,tcEU))}" fill="none" stroke="var(--p1)" stroke-width="2" opacity="${a>4.3?1:0.25}"/>`;
+      if (a>4.3) s+=`<polyline points="${polyCam(newton(800,tcS))}" fill="none" stroke="var(--p3)" stroke-width="2.4"/>`;
+      s+=tx(452,90,`corrimiento: ${coma(sh.toFixed(1))} décadas`,{a:'middle',fs:12.5,w:700});
+      if (a>4.3){ s+=tx(380,140,'—',{fs:14,w:800,c:'var(--p1)'})+tx(398,140,'V',{fs:12,w:700})+tx(406,143,'CT',{fs:9,w:700})+tx(420,140,'sin aleantes',{fs:12});
+        s+=tx(380,165,'—',{fs:14,w:800,c:'var(--p3)'})+tx(398,165,'V',{fs:12,w:700})+tx(406,168,'CT',{fs:9,w:700})+tx(420,165,'con aleantes',{fs:12});
+        s+=tx(452,205,'Con aleantes la curva crítica',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,221,'es mucho más lenta:',{a:'middle',fs:12,c:'var(--muted)'})+tx(452,240,'templa en aceite o al aire',{a:'middle',fs:12.5,w:700}); }
+      return s; } }; })();
+
+// --- tratamientos (adelanto)
+FIGS.trat={ base:()=>{ let s=ttt(EU,{np:true});
+  const cams=[[newton(800,1000),'var(--p2)','Recocido'],[newton(800,30),'var(--p4)','Normalizado'],[newton(800,0.8),'var(--p1)','Temple'],
+    [[[-1,800],[-1.0,350],[2.6,350],[2.6,25]],'var(--p3)','Austempering'],[[[-1,800],[-1,235],[1.4,235],[2.4,120],[3.2,40]],'#8e5bd6','Martempering']];
+  cams.forEach(([c,col,n],i)=>{ s+=`<polyline points="${polyCam(c)}" fill="none" stroke="${col}" stroke-width="2.3"/>`;
+    s+=`<rect x="378" y="${60+i*26}" width="16" height="4" fill="${col}"/>`+tx(402,66+i*26,n,{fs:12.5,w:700}); });
+  return s; } };
+
+// --- cómo dibujar
+FIGS.dibujar={ base:()=>{ let s=ttt(HIPER,{pro:true,sup:true,lbl:true,np:true});
+  const mk=(l,T,n)=>`<circle cx="${f1(X(l))}" cy="${f1(Y(T))}" r="8.5" fill="var(--defb)"/>`+tx(X(l),Y(T)+4,String(n),{a:'middle',fs:11,w:800,c:'#fff'});
+  s+=`<polyline points="${polyCam(camCPM)}" fill="none" stroke="var(--p1)" stroke-width="2.2"/>`;
+  s+=mk(4.75,40,1)+mk(4.6,790,2)+mk(HIPER.P(760)-0.3,760,3)+mk(1.3,660,4)+mk(4.4,540,5)+mk(4.4,172,6)+mk(0.65,300,7);
+  const items=['Ejes (T y log t)','A₁ y A₃ / A_cm','Curva proeutectoide','Inicio, fin y nariz','Zonas rotuladas','Mₛ y M_f','Enfriamiento y por qué'];
+  items.forEach((t,i)=>{ s+=`<circle cx="384" cy="${70+i*30}" r="8.5" fill="var(--defb)"/>`+tx(384,74+i*30,String(i+1),{a:'middle',fs:11,w:800,c:'#fff'}); });
+  items.forEach((t,i)=>{ const tt=t.replace('A₁','A'+sub('1')).replace('A₃','A'+sub('3')).replace('A_cm','A'+sub('cm')).replace('Mₛ','M'+sub('s')).replace('M_f','M'+sub('f')); s+=tx(398,74+i*30,tt,{fs:12}); });
+  return s; } };
+FIGS.glosario={ base:()=>ttt(EU,{lbl:true,hrc:true,zonas:true,np:true}) };
+
+// --- explorador
+let EXP={ac:'eu',modo:'cont',vel:40,tIso:600,tHold:3};
+const velTau=v=>Math.pow(10,4-4.5*v/100); // v=0 → 10^4 s (horno), v=100 → 10^-0.5
+function medio(tau){ return tau<1.5?'como en agua':tau<6?'como en aceite':tau<200?'como al aire':'como en horno'; }
+function camExp(){ const ac=AC[EXP.ac];
+  if (EXP.modo==='cont') return newton(ac.T0,velTau(EXP.vel));
+  return [[-1,ac.T0],[-1,EXP.tIso],[EXP.tHold,EXP.tIso],[EXP.tHold,25]]; }
+FIGS.explora={ base:()=>{ const ac=AC[EXP.ac], cam=camExp(), h=simular(ac,cam,false), e=h[h.length-1];
+  let s=ttt(ac,{pro:true,sup:true,np:true,lbl:false});
+  s+=`<polyline points="${polyCam(cam)}" fill="none" stroke="var(--p1)" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=micro(e,ac,452,92,62,'Resultado (esquema)')+leyenda(e,ac,374,172,156);
+  const lect=[`<b>${ac.nom}</b>`];
+  if (EXP.modo==='cont'){ const tau=velTau(EXP.vel); const tc=ac.id==='eu'?tcEU:ac.id==='hipo'?tcHIPO:tcHIPER; lect.push(tau<=tc?'Más rápido que V<sub>CT</sub>: templa completo.':'Más lento que V<sub>CT</sub>: toca las curvas de transformación.'); }
+  lect.push('Resultado: '+cap(resumenTxt(e,ac,0.03))+'.');
+  $('lect').innerHTML=lect.join(' · ');
+  return s; } };
+function actualizar(){ const ac=AC[EXP.ac];
+  $('tIso').max=String(Math.round((ac.pro?ac.Tsup:727)-10)); if (+$('tIso').value>+$('tIso').max) $('tIso').value=$('tIso').max;
+  EXP.vel=+$('vel').value; EXP.tIso=+$('tIso').value; EXP.tHold=+$('tHold').value;
+  $('velTxt').textContent=medio(velTau(EXP.vel));
+  $('tIsoTxt').textContent=EXP.tIso+' °C'; $('tHoldTxt').textContent=fmtT(EXP.tHold)+' y después agua';
+  $('ctlCont').hidden=EXP.modo!=='cont'; $('ctlIso').hidden=EXP.modo!=='iso';
+  $('base').innerHTML=FIGS.explora.base(); $('dyn').innerHTML=''; }
+$('selAc').onchange=e=>{ EXP.ac=e.target.value; actualizar(); };
+document.querySelectorAll('#modo button').forEach(b=>b.onclick=()=>{ EXP.modo=b.dataset.m; document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b)); actualizar(); });
+['vel','tIso','tHold'].forEach(id=>$(id).addEventListener('input',actualizar));
+
+// ================= navegación y animación =================
+let i=0, pausado=false, trans=0, terminado=false, ultimo=null, raf=null;
+const DEL=1.2;
+const barra=$('barra');
+PASOS.forEach((p,k)=>{ const b=document.createElement('button'); b.title='Paso '+(k+1); b.setAttribute('aria-label','Ir al paso '+(k+1)); b.onclick=()=>ir(k); barra.appendChild(b); });
+function caja(cls,t,html){ return html?`<div class="box ${cls}"><b class="t">${t}</b>${html}</div>`:''; }
+function ir(k){
+  i=Math.max(0,Math.min(PASOS.length-1,k)); const p=PASOS[i];
+  $('cont').textContent='Paso '+(i+1)+' de '+PASOS.length;
+  $('titulo').innerHTML=p.titulo; $('texto').innerHTML=p.html;
+  $('boxes').innerHTML=caja('def','Definición para el parcial',p.def)+caja('par','Así lo respondo en el parcial',p.parcial)+caja('ej',p.ejT||'Ejemplo',p.ej);
+  $('exp').hidden=!p.explora;
+  [...barra.children].forEach((b,k)=>{ b.classList.toggle('act',k===i); b.classList.toggle('hecho',k<i); });
+  $('ant').disabled=i===0; $('sig').disabled=i===PASOS.length-1;
+  $('chips').innerHTML=PASOS.slice(0,i+1).map((q,k)=>q.pz?`<span class="chip${k===i?' nuevo':''}">${q.pz}</span>`:'').join('')||'<span class="vacio">Acá se van a ir guardando los resultados de cada paso.</span>';
+  const F=FIGS[p.fig];
+  pausado=false; trans=0; terminado=false; ultimo=null;
+  if (p.explora){ actualizar(); $('play').hidden=true; return; }
+  $('base').innerHTML=F.base(); $('dyn').innerHTML=F.dyn?F.dyn(0):'';
+  $('play').hidden=!F.dyn; $('play').textContent='⏸ Pausar';
+}
+function loop(now){
+  const F=FIGS[PASOS[i].fig];
+  if (F && F.dyn && !PASOS[i].explora){
+    if (ultimo===null) ultimo=now;
+    const dt=Math.min(0.1,(now-ultimo)/1000); ultimo=now;
+    if (!pausado && !terminado){ trans+=dt; if (trans>=DEL+F.fin){ trans=DEL+F.fin; terminado=true; $('play').textContent='↺ Reiniciar'; } }
+    $('dyn').innerHTML=F.dyn(Math.max(0,trans-DEL));
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{ if (terminado){ trans=0; terminado=false; pausado=false; $('play').textContent='⏸ Pausar'; return; }
+  pausado=!pausado; $('play').textContent=pausado?'▶ Reproducir':'⏸ Pausar'; };
+function mostrarFig(){ const r=$('figbox').getBoundingClientRect(); if (window.innerWidth<880 && (r.bottom<60||r.top>window.innerHeight-80)) $('figbox').scrollIntoView({behavior:'smooth',block:'start'}); }
+$('ant').onclick=()=>{ ir(i-1); mostrarFig(); };
+$('sig').onclick=()=>{ ir(i+1); mostrarFig(); };
+document.addEventListener('keydown',e=>{ const t=e.target.tagName; if (t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+  if (e.key==='ArrowRight') ir(i+1); else if (e.key==='ArrowLeft') ir(i-1); });
+ir(0); raf=requestAnimationFrame(loop);
+</script>
+<script src="../assets/pro.js" defer></script>
+</body>
+</html>
