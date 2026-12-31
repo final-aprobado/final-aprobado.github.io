@@ -107,7 +107,7 @@ window.FA_MODO={
 "conservacion-momento-angular":{"n":"9.19","u":"09","p":[1,2,3,4,5,6,7,8,11,12,13,14,15,16,23],"r":{"11":[["e","El estudiante: antes","Un estudiante en un taburete (TP 9, ejercicio 31): antes"]],"12":[["e","del ejercicio los","del ejercicio 31 los"]],"23":[["h","Todos los ejercicios que hicimos siguen","Todos estos problemas siguen"]]}},
 "traslacion-rotacion":{"n":"10.1","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14]},
 "rodar-sin-deslizar":{"n":"10.2","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13]},
-"energia-rodadura":{"n":"10.3","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,15,16,22],"r":{"11":[["e","En la figura, los números del cilindro del ejercicio que viene. ","Los números de la figura son los de un cilindro de 10 kg a 10 m/s. "]],"15":[["e",", como recién",""]]}},
+"energia-rodadura":{"n":"10.3","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]},
 "dinamica-rodadura":{"n":"10.4","u":"10","p":[1,2,3,4,5,6,7,8,16,22],"r":{"1":[["e"," Es el ejercicio 17 del TP 10, y al final lo resolvemos.",""]],"22":[["h","En todos los ejercicios hicimos lo mismo:","En todos los problemas se hace lo mismo:"]]}},
 "plano-inclinado-rodadura":{"n":"10.5","u":"10","p":[1,2,3,4,5,6,7,10,11,12,13,15,16,17,22],"r":{"16":[["t"," (TP 10, ej. 11 b)",""]],"22":[["e","Ejercicios 13, 15, 16 y 20 a): energía. Ejercicio 11: fuerzas y torques.","En el TP 10, los ejercicios 13, 15, 16 y 20 a) salen por energía, y el 11, por fuerzas y torques."]]}},
 "deslizamiento-rodadura":{"n":"10.6","u":"10","p":[1,2,3,4,5,6,7,8,9,10,14,15,16,17,18,19]},
