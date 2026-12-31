@@ -165,3 +165,9 @@ details.res[open] > summary::after{content:"–"}
 .rfin b.t{color:var(--ok)}
 .rfig{border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--panel)}
 .rfig svg{display:block;width:100%;height:auto}
+
+/* lecciones revisadas: fondo verde en la lista */
+html a.fila.verif{background:#D9F2E1;border-color:#5FB37E}
+html a.fila.verif .sec{color:#146C3A}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) a.fila.verif{background:#15402A;border-color:#2F8F5B}html:not([data-theme="light"]) a.fila.verif .sec{color:#7BE3A4}html:not([data-theme="light"]) a.fila.verif .det{color:#BFD9CA}}
+html[data-theme="dark"] a.fila.verif{background:#15402A;border-color:#2F8F5B}html[data-theme="dark"] a.fila.verif .sec{color:#7BE3A4}html[data-theme="dark"] a.fila.verif .det{color:#BFD9CA}
