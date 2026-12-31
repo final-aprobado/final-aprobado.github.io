@@ -171,3 +171,6 @@ html a.fila.verif{background:#D9F2E1;border-color:#5FB37E}
 html a.fila.verif .sec{color:#146C3A}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) a.fila.verif{background:#15402A;border-color:#2F8F5B}html:not([data-theme="light"]) a.fila.verif .sec{color:#7BE3A4}html:not([data-theme="light"]) a.fila.verif .det{color:#BFD9CA}}
 html[data-theme="dark"] a.fila.verif{background:#15402A;border-color:#2F8F5B}html[data-theme="dark"] a.fila.verif .sec{color:#7BE3A4}html[data-theme="dark"] a.fila.verif .det{color:#BFD9CA}
+html a.fila.tenue{background:transparent;border-style:dashed}
+html a.fila.tenue .sec,html a.fila.tenue .nom,html a.fila.tenue .det,html a.fila.tenue .flecha{opacity:.45;transition:opacity .15s}
+html a.fila.tenue:hover .sec,html a.fila.tenue:hover .nom,html a.fila.tenue:hover .det,html a.fila.tenue:hover .flecha,html a.fila.tenue:focus-visible .nom,html a.fila.tenue:focus-visible .det{opacity:.8}
