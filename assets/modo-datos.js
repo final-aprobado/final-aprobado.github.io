@@ -107,7 +107,7 @@ window.FA_MODO={
 "conservacion-momento-angular":{"n":"9.19","u":"09","p":[1,2,3,4,5,6,7,8,11,12,13,14,15,16,23],"r":{"11":[["e","El estudiante: antes","Un estudiante en un taburete (TP 9, ejercicio 31): antes"]],"12":[["e","del ejercicio los","del ejercicio 31 los"]],"23":[["h","Todos los ejercicios que hicimos siguen","Todos estos problemas siguen"]]}},
 "traslacion-rotacion":{"n":"10.1","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14]},
 "rodar-sin-deslizar":{"n":"10.2","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13]},
-"energia-rodadura":{"n":"10.3","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]},
+"energia-rodadura":{"n":"10.3","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},
 "dinamica-rodadura":{"n":"10.4","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]},
 "plano-inclinado-rodadura":{"n":"10.5","u":"10","p":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},
 "deslizamiento-rodadura":{"n":"10.6","u":"10","p":[1,2,3,4,5,6,7,8,9,10,14,15,16,17,18,19]},
